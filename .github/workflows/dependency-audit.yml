@@ -7,6 +7,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - .node-version
       - package.json
       - package-lock.json
       - src-tauri/Cargo.toml
