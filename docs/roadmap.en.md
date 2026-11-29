@@ -138,3 +138,17 @@ Color values are approved visual references, not proof of contrast for every pai
 | UI-16 | Command Palette | Available-command registry and contextual search; foundation V5-06, expand with modules, P1. |
 
 All other UI-01–20 and M0–M21 requirements are retained. Keyboard bindings, exact sizes, font and specific components are implementation decisions to validate on Windows. UI development does not enable online features.
+
+### 7.4. Ladder Engineering refinement from Windows Preview — 29 November 2026
+
+The owner emphasized UX-002 and UX-003, approved Synchronized Scroll and sequential rendering of all instruction categories. UX-002 and UX-003 are mandatory P0 for G2; these are future UI requirements, not implemented functionality.
+
+| ID | Requirement | Stage |
+| --- | --- | --- |
+| UX-002 | Continuous Network Workspace: all recognized rungs in one vertically scrollable area, multiple visible Networks, no first-200 availability limit; virtualization, selection, navigation, collapse and zoom. | V5-07 |
+| UX-003 | Synchronized Split Editor: Ladder left, source text right; standard Synchronized Scroll, bidirectional navigation and synchronization by SourceSpan, not pixels. | V5-06 / V5-07 |
+| UX-002/003 | Sequential representation of logic rungs, timers, counters, arithmetic and group instructions, unknown constructs in source order. | V5-03 / V5-04 / V5-07 |
+
+Split: adjustable width ratio (60/40 is the proposed initial preset), hide panels, Ladder Only and Source Only; independent scrolling is an optional mode. Synchronized Scroll is the prioritized approved workflow. Synchronization retains position with variable Network height, avoids cyclic events, and does not associate unknown lines with an invented rung. Unrecognized instructions display as source text or explicitly marked blocks, without guessing semantics. Supported forms and evidence depend on the controller profile. Original read-only.
+
+Other screen 1 audit findings (UX-001, UX-004–UX-011) are backlog for further refinement. Stage mapping and criteria: [Implementation plan](implementation_plan.en.md).

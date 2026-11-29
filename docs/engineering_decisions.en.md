@@ -83,3 +83,13 @@ D16–D20 supplement D10–D15 without changing robot-access boundaries. The own
 | D20 | UI Acceptance | Every functional PR addresses a user workflow; UI checks, accessibility, measured performance, separate Windows UserSmoke. |
 
 Task allocation, timing and exact technical parameters are refined during implementation. See Roadmap section 7 and implementation plan supplement.
+
+## Ladder Engineering refinement (29 November 2026)
+
+| ID | Decision | Consequence |
+| --- | --- | --- |
+| D21 | Continuous Network Workspace | UX-002, P0: all recognized Networks accessible in one virtualized area; multiple rungs visible; 200 preview cap is not an availability limit. Refines D13 and explicitly supersedes D3 single-selected-rung restriction. |
+| D22 | Synchronized Split Editor | UX-003, P0: Ladder + Source, standard Synchronized Scroll by shared-model SourceSpan, not pixels. |
+| D23 | Source-ordered instruction coverage | Logic, timers, counters, arithmetic, group and unknown instructions in source order; unverified form — explicitly marked block or text, no invented semantics. |
+
+Owner approved these requirements based on Windows Preview screen 1. G2 includes UX-002/003 and LAD-01–07 criteria in [Implementation plan](implementation_plan.en.md). Native sources remain read-only, online and deployment blocked. This is not a claim of implementation, OEM verification or merge consent. Other UX findings remain backlog.

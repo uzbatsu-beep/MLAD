@@ -14,19 +14,19 @@ Strategy C approved 26 November 2026. Stable IDs V5-01…15; indicative PR numbe
 | --- | --- | --- | --- |
 | V5-01 | #50 | Roadmap v5 & Architecture Decisions | Approved plan, ADRs, docs; no runtime. |
 | V5-02 | #51 | Semantic Core v2 | Inventory, AST/IR, source spans, contracts, no duplicate parser. |
-| V5-03 | #53 | Controller Profiles v2 | Dialects, firmware, address spaces, evidence. |
-| V5-04 | #54 | Signal Index | Address keys, READ/WRITE/UNKNOWN, source references, snapshot identity. |
-| V5-05 | #55 | UI Foundation | Design tokens, themes, palettes and persisted settings. |
-| V5-06 | #56 | Engineering Workspace | IDE shell, layout registry, panels, tabs, layout switching and persistence. |
-| V5-07 | #57 | Ladder Viewer v3 | Virtualized multi-rung canvas, zoom, blocks, UNKNOWN, navigation. |
-| V5-08 | #58 | Signal Inspector | Shared-index inspector, G2 Windows preview subject to separate approval. |
-| V5-09 | #59 | Cross Reference v2 | Role filters and bidirectional navigation. |
-| V5-10 | #60 | Dependency Graph | Potential dependencies with provenance and unknown barriers. |
-| V5-11 | #61 | Diagnostics Engine | Extensible rules, severity, explainable results. |
-| V5-12 | #62 | Logic Tracing | Forward/backward, cycles, unknowns, explanations, G3. |
-| V5-13 | #63 | Project Compare v1 | Byte/text and structural diff, ambiguous matches. |
-| V5-14 | #64 | Project Snapshots | History, baselines, integrity, portability. |
-| V5-15 | #65 | Engineering Preview | Integration tests, G4, conditional Windows preview and UserSmoke. |
+| V5-03 | TBD | Controller Profiles v2 | Dialects, firmware, address spaces, evidence. |
+| V5-04 | TBD | Signal Index | Address keys, READ/WRITE/UNKNOWN, source references, snapshot identity. |
+| V5-05 | TBD | UI Foundation | Design tokens, themes, palettes and persisted settings. |
+| V5-06 | TBD | Engineering Workspace | IDE shell, layout registry, panels, tabs, layout switching and persistence. |
+| V5-07 | TBD | Ladder Viewer v3 | Virtualized multi-rung canvas, zoom, blocks, UNKNOWN, navigation. |
+| V5-08 | TBD | Signal Inspector | Shared-index inspector, G2 Windows preview subject to separate approval. |
+| V5-09 | TBD | Cross Reference v2 | Role filters and bidirectional navigation. |
+| V5-10 | TBD | Dependency Graph | Potential dependencies with provenance and unknown barriers. |
+| V5-11 | TBD | Diagnostics Engine | Extensible rules, severity, explainable results. |
+| V5-12 | TBD | Logic Tracing | Forward/backward, cycles, unknowns, explanations, G3. |
+| V5-13 | TBD | Project Compare v1 | Byte/text and structural diff, ambiguous matches. |
+| V5-14 | TBD | Project Snapshots | History, baselines, integrity, portability. |
+| V5-15 | TBD | Engineering Preview | Integration tests, G4, conditional Windows preview and UserSmoke. |
 
 ## 2. Acceptance gates
 
@@ -78,3 +78,33 @@ UI strategy B: design in parallel, implement in existing sequence. PR #50 and #5
 - Automated model, IPC and UI tests; separate visual Windows protocol with real user workflows. Performance measured on synthetic and authorized private data, not a claim of achieved FPS/latency.
 
 This is a delivery plan, not a claim of implementation. New dependencies, exact persistence settings and substages are justified in their respective PRs. All merges and releases require separate consent; native write/online remain blocked.
+
+### 6.2. Windows Preview UI audit — screen 1 (29 November 2026)
+
+| ID | Target behavior | Stage | Priority / status |
+| --- | --- | --- | --- |
+| UX-001 | Compact Header: context and controller above; collapsible paths; technical details in status/card. | V5-05 / V5-06 | P0, proposed |
+| UX-002 | Continuous Network Workspace: all rungs and multiple visible Networks, vertical scrolling, virtualization, zoom, collapse, navigation. | V5-07 | P0, approved |
+| UX-003 | Synchronized Split Editor: Ladder + Source, Synchronized Scroll by SourceSpan, bidirectional navigation; adjustable width. | V5-06 / V5-07 | P0, approved |
+| UX-004 | Contextual Inspector with tabs. | V5-06 / V5-08 | P0, proposed |
+| UX-005 | Resize/hide Project Explorer. | V5-06 | P0, proposed |
+| UX-006 | Independent diagram and text zoom. | V5-05 / V5-07 | P1, proposed |
+| UX-007 | Long warnings in Diagnostics, compact status. | V5-05 / V5-06 / V5-11 | P1, proposed |
+| UX-008 | Source links to each unknown segment. | V5-03 / V5-04 / V5-07 / V5-11 | P0, proposed |
+| UX-009 | Shared surfaces, borders and Design Tokens. | V5-05 | P1, proposed |
+| UX-010 | Contextual search and diagnostics in Inspector/Bottom Panel. | V5-06 / V5-08 / V5-09 / V5-11 | P0, proposed |
+| UX-011 | Ladder / Split / Source / Zen Mode. | V5-06 / V5-07 | P0, proposed |
+
+UX-002/003 and sequential instruction representation are owner-approved; do not treat other details as separately approved. V5-03 — profiles and instruction forms, V5-04 — source ranges and index; V5-05 — design and readability; V5-06 — shell/split; V5-07 — full virtualized view; V5-08 — card and source links. G2 depends on mandatory UX-002/003.
+
+| ID | G2 acceptance — mandatory scenarios |
+| --- | --- |
+| LAD-01 | Multiple Networks simultaneously; continuous scrolling and navigation to the last rung in a document with over 200 rungs; do not hide limited or unrecognized segments. |
+| LAD-02 | Retain selection and position during zoom, collapse, resize and variable-height row virtualization. |
+| LAD-03 | Ladder and Source scroll together by shared SourceSpan; selecting a rung highlights source range, selecting a linked line navigates to the rung; no scroll loop. |
+| LAD-04 | Lines outside recognized rungs, unsupported and post-END remain accessible in source with explicit absence of graphical mapping; do not invent a Network. |
+| LAD-05 | Logic rungs, TMR/CNT, arithmetic and group instructions appear in source order: verified forms graphically, others as explicitly marked blocks/text; no invented scan semantics. |
+| LAD-06 | On 10k/50k/100k lines measure opening, indexed navigation, scrolling and memory; verify reachability of all available rungs and preservation of original bytes. |
+| LAD-07 | Windows UserSmoke on an authorized real file: readability of multiple Networks, synchronized scrolling, navigation, branches, blocks and unknown; not a substitute for OEM verification. |
+
+Future functional PR numbers after infrastructure PR #53–#58 are unassigned; use stable V5 IDs. Do not claim future acceptance results already obtained. Do not publish production screenshots or source files without permission.
