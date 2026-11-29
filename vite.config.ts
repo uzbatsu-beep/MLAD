@@ -10,6 +10,7 @@ export default defineConfig({
 
   // Настройки сервера разработки для Tauri
   server: {
+    host: "localhost",
     port: 5173,
     strictPort: true,
     watch: {
@@ -23,7 +24,7 @@ export default defineConfig({
     // Tauri использует Chromium на Windows и WebKit на macOS/Linux
     target: process.env.TAURI_ENV_PLATFORM == "windows" ? "chrome105" : "safari13",
     // Не минифицировать сборку при дебаге для детального анализа стека ошибок
-    minify: !process.env.TAURI_ENV_DEBUG ? "esbuild" : false,
+    minify: !process.env.TAURI_ENV_DEBUG ? "oxc" : false,
     // Включаем генерацию sourcemaps для удобной отладки в IDE
     sourcemap: !!process.env.TAURI_ENV_DEBUG,
   },
