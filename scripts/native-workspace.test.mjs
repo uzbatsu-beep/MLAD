@@ -247,7 +247,9 @@ test("portable MLAD sidecar v1 is explicit, source-bound and never a native expo
   assert.match(main,/sidecar\.validate\(&doc\)\?/);
   assert.match(main,/read_cioprg_bytes\(&source_path\)\.await\?/);
   assert.match(main,/expected_source_sha256/);
-  assert.match(main,/name\.ends_with\("\.mlad\.json"\)/);
+  assert.match(schema,/filename\.ends_with\("\.mlad\.json"\)/);
+  assert.match(schema,/fn paths_are_isolated_from_native_and_other_json_editors/);
+  assert.equal((main.match(/sidecar::check_sidecar_path\(&file_path\)\?/g)||[]).length,2);
   assert.match(schema,/MLAD_OFFLINE_SIDECAR/);
   assert.match(schema,/pub schema_version: u32/);
   assert.match(schema,/pub sha256: String/);
