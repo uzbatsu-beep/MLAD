@@ -102,4 +102,12 @@ Owner approved these requirements based on Windows Preview screen 1. G2 includes
 | D25 | Unified instruction presentation | UX-014/015: one source-ordered area, graphics by profile evidence, explicit unknown markers. Refines D23. |
 | D26 | Shared navigation and diagnostics | UX-016/017/018: shared selection context, Cross Reference, distinct diagnostics and evidence levels. |
 
-Owner approved UX-012–UX-018. UX-019 open for discussion of standalone draft purpose; UX-020–UX-022 editing and simulation aspects await that decision. Do not assume approval of JSON format unification, editor removal or scope expansion. Existing Inspector and Virtual Laboratory requirements remain. See [Implementation plan](implementation_plan.en.md). Native writer and deployment BLOCKED; separate merge consent.
+Owner approved UX-012–UX-018. See [Implementation plan](implementation_plan.en.md). Native writer and deployment BLOCKED; separate merge consent.
+
+## Virtual Laboratory direction (29 November 2026)
+
+| ID | Decision | Consequence |
+| --- | --- | --- |
+| D27 | Defer standalone draft editor development to Virtual Laboratory | UX-019 revised direction approved. Preserve existing JSON editors and implementation; maintenance and regression fixes only, substantial redesign at M17. The owner approved the integrated experimental workspace concept with selected source logic, original/experiment comparison and local test signals. UX-020–UX-022 are deferred to separate M17 design discussion. |
+
+Prioritize real YASKAWA program analysis and Engineering Workbench. V5-08 read-only Signal Inspector, G2 criteria and existing M17/M18 roadmap remain. Do not change or consolidate JSON formats or remove editors without separate approval. The mockup is a conceptual target, not implemented or OEM verified. Source remains read-only; native writer, online and deployment remain BLOCKED. Separate merge consent required.

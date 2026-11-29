@@ -120,10 +120,10 @@ Future functional PR numbers after infrastructure PR #53–#58 are unassigned; u
 | UX-016 | Unified Signal Search & Cross Reference: bottom references panel, exact addresses and static roles, Source/Ladder navigation. | V5-04 / V5-06 / V5-09 | P0, approved |
 | UX-017 | Engineering Diagnostics Classification: distinct Syntax, Controller Profile, Semantic Analysis, Static Access, Simulation, OEM Evidence levels; engineering explanation and original diagnostic code. | V5-03 / V5-06 / V5-11 | P0, approved |
 | UX-018 | Shared snapshot, SourceSpan, Network, signal and instruction selection identity; explicit absence of graphical mapping. | V5-04 / V5-06 / V5-07 / V5-11 | P0, approved |
-| UX-019 | Unified Ladder Draft Editor: necessity and purpose under discussion. | TBD | OPEN |
-| UX-020 | Instruction Toolbox for editing. | TBD | WAIT UX-019 |
-| UX-021 | Contextual Properties Inspector for editing. | TBD | WAIT UX-019 |
-| UX-022 | Virtual Signal Watch for local model. | TBD | WAIT UX-019 |
+| UX-019 | Virtual Laboratory: source-linked experimental model inside Workbench; preserve existing editor implementation, defer substantial redesign. | M17 | APPROVED DIRECTION / DEFERRED |
+| UX-020 | Instruction Toolbox for experimental editing. | M17 | DEFERRED / REVIEW |
+| UX-021 | Contextual Properties Inspector for experimental editing; read-only Signal Inspector unaffected. | M17 | DEFERRED / REVIEW |
+| UX-022 | Virtual Signal Watch for local model. | M17 | DEFERRED / REVIEW |
 
 | ID | Proposed implementation acceptance criteria |
 | --- | --- |
@@ -133,4 +133,4 @@ Future functional PR numbers after infrastructure PR #53–#58 are unassigned; u
 | DIA-01 | Recognized syntax with unknown semantics is not marked as a source program error; evidence levels remain distinct. |
 | REF-01 | READ/WRITE/UNKNOWN linked to snapshot and source ranges; full search and static references do not establish scan cycle operations. |
 
-Schedule and specific libraries refined in functional PRs; investigate Monaco Editor and CodeMirror 6 without preselection. Full Cross Reference and Diagnostics develop in V5-09/V5-11, not additional already approved G2 blockers. D21–D23 priorities and LAD-01–07 retained. UX-019–022 not accepted; do not change or delete existing JSON drafts, do not block ordinary V5-08 Signal Inspector. Source files read-only; OEM verification separate.
+Schedule and specific libraries refined in functional PRs; investigate Monaco Editor and CodeMirror 6 without preselection. Full Cross Reference and Diagnostics develop in V5-09/V5-11, not additional already approved G2 blockers. D21–D23 priorities and LAD-01–07 retained. UX-019 direction approved (D27); UX-020–UX-022 deferred to M17 discussion. Maintain existing JSON editors, fix regressions, no independent feature expansion or format consolidation before M17; ordinary V5-08 Signal Inspector remains in scope. Experimental models, source linkage, comparison, instruction toolbox and virtual watch details require M17 design and acceptance. No M17 UI requirements added to G2. Source files read-only; OEM verification separate.
