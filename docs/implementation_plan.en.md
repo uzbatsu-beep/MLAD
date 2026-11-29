@@ -134,3 +134,21 @@ Future functional PR numbers after infrastructure PR #53–#58 are unassigned; u
 | REF-01 | READ/WRITE/UNKNOWN linked to snapshot and source ranges; full search and static references do not establish scan cycle operations. |
 
 Schedule and specific libraries refined in functional PRs; investigate Monaco Editor and CodeMirror 6 without preselection. Full Cross Reference and Diagnostics develop in V5-09/V5-11, not additional already approved G2 blockers. D21–D23 priorities and LAD-01–07 retained. UX-019 direction approved (D27); UX-020–UX-022 deferred to M17 discussion. Maintain existing JSON editors, fix regressions, no independent feature expansion or format consolidation before M17; ordinary V5-08 Signal Inspector remains in scope. Experimental models, source linkage, comparison, instruction toolbox and virtual watch details require M17 design and acceptance. No M17 UI requirements added to G2. Source files read-only; OEM verification separate.
+
+### 6.4. Windows Preview UI audit — annotations and compatibility (29 November 2026)
+
+| ID | Target behavior | Stage | Status |
+| --- | --- | --- | --- |
+| UX-023 | Completely remove JSON v1 editor from application: screen, menu, dedicated frontend modules and load/save IPC; do not delete user files. Preserve internal tested parser/validator helpers until separate audit. | Engineering Excellence, before V5-06 | P1, approved |
+| UX-024 | Inline Signal Annotations: comments directly above elements, addresses below, Network comment in header, wrapping, visibility and zoom. | V5-07 | P0, approved |
+| UX-025 | Inline Comment Editing: double-click at element, Enter apply, Esc cancel; retain position and zoom, Inspector alternative. | V5-07 | P0, approved |
+| UX-026 | Signal Label Management: separate address, explicitly bound IONAME name and local comment; display modes. | V5-04 / V5-07 / V5-08 | P1, approved |
+
+| ID | Acceptance criterion |
+| --- | --- |
+| LEG-01 | No JSON v1 menu, standalone editor or its IPC; existing Graph/Advanced, native, IONAME, sidecar and portable project available; read-only boundaries unchanged. |
+| ANN-01 | One signal comment displayed above all occurrences of corresponding address in snapshot context; long comments do not overlap symbols or branches. |
+| ANN-02 | Local editing at element; Enter/Esc, keyboard focus, retain position during zoom and scrolling. Separate sidecar save and reopen verification; native bytes unchanged. |
+| ANN-03 | Address, local comment and IONAME name stored separately; lack of confirmed binding not hidden, visibility configurable. |
+
+Windows UserSmoke observation: owner confirmed filters Unsupported=0, Malformed=0, Opaque=0 on one real file. Screen shows 215 typed forms and 232 semantic unsupported_segments. TypedCandidate increments semantic barrier counter; its value is not a count of syntactically unknown lines. Full breakdown, coverage of other files and OEM semantics are unverified. UX-017 requires separate presentation of these metrics. IONAME UserSmoke not yet performed. Do not publish screenshots, paths or production files.

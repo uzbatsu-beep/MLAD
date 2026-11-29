@@ -111,3 +111,12 @@ Owner approved UX-012–UX-018. See [Implementation plan](implementation_plan.en
 | D27 | Defer standalone draft editor development to Virtual Laboratory | UX-019 revised direction approved. Preserve existing JSON editors and implementation; maintenance and regression fixes only, substantial redesign at M17. The owner approved the integrated experimental workspace concept with selected source logic, original/experiment comparison and local test signals. UX-020–UX-022 are deferred to separate M17 design discussion. |
 
 Prioritize real YASKAWA program analysis and Engineering Workbench. V5-08 read-only Signal Inspector, G2 criteria and existing M17/M18 roadmap remain. Do not change or consolidate JSON formats or remove editors without separate approval. The mockup is a conceptual target, not implemented or OEM verified. Source remains read-only; native writer, online and deployment remain BLOCKED. Separate merge consent required.
+
+## Annotations and JSON v1 retirement (29 November 2026)
+
+| ID | Decision | Consequence |
+| --- | --- | --- |
+| D28 | Retire JSON v1 editor | Revised UX-023 approved: remove obsolete editor from product, including menu and read/write IPC; no separate compatibility navigation. Refines D27 for JSON v1 only; Graph/Advanced remain until M17. Do not delete user files. |
+| D29 | Inline annotations and signal labels | UX-024/025/026 approved: comment above element, edit in place, separate IONAME name and local comment, address preserved. Separate sidecar save, source read-only. |
+
+D26 refinement: unsupported_segments means semantic analysis limitations, not count of unknown syntax lines. Separate metrics in UX-017. Details: [Implementation plan](implementation_plan.en.md). Do not modify OEM files, enable online/deployment, or merge without separate approval.

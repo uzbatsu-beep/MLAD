@@ -158,3 +158,15 @@ Other screen 1 audit findings (UX-001, UX-004–UX-011) are backlog for further 
 The owner approved UX-012–UX-018: Source Code Editor (continuous read-only text, highlighting, folding, search, bookmarks, diagnostics, independent zoom); Ladder Layout Engine v2 (compact grid, branches without changing logic); Unified Instruction Workspace and instruction graphics standard (D23); Signal Search & Cross Reference; Engineering Diagnostics Classification; shared selection context. Monaco Editor and CodeMirror 6 are research candidates, no library selected. Minimap remains a separate substage after the main Viewer.
 
 UX-019 — approved revised direction: preserve existing JSON editors and reusable implementation, defer standalone editor development and substantial redesign until M17 Virtual Laboratory. The approved interface concept is an experiment based on selected source logic inside the shared Workbench, with original and experimental models clearly distinguished and local test values; no native source modification. UX-020 Instruction Toolbox, UX-021 Contextual Properties Inspector (editing), UX-022 Virtual Signal Watch are deferred for separate design approval at M17, not G2 prerequisites. Existing V5-08 Signal Inspector and read-only analysis are unaffected. Maintain existing editors and fix regressions; do not merge or delete JSON formats without separate approval. See D27 and [Implementation plan](implementation_plan.en.md).
+
+### 7.6. Annotation refinement and JSON v1 retirement — 29 November 2026
+
+The owner approved revised UX-023: remove the obsolete JSON v1 editor from the application completely, without a compatibility menu; remove its dedicated frontend components and load/save IPC commands. D28 is an explicit exception to D27 for JSON v1 only; Graph/Advanced, sidecar and portable projects remain. Do not automatically delete or modify user files in the old format.
+
+UX-024 Inline Signal Annotations (P0, V5-07): comment above Ladder element, address below, Network comment in header; wrap long text without overlap, full text accessible, configurable visibility and synchronized diagram zoom.
+
+UX-025 Inline Comment Editing (P0, V5-07): double-click element/comment opens field at click location, Enter applies local change, Esc cancels; retain focus, zoom and position. Inspector is an alternative. Portable sidecar is saved by a separate command; native source unchanged.
+
+UX-026 Signal Label Management (P1, V5-04/07/08): separate address, confirmed or explicitly manually bound IONAME name and local comment; configurable visibility. Do not infer address from IONAME row order.
+
+UX-017 refinement: syntax classes and semantic analysis limitations must be separate metrics. The unsupported_segments count is not the count of unknown instructions. See D28–D29 and [Implementation plan](implementation_plan.en.md).

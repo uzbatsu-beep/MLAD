@@ -26,7 +26,8 @@ test("native CIO inspection remains bounded and read-only", () => {
 test("all JSON save entrypoints use staged replacement, not truncating direct writes",()=>{
   const persist=readFileSync("src-tauri/src/draft_io.rs","utf8");
   assert.match(rust,/mod draft_io;/);
-  assert.equal((rust.match(/draft_io::write_atomic\(&target,/g)||[]).length,3);
+  assert.equal((rust.match(/draft_io::write_atomic\(&target,/g)||[]).length,2);
+  assert.doesNotMatch(rust,/\bcmd_save_project\b/);
   assert.match(persist,/create_new\(true\)/);
   assert.match(persist,/handle\.write_all\(content\)/);
   assert.match(persist,/handle\.sync_all\(\)/);

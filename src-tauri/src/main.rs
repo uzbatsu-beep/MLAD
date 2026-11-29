@@ -12,7 +12,7 @@ mod offline_project;
 // Offline-only build: no compiled robot networking implementation.
 
 use serde::{Deserialize, Serialize};
-use tracing::{info, warn};
+use tracing::info;
 use tauri_plugin_dialog::DialogExt;
 // Структура данных инструкции для десериализации запросов от фронтенда
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -32,25 +32,6 @@ pub struct Rung {
     #[serde(rename = "isActive")]
     pub is_active: bool,
 }
-
-/// Команда Tauri: Загрузка и парсинг файла проекта (.json или оригинального .LST)
-#[tauri::command]
-async fn cmd_load_project(file_path: String) -> Result<Vec<Rung>, String> {
-    info!("Запрос на загрузку проекта из файла: {}", file_path);
-    
-    if file_path.ends_with(".lst") || file_path.ends_with(".LST") {
-        // The old lossy parser silently discards unknown CIO instructions.
-        // Do not present it as a safe importer for a real controller export.
-        Err("Импорт CIOPRG.LST временно заблокирован: требуется lossless parser и проверка System/User Ladder".to_string())
-    } else {
-        check_legacy_json_path(&file_path)?;
-        let bytes = draft_io::read_bounded(std::path::Path::new(&file_path))?;
-        let rungs: Vec<Rung> = serde_json::from_slice(&bytes)
-            .map_err(|e| format!("Ошибка разбора JSON проекта: {e}"))?;
-        Ok(rungs)
-    }
-}
-
 
 /// Bound native input before allocation-intensive parsing. Read-only, no mutation.
 async fn read_cioprg_bytes(file_path: &str) -> Result<Vec<u8>, String> {
@@ -605,16 +586,6 @@ async fn cmd_save_graph_draft(
     Ok(result)
 }
 
-fn check_legacy_json_path(file_path: &str) -> Result<(), String> {
-    let name = std::path::Path::new(file_path).file_name()
-        .and_then(|name| name.to_str())
-        .ok_or("Не указан путь к JSON-проекту")?;
-    if !name.ends_with(".json") || name.ends_with(".graph.json") || name.ends_with(".advanced.json") || name.ends_with(".mlad.json") || name.ends_with(".mladproj.json") {
-        return Err("Старый редактор может сохранять только обычный *.json, но не *.graph.json или *.LST".into());
-    }
-    Ok(())
-}
-
 /// Separate advanced-block JSON workspace. This file must NEVER be a
 /// controller export or overwrite a legacy graph / CIOPRG program.
 fn check_advanced_path(file_path: &str) -> Result<&std::path::Path, String> {
@@ -678,35 +649,6 @@ fn cmd_test_group_copy(source:u8)->u8 {
     compiler::advanced::group_copy(source)
 }
 
-/// Команда Tauri: Валидация и сохранение чернового проекта (только JSON)
-#[tauri::command]
-async fn cmd_save_project(file_path: String, data: Vec<Rung>) -> Result<Vec<compiler::ValidationError>, String> {
-    check_legacy_json_path(&file_path)?;
-    reject_existing_symlink(std::path::Path::new(&file_path)).await?;
-    info!("Запрос на сохранение проекта. Количество цепей: {}", data.len());
-    
-    // 1. Запуск статического анализа логики на лету (Double Coil, валидация адресов бит)
-    let validation_errors = compiler::validate_rungs(&data);
-    if !validation_errors.is_empty() {
-        warn!("При валидации схемы обнаружено проблем: {}", validation_errors.len());
-    }
-
-    // 2. Сериализация в формат JSON для удобного версионирования в Git
-    let json_content = serde_json::to_string_pretty(&data)
-        .map_err(|e| format!("Ошибка сериализации данных: {}", e))?;
-    let target=std::path::PathBuf::from(file_path);
-    tokio::task::spawn_blocking(move || draft_io::write_atomic(&target,json_content.as_bytes()))
-        .await.map_err(|e| format!("Ошибка потока сохранения legacy JSON: {e}"))??;
-        
-    // STOP: /JOB, //INST and IOCPT are not a verified CIOPRG.LST format.
-    // Save only the editable JSON project until a lossless controller-specific
-    // compiler and golden-file round-trip tests have been implemented.
-    info!("JSON проект сохранен. Экспорт CIOPRG.LST заблокирован до верификации.");
-
-    // Return diagnostics to the UI. The JSON draft is still preserved.
-    Ok(validation_errors)
-}
-
 /// Offline-only deny stub; argument names preserved for existing Tauri callers.
 #[tauri::command]
 async fn cmd_toggle_monitoring(ip: String, active: bool) -> Result<(), String> {
@@ -735,7 +677,6 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
-            cmd_load_project,
             cmd_inspect_cioprg,
             cmd_pick_native_file,
             cmd_read_cioprg_page,
@@ -756,7 +697,6 @@ fn main() {
             cmd_validate_graph_draft,
             cmd_load_graph_draft,
             cmd_save_graph_draft,
-            cmd_save_project,
             cmd_toggle_monitoring,
             cmd_deploy_to_robot
         ])
@@ -942,18 +882,6 @@ mod unified_offline_project_ipc_tests {
 #[cfg(test)]
 mod graph_write_safety_tests {
     use super::*;
-
-    #[test]
-    fn legacy_writer_rejects_native_and_new_graph_formats() {
-        assert!(check_legacy_json_path("CIOPRG.LST").is_err());
-        assert!(check_legacy_json_path("robot.lst").is_err());
-        assert!(check_legacy_json_path("ladder.graph.json").is_err());
-        assert!(check_legacy_json_path("ladder.advanced.json").is_err());
-        assert!(check_legacy_json_path("robot.mlad.json").is_err());
-        assert!(check_legacy_json_path("cell.mladproj.json").is_err());
-        assert!(check_legacy_json_path("project.json").is_ok());
-    }
-
 
     #[cfg(unix)]
     #[tokio::test]
