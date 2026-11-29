@@ -1,0 +1,47 @@
+name: ENG-03.B candidate resolution
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/frontend-candidate.yml
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+      - name: Resolve exact Vite 8.4 and React plugin 6 from registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          node -v
+          npm -v
+          npm view vite@8.4.x version engines --json > evidence/vite-registry.json
+          npm view @vitejs/plugin-react@6 version engines peerDependencies --json > evidence/plugin-registry.json
+          npm install --package-lock-only --ignore-scripts --save-dev --save-exact --strict-peer-deps --no-audit --no-fund 'vite@8.4.x' '@vitejs/plugin-react@6'
+          node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("package.json")); const l=JSON.parse(fs.readFileSync("package-lock.json")); for(const k of ["vite","@vitejs/plugin-react","react","react-dom","typescript","@tauri-apps/api","@tauri-apps/cli"]) console.log(k,l.packages["node_modules/"+k].version); if(!/^8\.4\.\d+$/.test(p.devDependencies.vite)||!/^6\.\d+\.\d+$/.test(p.devDependencies["@vitejs/plugin-react"])) process.exit(1);'
+          cp package.json package-lock.json evidence/
+          sha256sum evidence/package*.json
+          git hash-object package.json package-lock.json
+          echo ENG03B_PATCH_BEGIN
+          git diff --no-ext-diff -- package.json package-lock.json
+          echo ENG03B_PATCH_END
+          node --input-type=module -e 'import fs from "node:fs"; const p="vite.config.ts"; fs.writeFileSync(p,fs.readFileSync(p,"utf8").replace(/minify:.*,/,"minify: !process.env.TAURI_ENV_DEBUG ? \"oxc\" : false,"));'
+          npm ci --strict-peer-deps --no-audit --no-fund
+          npm run build
+          npm audit --package-lock-only --json > evidence/npm-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eng03b-npm-candidate
+          path: evidence/
+          if-no-files-found: error
