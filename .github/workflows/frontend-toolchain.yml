@@ -1,0 +1,73 @@
+name: MLAD frontend toolchain acceptance
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - package.json
+      - package-lock.json
+      - vite.config.ts
+      - .node-version
+      - scripts/frontend-*.mjs
+      - scripts/frontend-build-baseline.py
+      - .github/workflows/frontend-toolchain.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-toolchain-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compatibility-and-baseline:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            node: '22.23.5'
+            exe: ''
+          - os: ubuntu-latest
+            node: '24.22.3'
+            exe: ''
+          - os: windows-2022
+            node: '24.22.3'
+            exe: '--exe'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: dtolnay/rust-toolchain@stable
+        if: runner.os == 'Windows'
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Compare Vite 5 and Vite 8 on same runner and Node version
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git worktree add --detach "$RUNNER_TEMP/mlad-vite5" c6c7a332a6d5ffd32ed62a8625645fd6e8d9cb9e
+          python scripts/frontend-build-baseline.py "$RUNNER_TEMP/mlad-vite5" evidence/vite5.json ${{ matrix.exe }}
+          python scripts/frontend-build-baseline.py . evidence/vite8.json --candidate ${{ matrix.exe }}
+      - name: Run all frontend and documentation preflight checks
+        run: npm run check
+      - name: Verify locked dependency tree and npm advisories
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ls --all --json > evidence/npm-tree.json
+          npm audit --package-lock-only --json > evidence/npm-audit.json
+          git diff --exit-code -- package.json package-lock.json src-tauri/Cargo.lock
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-toolchain-${{ matrix.os }}-node-${{ matrix.node }}
+          path: evidence/
+          if-no-files-found: error

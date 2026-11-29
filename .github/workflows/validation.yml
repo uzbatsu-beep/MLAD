@@ -92,7 +92,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version-file: '.node-version'
           cache: 'npm'
       # These checks use Node built-ins/Python stdlib and need no npm install.
       - name: Markdown internal links and formatting
@@ -135,6 +135,11 @@ jobs:
         run: npm run test:inline
       - name: Semantic Core versioned IPC contract tests
         run: node --experimental-strip-types --test src/engineering/contracts.test.ts
+      - name: Frontend toolchain lock and pin contract
+        run: node --test scripts/frontend-toolchain.test.mjs
+      - name: Dev-server loopback, file boundaries and HMR probe
+        if: needs.scope.outputs.runtime_required == 'true'
+        run: node scripts/frontend-dev-probe.mjs . --candidate
       - name: Typecheck and build
         if: needs.scope.outputs.runtime_required == 'true'
         run: npm run build
@@ -149,7 +154,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version-file: '.node-version'
       - name: Verify every applicable job result
         env:
           MLAD_SCOPE_RESULT: ${{ needs.scope.result }}

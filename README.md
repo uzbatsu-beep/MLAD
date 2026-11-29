@@ -38,7 +38,7 @@
 
 ## Разработка
 
-Стек: Rust, Tauri 2, React, TypeScript, Vite; Node.js 22 в CI. Требуются Rust и системные зависимости Tauri (Windows MSVC/WebView2).
+Стек: Rust, Tauri 2, React, TypeScript, Vite; Node.js по .node-version в CI. Требуются Rust и системные зависимости Tauri (Windows MSVC/WebView2).
 
 ```bash
 npm ci --no-audit --no-fund

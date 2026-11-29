@@ -37,7 +37,7 @@ Main and published build differ. [Capability matrix](docs/project_status.en.md).
 
 ## Development
 
-Stack: Rust, Tauri 2, React, TypeScript, Vite; Node.js 22 in CI. Rust and Tauri system prerequisites required (Windows MSVC/WebView2).
+Stack: Rust, Tauri 2, React, TypeScript, Vite; Node.js from .node-version in CI. Rust and Tauri system prerequisites required (Windows MSVC/WebView2).
 
 ```bash
 npm ci --no-audit --no-fund
