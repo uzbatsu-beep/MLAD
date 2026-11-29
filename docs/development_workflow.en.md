@@ -120,7 +120,7 @@ Rust JSON reader/writer uses the ** and ** identity of the open descriptor when 
 
 ## 14. Developer Preflight — ENG-03
 
-Unified commands from repository root (Node.js 22, Python 3, Rust/Tauri prerequisites):
+Unified commands from repository root (Node.js 24.22.3, Python 3, Rust/Tauri prerequisites):
 
 ```bash
 npm run check:docs
@@ -137,3 +137,24 @@ Docs; model and contract tests; frontend check; full local sequence with npm ci 
 Owner decision: Vite 8.4.x, Rolldown/Oxc, Node 22 and 24 LTS, transition to 24 only after acceptance, benchmark, dev-server hardening. Continuation after already merged PR #56 — draft PR #57. Vite 8.4.0 and plugin-react 6.3.0 resolved by npm on Node 22.23.5 in run 46264071542; direct application dependencies, TypeScript 5.9.3 and Tauri unchanged. Old lock: 182 records, new: 120; esbuild absent. Primary Node pin in .node-version; matrix checks 22.23.5 and 24.22.3. Do not switch primary Node before successful acceptance. Retain browser targets chrome105/safari13, port 5173, dist, Tauri CSP and offline boundaries. Dev server enables loopback, Host allowlist, extended fs strict, native/draft data deny and disables publicDir (no public assets in project). HTTP/WS probe, synthetic file outside root and native file check, HMR protocol update do not replace visual Windows UserSmoke. Benchmark on same runner compares immutable main c6c7a332a6d5ffd32ed62a8625645fd6e8d9cb9e and candidate, JSON wall time, dist, JS/CSS, dev startup, Windows EXE; GNU time peak RSS on Linux, Windows RSS unmeasured. Install with separate empty npm cache, two consecutive builds (not guaranteed cold OS cache). Both Vite versions use the same isolated CLI/HTTP readiness measurement; HMR and hardening are separate candidate protocol checks. Do not claim CI passed until checking final SHA. OEMBench=NOT RUN, UserSmoke=NOT RUN. No release or merge without separate approval.
 
 Windows review 29 November 2026: initial FT-12 test received HTTP 200 instead of 403 for a temporary file outside root (run 46264701507, job 141351957796). Vite raw-fs on Windows strips the drive letter; system temp may be on another volume. Corrected experiment: existing sibling on same volume, positive control of actual allowed file via raw-fs, Accept text/plain, explicit absence of content and mandatory 403 for existing external file and native fixture. Do not claim absence of disclosure for prior request; repeat verification. No relaxation of fs.strict, allow, deny or CSP. Cross-volume paths are not verified by this test.
+
+### 15.1. Final ENG-03.B acceptance and Node LTS selection
+
+29 November 2026 PR #57 merged: head b1b50855d1233c6dc7b1d56fe6c13d66877909f1, merge 219fbb5a6183ac81db5a4666af020de5efb55d09. Validation 46265747535, Dependency Evidence 46265747565 and matrix 46265747526 — SUCCESS. Linux Node 22.23.5 and 24.22.3, Windows Node 24.22.3 passed; same-volume raw-fs positive control, 403/no content, HMR PASS. npm and RustSec: 0 vulnerabilities on the tested snapshot; RustSec warnings and legal review belong to ENG-03.C/D. Primary pin moves to 24.22.3 in a separate PR; its final CI is still required. Node 22 remains in the comparison matrix, not the primary target.
+
+Windows baseline: run 46265747526, job 141355207473, Windows Server 2022, 4 CPU, Node 24.22.3, npm 11.19.1, chrome105. Old snapshot c6c7a332a6d5ffd32ed62a8625645fd6e8d9cb9e, candidate checkout merge 467b88217dedd309bd256bffe86bc0176a8e59de. Raw reports: [Actions](https://github.com/uzbatsu-beep/MLAD/actions/runs/46265747526).
+
+| Metric | Vite 5 | Vite 8 |
+| --- | ---: | ---: |
+| npm ci empty cache, ms | 10682.37 | 4960.65 |
+| frontend cold, ms | 6381.13 | 4026.65 |
+| frontend warm, ms | 5254.94 | 3439.70 |
+| HTTP ready, ms | 731.68 | 531.52 |
+| Entry ready, ms | 985.95 | 538.93 |
+| Tauri EXE build, ms | 252963.50 | 220845.79 |
+| dist, bytes | 307782 | 303705 |
+| JS, bytes | 295359 | 292133 |
+| CSS, bytes | 11353 | 10901 |
+| EXE, bytes | 5428736 | 5426688 |
+
+One paired measurement, not a statistical distribution baseline. Cargo cache and build ordering affect EXE build; Windows RSS not measured. Cross-volume access not verified. UserSmoke=NOT RUN, OEMBench=NOT RUN. Do not claim new UI functionality implemented; no release without separate approval.

@@ -17,7 +17,7 @@ test("Vite 8.4 and plugin 6 are pinned, with Rolldown and no esbuild fallback",(
   assert.match(lock.packages["node_modules/typescript"].version,/^5\.9\./);
 });
 test("common Node pin is used by standard frontend, Windows and audit jobs",()=>{
-  assert.match(read(".node-version").trim(),/^(22|24)\.\d+\.\d+$/);
+  assert.match(read(".node-version").trim(),/^24\.\d+\.\d+$/);
   for(const f of ["validation.yml","windows-security-acceptance.yml","dependency-audit.yml"]){
     const workflow=read(".github/workflows/"+f);
     assert.match(workflow,/node-version-file: '\.node-version'/);
