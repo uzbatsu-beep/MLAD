@@ -83,3 +83,31 @@ D16–D20 supplement D10–D15 without changing robot-access boundaries. The own
 | D20 | UI Acceptance | Every functional PR addresses a user workflow; UI checks, accessibility, measured performance, separate Windows UserSmoke. |
 
 Task allocation, timing and exact technical parameters are refined during implementation. See Roadmap section 7 and implementation plan supplement.
+
+## Ladder Engineering refinement (29 November 2026)
+
+| ID | Decision | Consequence |
+| --- | --- | --- |
+| D21 | Continuous Network Workspace | UX-002, P0: all recognized Networks accessible in one virtualized area; multiple rungs visible; 200 preview cap is not an availability limit. Refines D13 and explicitly supersedes D3 single-selected-rung restriction. |
+| D22 | Synchronized Split Editor | UX-003, P0: Ladder + Source, standard Synchronized Scroll by shared-model SourceSpan, not pixels. |
+| D23 | Source-ordered instruction coverage | Logic, timers, counters, arithmetic, group and unknown instructions in source order; unverified form — explicitly marked block or text, no invented semantics. |
+
+Owner approved these requirements based on Windows Preview screen 1. G2 includes UX-002/003 and LAD-01–07 criteria in [Implementation plan](implementation_plan.en.md). Native sources remain read-only, online and deployment blocked. This is not a claim of implementation, OEM verification or merge consent. Other UX findings remain backlog.
+
+## Engineering UI refinement from screens 02–09 (29 November 2026)
+
+| ID | Decision | Consequence |
+| --- | --- | --- |
+| D24 | Source editor and Ladder layout | UX-012/013: continuous read-only source, zoom and highlighting; compact Ladder without logic changes. Editor library not selected. |
+| D25 | Unified instruction presentation | UX-014/015: one source-ordered area, graphics by profile evidence, explicit unknown markers. Refines D23. |
+| D26 | Shared navigation and diagnostics | UX-016/017/018: shared selection context, Cross Reference, distinct diagnostics and evidence levels. |
+
+Owner approved UX-012–UX-018. See [Implementation plan](implementation_plan.en.md). Native writer and deployment BLOCKED; separate merge consent.
+
+## Virtual Laboratory direction (29 November 2026)
+
+| ID | Decision | Consequence |
+| --- | --- | --- |
+| D27 | Defer standalone draft editor development to Virtual Laboratory | UX-019 revised direction approved. Preserve existing JSON editors and implementation; maintenance and regression fixes only, substantial redesign at M17. The owner approved the integrated experimental workspace concept with selected source logic, original/experiment comparison and local test signals. UX-020–UX-022 are deferred to separate M17 design discussion. |
+
+Prioritize real YASKAWA program analysis and Engineering Workbench. V5-08 read-only Signal Inspector, G2 criteria and existing M17/M18 roadmap remain. Do not change or consolidate JSON formats or remove editors without separate approval. The mockup is a conceptual target, not implemented or OEM verified. Source remains read-only; native writer, online and deployment remain BLOCKED. Separate merge consent required.
