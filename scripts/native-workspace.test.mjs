@@ -11,10 +11,19 @@ test("Native CIOPRG is the primary and default work area",()=>{
   assert.doesNotMatch(app,/inspectorOpen/);
   assert.doesNotMatch(app,/CioprgInspector/);
 });
-test("Legacy JSON is an explicitly labelled compatibility workflow",()=>{
-  assert.match(app,/Дополнительно/);
-  assert.match(app,/Редактор JSON v1 \(совместимость\)/);
+test("Retired JSON v1 is absent from navigation, frontend files and IPC",()=>{
+  assert.doesNotMatch(app,/Дополнительно|Редактор JSON v1|saveCompatibility|projectStore|LadderCanvas|\bcompat\b/);
+  assert.equal(existsSync("src/components/LadderCanvas.tsx"),false);
+  assert.equal(existsSync("src/store/projectStore.ts"),false);
   assert.equal(existsSync("src/components/CioprgInspector.tsx"),false);
+  const rust=readFileSync("src-tauri/src/main.rs","utf8");
+  assert.doesNotMatch(rust,/\bcmd_(?:load|save)_project\b|check_legacy_json_path/);
+  assert.match(app,/<NativeWorkspace\s*\/>/);
+  assert.match(app,/<GraphWorkspace\s*\/>/);
+  assert.match(app,/<AdvancedBlocksPanel\s*\/>/);
+  for(const name of ["cmd_inspect_cioprg","cmd_inspect_ioname","cmd_load_graph_draft","cmd_save_graph_draft","cmd_load_advanced_draft","cmd_save_advanced_draft","cmd_open_offline_project","cmd_save_offline_project","cmd_load_offline_sidecar","cmd_save_offline_sidecar"]){
+    assert.ok(rust.includes(name+","),name+" must remain registered");
+  }
 });
 test("Source, diagrams and diagnostics share the main work area",()=>{
   assert.match(native,/aria-label="Дерево программы"/);
@@ -238,7 +247,9 @@ test("portable MLAD sidecar v1 is explicit, source-bound and never a native expo
   assert.match(main,/sidecar\.validate\(&doc\)\?/);
   assert.match(main,/read_cioprg_bytes\(&source_path\)\.await\?/);
   assert.match(main,/expected_source_sha256/);
-  assert.match(main,/name\.ends_with\("\.mlad\.json"\)/);
+  assert.match(schema,/filename\.ends_with\("\.mlad\.json"\)/);
+  assert.match(schema,/fn paths_are_isolated_from_native_and_other_json_editors/);
+  assert.equal((main.match(/sidecar::check_sidecar_path\(&file_path\)\?/g)||[]).length,2);
   assert.match(schema,/MLAD_OFFLINE_SIDECAR/);
   assert.match(schema,/pub schema_version: u32/);
   assert.match(schema,/pub sha256: String/);

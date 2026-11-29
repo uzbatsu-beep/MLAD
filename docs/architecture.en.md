@@ -140,3 +140,7 @@ Strategy B: modular evolution without a second parser. The `src-tauri/src/engine
 Tests: repeatable IDs, family/byte changes, exact mixed-EOL spans, unknown/post-END, empty source, 200-rung bound, serialization, incompatible version/snapshot, invalid links and false verification claims. CI runs Node contract tests and existing Rust/Windows/frontend checks. Do not claim PASS before CI results and manual evidence as applicable. Full rung virtualization, indexing, caching, detailed firmware model and layouts are subsequent V5-03…07 stages.
 
 `CIOPRG.LST` and `IONAME.DAT` read-only; `HSES`/`FTP`, native writer and deployment remain `BLOCKED`; `UserSmoke=NOT RUN`, `OEMBench=NOT RUN`.
+
+## Retiring obsolete JSON v1 editor — decision D28 (29 November 2026)
+
+Earlier descriptions of Legacy project.json and three ordinary JSON write IPC refer to historical architecture. JSON v1 removal PR excludes its standalone screen, menu, frontend store/canvas and read/write IPC. Two ordinary staged write IPC remain for Graph/Advanced, separate revision-aware sidecar/portable project IPC, and native read-only viewing. Internal parser/validator helpers are retained for regression testing; not an editor available to users. User files are not migrated or deleted. See [Engineering decisions](engineering_decisions.en.md). Full CI and separate merge consent required.

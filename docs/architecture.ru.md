@@ -140,3 +140,7 @@ Layout registry и общая сессия сохраняют выбор и не
 Тесты: повторяемость ID, смена семейства/байтов, точные mixed-EOL spans, unknown/post-END, пустой источник, ограничение 200 цепей, сериализация, несовместимая версия/снимок, некорректные ссылки и ложные утверждения о верификации. CI выполняет контрактные Node-тесты и существующие Rust/Windows/frontend проверки. До результатов CI и ручного протокола соответствующие статусы не считаются PASS. Полная виртуализация цепей, индексирование, кэширование, детальная модель firmware и компоновки — последующие этапы V5-03…07.
 
 `CIOPRG.LST` и `IONAME.DAT` read-only; `HSES`/`FTP`, native writer и deployment остаются `BLOCKED`; `UserSmoke=NOT RUN`, `OEMBench=NOT RUN`.
+
+## Удаление устаревшего редактора JSON v1 — решение D28 (29.11.2026)
+
+Предыдущие описания Legacy project.json и трёх обычных JSON write IPC относятся к исторической архитектуре. В PR удаления JSON v1 исключаются отдельный экран, меню, его frontend store/canvas и IPC чтения/записи. Остаются два обычных staged write IPC для Graph/Advanced, отдельные revision-aware sidecar/portable project IPC и нативный read-only просмотр. Внутренние parser/validator helpers пока сохранены для регрессионных тестов; это не доступный пользователю редактор. Пользовательские файлы не мигрируются и не удаляются. См. [Engineering decisions](engineering_decisions.ru.md). Полный CI и отдельное согласие на merge обязательны.

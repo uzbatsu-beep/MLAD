@@ -26,7 +26,8 @@ test("native CIO inspection remains bounded and read-only", () => {
 test("all JSON save entrypoints use staged replacement, not truncating direct writes",()=>{
   const persist=readFileSync("src-tauri/src/draft_io.rs","utf8");
   assert.match(rust,/mod draft_io;/);
-  assert.equal((rust.match(/draft_io::write_atomic\(&target,/g)||[]).length,3);
+  assert.equal((rust.match(/draft_io::write_atomic\(&target,/g)||[]).length,2);
+  assert.doesNotMatch(rust,/\bcmd_save_project\b/);
   assert.match(persist,/create_new\(true\)/);
   assert.match(persist,/handle\.write_all\(content\)/);
   assert.match(persist,/handle\.sync_all\(\)/);
@@ -166,7 +167,11 @@ test("offline sidecar only writes independent JSON with source pinned and confli
   assert.match(main,/fn cmd_save_offline_sidecar\(/);
   assert.match(main,/expected_source_sha256/);
   assert.match(main,/cmd_save_offline_sidecar[\s\S]*?draft_io::write_atomic_with_revision/);
-  assert.match(main,/name\.ends_with\("\.mlad\.json"\)/);
+  // The retired JSON v1 guard is no longer compiled. Verify both active IPC paths.
+  assert.equal((main.match(/sidecar::check_sidecar_path\(&file_path\)\?/g)||[]).length,2);
+  assert.match(main,/fn cmd_load_offline_sidecar\([\s\S]*?sidecar::check_sidecar_path\(&file_path\)\?[\s\S]*?draft_io::read_bounded_with_revision/);
+  assert.match(main,/fn cmd_save_offline_sidecar\([\s\S]*?sidecar::check_sidecar_path\(&file_path\)\?[\s\S]*?draft_io::write_atomic_with_revision/);
+  assert.match(sidecar,/fn paths_are_isolated_from_native_and_other_json_editors/);
   assert.match(sidecar,/filename\.ends_with\("\.mlad\.json"\)/);
   assert.match(draft,/read_bounded_with_revision/);
   assert.match(draft,/write_atomic_with_revision/);
@@ -219,7 +224,11 @@ test("PR47 portable unified project links only safe relative files, never OEM ou
   assert.match(main,/cmd_open_offline_project[\s\S]*?project\.validate\(&doc\)/);
   assert.match(main,/offline_project::matches_attachment\(/);
   assert.match(main,/let analysis_changed=project\.analysis!=offline_project::snapshot\(&doc\)/);
-  assert.match(main,/name\.ends_with\("\.mladproj\.json"\)/);
+  assert.match(project,/filename\.ends_with\("\.mladproj\.json"\)/);
+  assert.equal((main.match(/offline_project::check_project_path\(&path\)\?/g)||[]).length,2);
+  assert.match(main,/fn cmd_open_offline_project\([\s\S]*?offline_project::check_project_path\(&path\)\?[\s\S]*?draft_io::read_bounded_with_revision/);
+  assert.match(main,/fn cmd_save_offline_project\([\s\S]*?offline_project::check_project_path\(&path\)\?[\s\S]*?draft_io::write_atomic_with_revision/);
+  assert.match(project,/fn path_rules_refuse_escape_native_alias_and_nonportable_windows_paths/);
   assert.match(project,/MLAD_OFFLINE_PROJECT/);
   assert.match(project,/SOURCE_ROLE_PREVIEW_V1/);
   assert.match(project,/\#\[serde\(deny_unknown_fields\)\]/);
