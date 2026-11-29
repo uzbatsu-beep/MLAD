@@ -1,31 +1,30 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "node:url";
 
-// https://vitejs.dev
+// No public directory: prevents bypass of dev-server fs deny via public assets.
 export default defineConfig({
   plugins: [react()],
-
-  // Предотвращаем очистку экрана Vite, чтобы логи ошибок Tauri не пропадали
+  publicDir: false,
   clearScreen: false,
-
-  // Настройки сервера разработки для Tauri
   server: {
     host: "localhost",
+    allowedHosts: [],
     port: 5173,
     strictPort: true,
-    watch: {
-      // Игнорируем изменения в директории src-tauri, чтобы избежать двойного перезапуска
-      ignored: ["**/src-tauri/**"],
+    fs: {
+      strict: "extended",
+      allow: [fileURLToPath(new URL(".", import.meta.url))],
+      deny: ["**/.env", "**/.env.*", "**/*.{crt,pem}", "**/.git/**",
+        "**/src-tauri/**", "**/*.[lL][sS][tT]", "**/*.[dD][aA][tT]",
+        "**/*.mlad.json", "**/*.mladproj.json"],
     },
+    watch: { ignored: ["**/src-tauri/**"] },
   },
-
-  // Опции сборки фронтенда приложения
+  preview: { host: "localhost", strictPort: true },
   build: {
-    // Tauri использует Chromium на Windows и WebKit на macOS/Linux
-    target: process.env.TAURI_ENV_PLATFORM == "windows" ? "chrome105" : "safari13",
-    // Не минифицировать сборку при дебаге для детального анализа стека ошибок
-    minify: !process.env.TAURI_ENV_DEBUG ? "oxc" : false,
-    // Включаем генерацию sourcemaps для удобной отладки в IDE
+    target: process.env.TAURI_ENV_PLATFORM === "windows" ? "chrome105" : "safari13",
+    minify: process.env.TAURI_ENV_DEBUG ? false : "oxc",
     sourcemap: !!process.env.TAURI_ENV_DEBUG,
   },
 });
