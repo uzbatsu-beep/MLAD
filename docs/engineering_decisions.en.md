@@ -93,3 +93,13 @@ Task allocation, timing and exact technical parameters are refined during implem
 | D23 | Source-ordered instruction coverage | Logic, timers, counters, arithmetic, group and unknown instructions in source order; unverified form — explicitly marked block or text, no invented semantics. |
 
 Owner approved these requirements based on Windows Preview screen 1. G2 includes UX-002/003 and LAD-01–07 criteria in [Implementation plan](implementation_plan.en.md). Native sources remain read-only, online and deployment blocked. This is not a claim of implementation, OEM verification or merge consent. Other UX findings remain backlog.
+
+## Engineering UI refinement from screens 02–09 (29 November 2026)
+
+| ID | Decision | Consequence |
+| --- | --- | --- |
+| D24 | Source editor and Ladder layout | UX-012/013: continuous read-only source, zoom and highlighting; compact Ladder without logic changes. Editor library not selected. |
+| D25 | Unified instruction presentation | UX-014/015: one source-ordered area, graphics by profile evidence, explicit unknown markers. Refines D23. |
+| D26 | Shared navigation and diagnostics | UX-016/017/018: shared selection context, Cross Reference, distinct diagnostics and evidence levels. |
+
+Owner approved UX-012–UX-018. UX-019 open for discussion of standalone draft purpose; UX-020–UX-022 editing and simulation aspects await that decision. Do not assume approval of JSON format unification, editor removal or scope expansion. Existing Inspector and Virtual Laboratory requirements remain. See [Implementation plan](implementation_plan.en.md). Native writer and deployment BLOCKED; separate merge consent.

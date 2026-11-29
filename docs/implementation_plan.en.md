@@ -108,3 +108,29 @@ UX-002/003 and sequential instruction representation are owner-approved; do not 
 | LAD-07 | Windows UserSmoke on an authorized real file: readability of multiple Networks, synchronized scrolling, navigation, branches, blocks and unknown; not a substitute for OEM verification. |
 
 Future functional PR numbers after infrastructure PR #53–#58 are unassigned; use stable V5 IDs. Do not claim future acceptance results already obtained. Do not publish production screenshots or source files without permission.
+
+### 6.3. Windows Preview UI audit — screens 02–09 (29 November 2026)
+
+| ID | Approved target behavior | Stage | Status |
+| --- | --- | --- | --- |
+| UX-012 | Source Code Editor: continuous virtualized text, physical line numbers, highlighting, folding, search, bookmarks, diagnostics, SourceSpan selection, independent zoom. | V5-06 / V5-07; Minimap separate substage | P0, approved |
+| UX-013 | Ladder Layout Engine v2: grid, compact branches, outputs near right rail, variable height, horizontal scrolling; no logic changes without proven equivalence. | V5-07 | P0, approved |
+| UX-014 | Unified Instruction Workspace: rungs and blocks in source order, type filter without changing full view order. | V5-03 / V5-07 | P0, approved |
+| UX-015 | Instruction graphics standard: contacts, coils, timers, counters, arithmetic, bitwise, group operations, comparisons; explicitly mark unverified forms. | V5-03 / V5-07 | P0, approved |
+| UX-016 | Unified Signal Search & Cross Reference: bottom references panel, exact addresses and static roles, Source/Ladder navigation. | V5-04 / V5-06 / V5-09 | P0, approved |
+| UX-017 | Engineering Diagnostics Classification: distinct Syntax, Controller Profile, Semantic Analysis, Static Access, Simulation, OEM Evidence levels; engineering explanation and original diagnostic code. | V5-03 / V5-06 / V5-11 | P0, approved |
+| UX-018 | Shared snapshot, SourceSpan, Network, signal and instruction selection identity; explicit absence of graphical mapping. | V5-04 / V5-06 / V5-07 / V5-11 | P0, approved |
+| UX-019 | Unified Ladder Draft Editor: necessity and purpose under discussion. | TBD | OPEN |
+| UX-020 | Instruction Toolbox for editing. | TBD | WAIT UX-019 |
+| UX-021 | Contextual Properties Inspector for editing. | TBD | WAIT UX-019 |
+| UX-022 | Virtual Signal Watch for local model. | TBD | WAIT UX-019 |
+
+| ID | Proposed implementation acceptance criteria |
+| --- | --- |
+| SRC-01 | Scroll full source without manual paging; folding does not change physical lines, selection and search reach hidden ranges. |
+| LAD-08 | Nested branches without crossings, clipping or logic changes; supported blocks and unknown in source order. |
+| NAV-01 | Search navigation updates shared Source/Ladder/Explorer/Inspector context; outside a rung — explicit lack of mapping, not stale selected rung. |
+| DIA-01 | Recognized syntax with unknown semantics is not marked as a source program error; evidence levels remain distinct. |
+| REF-01 | READ/WRITE/UNKNOWN linked to snapshot and source ranges; full search and static references do not establish scan cycle operations. |
+
+Schedule and specific libraries refined in functional PRs; investigate Monaco Editor and CodeMirror 6 without preselection. Full Cross Reference and Diagnostics develop in V5-09/V5-11, not additional already approved G2 blockers. D21–D23 priorities and LAD-01–07 retained. UX-019–022 not accepted; do not change or delete existing JSON drafts, do not block ordinary V5-08 Signal Inspector. Source files read-only; OEM verification separate.

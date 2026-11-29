@@ -152,3 +152,9 @@ The owner emphasized UX-002 and UX-003, approved Synchronized Scroll and sequent
 Split: adjustable width ratio (60/40 is the proposed initial preset), hide panels, Ladder Only and Source Only; independent scrolling is an optional mode. Synchronized Scroll is the prioritized approved workflow. Synchronization retains position with variable Network height, avoids cyclic events, and does not associate unknown lines with an invented rung. Unrecognized instructions display as source text or explicitly marked blocks, without guessing semantics. Supported forms and evidence depend on the controller profile. Original read-only.
 
 Other screen 1 audit findings (UX-001, UX-004–UX-011) are backlog for further refinement. Stage mapping and criteria: [Implementation plan](implementation_plan.en.md).
+
+### 7.5. UI refinement from screens 02–09 — 29 November 2026
+
+The owner approved UX-012–UX-018: Source Code Editor (continuous read-only text, highlighting, folding, search, bookmarks, diagnostics, independent zoom); Ladder Layout Engine v2 (compact grid, branches without changing logic); Unified Instruction Workspace and instruction graphics standard (D23); Signal Search & Cross Reference; Engineering Diagnostics Classification; shared selection context. Monaco Editor and CodeMirror 6 are research candidates, no library selected. Minimap remains a separate substage after the main Viewer.
+
+UX-019 — Unified Ladder Draft Editor — requires separate discussion of purpose. UX-020 Instruction Toolbox, UX-021 Contextual Properties Inspector and UX-022 Virtual Signal Watch in the editing/simulation context await UX-019 decision. Do not expand their scope before approval; existing D17, V5-08 Signal Inspector and approved Virtual Laboratory Roadmap are not revoked. Do not merge or delete JSON formats without separate decision. Native source read-only. See [Implementation plan](implementation_plan.en.md).

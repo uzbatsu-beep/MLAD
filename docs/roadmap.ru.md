@@ -151,3 +151,9 @@ Menu Bar: Файл, Правка, Вид, Анализ, Инструменты, 
 Split: изменяемое соотношение ширины (60/40 — предложенный исходный пресет), скрытие панелей, Ladder Only и Source Only; независимая прокрутка — опциональный режим. Synchronized Scroll — приоритетный согласованный сценарий. Синхронизация не теряет позиции при переменной высоте Network, не вызывает циклических событий и не привязывает неизвестные строки к вымышленной цепи. Нераспознанные инструкции отображаются как исходный текст или явно маркированный блок, без догадок о семантике. Поддерживаемые формы и evidence определяются профилем контроллера. Оригинал read-only.
 
 Остальные замечания аудита экрана №1 (UX-001, UX-004–UX-011) — backlog для дальнейшего уточнения. Привязка к этапам и критерии: [Implementation plan](implementation_plan.ru.md).
+
+### 7.5. Уточнение UI по экранам 02–09 — 29.11.2026
+
+Владелец утвердил UX-012–UX-018: Source Code Editor (непрерывный read-only текст, подсветка, folding, поиск, закладки, диагностика, независимый масштаб); Ladder Layout Engine v2 (компактная сетка, ветвления без изменения логики); Unified Instruction Workspace и графический стандарт инструкций (D23); Signal Search & Cross Reference; Engineering Diagnostics Classification; единый контекст выбора. Monaco Editor и CodeMirror 6 — кандидаты для исследования, библиотека не выбрана. Minimap остаётся отдельным подэтапом после основного Viewer.
+
+UX-019 — Unified Ladder Draft Editor — требует отдельного обсуждения назначения. UX-020 Instruction Toolbox, UX-021 Contextual Properties Inspector и UX-022 Virtual Signal Watch в контексте редактирования/симуляции ожидают решения UX-019. Не расширять их scope до согласования; действующие D17, V5-08 Signal Inspector и утверждённая Roadmap Virtual Laboratory не отменяются. Форматы JSON не объединять и не удалять без отдельного решения. Native source read-only. См. [Implementation plan](implementation_plan.ru.md).
