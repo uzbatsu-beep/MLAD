@@ -138,3 +138,7 @@ Partial YRC1000 IOMNAME confirmation: 30/30 pendant positions matched, including
 | D33 | Complete UI audit scope | UX-001, UX-004–011 and UX-029–033 approved. DAT files, discovery and filters do not revoke D31; unknown mapping remains unknown. Density independent of zoom, proposed Compact default and settings location, not main toolbar. |
 
 Priority is completed Ladder Viewer v3, group related tasks without dropping tests. G2 and separate merge consent remain. Details: [Implementation plan](implementation_plan.en.md).
+
+## Engineering Workspace functional packages (30 November 2026)
+
+D32/D33 refinement: owner finalized Compact default, density in settings, independent zoom and grouping related tasks toward Ladder Viewer v3. V5-06 includes first continuous bounded preview; do not claim removal of backend limit, full virtualization or G2 completion. Existing Graph/Advanced remain until M17; OFFLINE/read-only unchanged. Separate merge consent retained.
