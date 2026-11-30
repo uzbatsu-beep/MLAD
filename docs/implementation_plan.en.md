@@ -216,3 +216,19 @@ V5-06 and first visible V5-07 increment combined in one functional PR. Existing 
 | WS-05 | Explicit preview limits, unavailable diagrams for incomplete AST, no new write permissions; full CI and Windows UserSmoke. |
 
 Remaining V5-06 scope: advanced saved named layouts, full shared selection context, Command Palette, Navigation History, Pin Inspector. V5-07: full rung/source index, variable-height virtualization, bidirectional synchronized split, functional/typed/unknown instructions and annotations. LAD-01–07 not weakened. WS-03 is not full LAD-01 acceptance.
+
+### 6.8. V5-07 — main functional package (30 November 2026)
+
+| ID | Implementation and boundary |
+| --- | --- |
+| LAD-01 | Continuous virtual workspace of all physical lines; all rungs produced by current analyzer. |
+| LAD-02 | Separate SHA-bound IPC without old 200-rung/4096-node preview limits; resource caps 16 MiB, 200000 lines, 100000 Boolean nodes and complex graph guards remain. |
+| LAD-03 | Variable height, ResizeObserver measurement, prefix sums, bounded DOM and physical-line navigation. |
+| LAD-04 | Ladder + Source on shared row groups with one vertical scroll, independent text and diagram zoom; continuous source-only and existing detail view remain available. |
+| LAD-05 | Boolean graphs, recognized narrow TMR/CNT/GSTR/GOUT patterns, typed operand cards and raw source fallback. Do not invent wires, roles, state or execution. |
+| LAD-06 | Compact spacing, preserve AND/OR tree, additional label height; deeper expressions within renderer cap. |
+| LAD-07 | Comments above NO/NC/OUT, double-click/F2, Enter apply, Esc/blur cancel, shared address key; full text in tooltip. Existing Inspector and sidecar retained. |
+
+Acceptance: open real and large synthetic source; verify jumps beyond R200, source beyond 4096 nodes, last Network and END; compare ranges, nested branches, TMR/CNT/GSTR, typed/unknown/post-END; scrolling, mode switching, zoom, local comments, repeated addresses, Enter/Esc and sidecar reopen. Verify stale SHA rejection and DOM bounds. Measure Windows DPI, memory, open time and responsiveness on real EXE. Do not equate static/model tests with manual acceptance.
+
+Remaining: precise graphical arithmetic/bitwise and complex stateful instructions, inline annotations for functional blocks, full text of very long lines (detail source), folding/minimap, independent OEM names (V5-03/04/08), full LAD-01–07 acceptance and G2. New projection loads compact lines/nodes in one IPC, not a persistent cache, memory measurement required. Long display text limited to 4096 characters with explicit indicator; original bytes unchanged. OFFLINE/read-only restrictions remain.

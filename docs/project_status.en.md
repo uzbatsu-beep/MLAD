@@ -33,3 +33,7 @@ PR #52 approved UI; new layouts not implemented. Next stable tasks V5-03 Control
 ## Engineering UI — V5-06 Preview (30 November 2026)
 
 PR #62 merged; owner screenshot confirms light theme launch, opened CIOPRG/IONAME and readable simple Ladder rung. Not full theme, density or DPI verification. Next functional PR: shell with compact file access, panels and continuous bounded rung preview. Full CI of new package and Windows UserSmoke still require confirmation. V5-03/04 and remaining V5-07 not closed; G2 not reached. Native write and online not authorized.
+
+## V5-07 Ladder Viewer v3 — functional integration (30 November 2026)
+
+PR #63 merged after CI 5/5; Windows UserSmoke not performed. New PR implements separate full Viewer snapshot, continuous virtualized view and shared scrolling, compact Boolean diagrams and inline contact/coil comments. Syntactically recognized instructions with unverified semantics displayed as cards/source. Full CI, Windows Preview, manual tests, memory/performance and G2 require verification. Not OEM semantic verification or removal of all resource limits. V5-03/04/08 remain open.
