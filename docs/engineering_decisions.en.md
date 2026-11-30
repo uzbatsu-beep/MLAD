@@ -129,3 +129,12 @@ D26 refinement: unsupported_segments means semantic analysis limitations, not co
 | D31 | Profile-driven Automatic Name Resolution | UX-028 approved: automatic resolution only by profile rule with explicit evidence, unconfirmed positions remain unbound; manual binding as exception. |
 
 Partial YRC1000 IOMNAME confirmation: 30/30 pendant positions matched, including empty entries. Do not generalize to all addresses, controllers or software versions; do not assign IONAME or EXIONAME names without confirmed rules. UX-029–032 require separate implementation approval. See [Implementation plan](implementation_plan.en.md). Native read-only, no format or code changes in documentation PR, separate merge consent.
+
+## Accelerating Engineering UI implementation (30 November 2026)
+
+| ID | Decision | Consequence |
+| --- | --- | --- |
+| D32 | Parallel implementation of Core and UI | UI-D01–08 approved: V5-05/06 may be implemented before V5-03/04 complete; refines D16 sequence. V5-07 requires shared contracts, V5-08 requires Signal Index. Functional Previews, parallel Engineering Excellence, unchanged OFFLINE/read-only. |
+| D33 | Complete UI audit scope | UX-001, UX-004–011 and UX-029–033 approved. DAT files, discovery and filters do not revoke D31; unknown mapping remains unknown. Density independent of zoom, proposed Compact default and settings location, not main toolbar. |
+
+Priority is completed Ladder Viewer v3, group related tasks without dropping tests. G2 and separate merge consent remain. Details: [Implementation plan](implementation_plan.en.md).
