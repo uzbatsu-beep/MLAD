@@ -12,7 +12,7 @@ const docs=[run("docs:check"),[py,"scripts/i18n_verify.py"],[py,"scripts/i18n_se
 const tests=[n("--test","scripts/ci-gate-check.test.mjs"),run("test:community"),run("test:security"),run("test:native"),n("--test","scripts/offline-preview-contract.test.mjs"),run("test:diagnostics"),run("test:oem-reference"),run("test:graph"),run("test:advanced"),run("test:visual"),run("test:inline"),run("test:engineering")];
 // Independently delivered ENG-01 tests join the local suite once present.
 if(existsSync(new URL("./maintenance-contract.test.mjs",import.meta.url))) tests.push(n("--test","scripts/maintenance-contract.test.mjs"));
-tests.push(n("--test","scripts/frontend-toolchain.test.mjs"),n("--experimental-strip-types","--test","src/ui/appearance.test.ts"));
+tests.push(n("--test","scripts/frontend-toolchain.test.mjs"),n("--experimental-strip-types","--test","src/ui/appearance.test.ts","src/ui/workspaceLayout.test.ts"));
 const rust=["cargo","test","--manifest-path","src-tauri/Cargo.toml","--locked"];
 const modes={docs,test:tests,check:[...docs,...tests,run("build")],ci:[npmCi,["git","diff","--exit-code","--","package.json","package-lock.json"],...docs,...tests,run("build"),rust],quality:[["cargo","fmt","--manifest-path","src-tauri/Cargo.toml","--all","--","--check"],["cargo","clippy","--manifest-path","src-tauri/Cargo.toml","--locked","--all-targets","--","-D","warnings"]]};
 const args=process.argv.slice(2);const mode=args[0];
