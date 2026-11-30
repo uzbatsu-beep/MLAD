@@ -2,6 +2,7 @@
 //! lossless parser and specialized analyzers. No second parser or native writer.
 use crate::compiler::{advanced_source, lossless, memory, native_sections, semantic, static_access, typed_dataflow};
 use serde::Serialize;
+pub(crate) mod viewer;
 
 pub(crate) const SCHEMA_VERSION: u32 = 1;
 const RUNG_PREVIEW: usize = 200;

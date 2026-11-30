@@ -69,6 +69,12 @@ fn op(inst: &AstInstruction) -> Vec<String> {
 }
 
 pub fn inspect(doc: &LosslessDocument) -> AdvancedSourceReport {
+    inspect_with_limit(doc, MAX_BLOCKS)
+}
+
+/// Full source viewer has a separate limit from the editable draft and legacy preview.
+pub(crate) fn inspect_with_limit(doc: &LosslessDocument, limit: usize) -> AdvancedSourceReport {
+    let mut blocks_truncated = false;
     let mut blocks = vec![];
     let mut warnings = LimitedWarnings::default();
     let mut used_current: HashMap<String,usize> = HashMap::new();
@@ -173,10 +179,11 @@ pub fn inspect(doc: &LosslessDocument) -> AdvancedSourceReport {
             }
             _ => {}
         }
-        if blocks.len()>MAX_BLOCKS {
+        if blocks.len()>limit {
+            blocks_truncated = true;
             warnings.push(SourceWarning{code:"PreviewLimit",line:inst.line,
                 message:"Превышен лимит числа блоков предпросмотра".into()});
-            blocks.truncate(MAX_BLOCKS);
+            blocks.truncate(limit);
             break;
         }
         i+=1;
@@ -192,7 +199,7 @@ pub fn inspect(doc: &LosslessDocument) -> AdvancedSourceReport {
     }
     AdvancedSourceReport{
         source_sha256:doc.source_sha256.clone(),
-        blocks_truncated:blocks.len()>=MAX_BLOCKS,
+        blocks_truncated,
         blocks,warnings:warnings.into_inner(),original_only:true,native_export_allowed:false,
         hardware_test_authorized:false,
     }
