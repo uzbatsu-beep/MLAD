@@ -33,7 +33,7 @@ test("primary foreground and semantic labels meet 4.5 contrast on their token ba
  for(const theme of THEMES){
   const block=css.split(`.mlad-app[data-theme="${theme}"] {`)[1].split("}")[0];
   const token=(k:string)=>{const match=block.match(new RegExp("--mlad-"+k+": (#[0-9a-f]{6});"));assert.ok(match,k);return match[1];};
-  for(const [fg,bg] of [["text","canvas"],["text","panel"],["text","control"],["text","input"],["muted","panel"],["warning","warning-bg"],["danger","danger-bg"],["success","success-bg"]]){
+  for(const [fg,bg] of [["text","canvas"],["text","panel"],["text","control"],["text","input"],["muted","panel"],["warning","warning-bg"],["danger","danger-bg"],["success","success-bg"],["logic-true","logic-true-bg"],["logic-false","logic-false-bg"],["logic-unknown","logic-unknown-bg"]]){
    const a=lum(token(fg)),b=lum(token(bg));assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,theme+" "+fg+"/"+bg);
   }
  }

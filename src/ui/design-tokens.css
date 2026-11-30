@@ -22,7 +22,7 @@
   --mlad-primary-bg: #28594b;
   --mlad-primary-border: #6aab94;
   --mlad-logic-true: #46c784;
-  --mlad-logic-false: #ef6c71;
+  --mlad-logic-false: #f47b80;
   --mlad-logic-unknown: #9baabb;
   --mlad-logic-true-bg: #183a30;
   --mlad-logic-false-bg: #48272d;
@@ -74,11 +74,11 @@
 .mlad-app[data-density="standard"] { --mlad-control-y:7px; --mlad-control-x:11px; --mlad-control-height:32px; }
 .mlad-app[data-density="comfortable"] { --mlad-control-y:10px; --mlad-control-x:13px; --mlad-control-height:38px; }
 /* Bridge existing inline styles until Workspace Shell adopts shared controls. */
-.mlad-app button, .mlad-app select, .mlad-app input:not([type="checkbox"]):not([type="radio"]), .mlad-app textarea {
+.mlad-app button:not(svg *), .mlad-app select:not(svg *), .mlad-app input:not([type="checkbox"]):not([type="radio"]):not(svg *), .mlad-app textarea:not(svg *) {
   font-family:inherit; box-sizing:border-box; min-height:var(--mlad-control-height);
   padding-block:var(--mlad-control-y) !important;
 }
-.mlad-app button, .mlad-app select { padding-inline:var(--mlad-control-x) !important; }
+.mlad-app button:not(svg *), .mlad-app select:not(svg *) { padding-inline:var(--mlad-control-x) !important; }
 .mlad-app button:enabled:hover { outline:1px solid var(--mlad-accent); outline-offset:-1px; }
 .mlad-app button:disabled { cursor:not-allowed; opacity:.55; }
 .mlad-app :is(button,input,select,textarea,summary):focus-visible { outline:2px solid var(--mlad-accent); outline-offset:2px; }
