@@ -120,3 +120,12 @@ Prioritize real YASKAWA program analysis and Engineering Workbench. V5-08 read-o
 | D29 | Inline annotations and signal labels | UX-024/025/026 approved: comment above element, edit in place, separate IONAME name and local comment, address preserved. Separate sidecar save, source read-only. |
 
 D26 refinement: unsupported_segments means semantic analysis limitations, not count of unknown syntax lines. Separate metrics in UX-017. Details: [Implementation plan](implementation_plan.en.md). Do not modify OEM files, enable online/deployment, or merge without separate approval.
+
+## Signal and register name resolution (30 November 2026)
+
+| ID | Decision | Consequence |
+| --- | --- | --- |
+| D30 | Unified Signal & Register Browser | UX-027 approved: shared dictionary on Signal Index, canonical address and area rather than name as identifier; separate OEM name, comment, provenance and references. |
+| D31 | Profile-driven Automatic Name Resolution | UX-028 approved: automatic resolution only by profile rule with explicit evidence, unconfirmed positions remain unbound; manual binding as exception. |
+
+Partial YRC1000 IOMNAME confirmation: 30/30 pendant positions matched, including empty entries. Do not generalize to all addresses, controllers or software versions; do not assign IONAME or EXIONAME names without confirmed rules. UX-029–032 require separate implementation approval. See [Implementation plan](implementation_plan.en.md). Native read-only, no format or code changes in documentation PR, separate merge consent.
