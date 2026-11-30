@@ -7,15 +7,15 @@ export type LogicState = "TRUE" | "FALSE" | "UNKNOWN";
 export type SignalSnapshot = Readonly<Record<string, boolean | undefined>>;
 
 export const STATE_COLORS: Readonly<Record<LogicState, string>> = {
-  TRUE: "#46c784",
-  FALSE: "#ef6c71",
-  UNKNOWN: "#9baabb",
+  TRUE: "var(--mlad-logic-true)",
+  FALSE: "var(--mlad-logic-false)",
+  UNKNOWN: "var(--mlad-logic-unknown)",
 };
 
 export const STATE_BACKGROUNDS: Readonly<Record<LogicState, string>> = {
-  TRUE: "#183a30",
-  FALSE: "#48272d",
-  UNKNOWN: "#293541",
+  TRUE: "var(--mlad-logic-true-bg)",
+  FALSE: "var(--mlad-logic-false-bg)",
+  UNKNOWN: "var(--mlad-logic-unknown-bg)",
 };
 
 export const STATE_LABELS: Readonly<Record<LogicState, string>> = {

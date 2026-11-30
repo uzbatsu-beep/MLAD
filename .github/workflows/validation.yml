@@ -135,6 +135,8 @@ jobs:
         run: npm run test:inline
       - name: Semantic Core versioned IPC contract tests
         run: node --experimental-strip-types --test src/engineering/contracts.test.ts
+      - name: UI appearance persistence and token contracts
+        run: node --experimental-strip-types --test src/ui/appearance.test.ts
       - name: Frontend toolchain lock and pin contract
         run: node --test scripts/frontend-toolchain.test.mjs
       - name: Dev-server loopback, file boundaries and HMR probe

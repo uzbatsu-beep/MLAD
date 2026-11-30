@@ -1,0 +1,91 @@
+/* Shared UI tokens. Logic colors never depend on accent or density. */
+:root, .mlad-app[data-theme="dark"] {
+  color-scheme: dark;
+  --mlad-canvas: #101821;
+  --mlad-panel: #1b2733;
+  --mlad-surface: #243443;
+  --mlad-control: #304456;
+  --mlad-input: #111a23;
+  --mlad-text: #e2eaf2;
+  --mlad-muted: #a7bacb;
+  --mlad-info: #a7d0f4;
+  --mlad-accent: #6ab8a7;
+  --mlad-selected: #254c49;
+  --mlad-border: #647b90;
+  --mlad-wire: #97aaba;
+  --mlad-warning: #f0c487;
+  --mlad-success: #9bd8b5;
+  --mlad-danger: #ffb3ba;
+  --mlad-warning-bg: #3c3323;
+  --mlad-danger-bg: #46272e;
+  --mlad-success-bg: #1d3837;
+  --mlad-primary-bg: #28594b;
+  --mlad-primary-border: #6aab94;
+  --mlad-logic-true: #46c784;
+  --mlad-logic-false: #ef6c71;
+  --mlad-logic-unknown: #9baabb;
+  --mlad-logic-true-bg: #183a30;
+  --mlad-logic-false-bg: #48272d;
+  --mlad-logic-unknown-bg: #293541;
+}
+.mlad-app[data-theme="light"] {
+  color-scheme: light;
+  --mlad-canvas: #f1f5f9;
+  --mlad-panel: #e6edf4;
+  --mlad-surface: #f8fafc;
+  --mlad-control: #dce6ef;
+  --mlad-input: #ffffff;
+  --mlad-text: #192a3a;
+  --mlad-muted: #42586e;
+  --mlad-info: #225b91;
+  --mlad-accent: #086858;
+  --mlad-selected: #cbe8e0;
+  --mlad-border: #71869a;
+  --mlad-wire: #546b80;
+  --mlad-warning: #81510b;
+  --mlad-success: #17603b;
+  --mlad-danger: #a32735;
+  --mlad-warning-bg: #fff0d4;
+  --mlad-danger-bg: #ffe4e7;
+  --mlad-success-bg: #dcefe3;
+  --mlad-primary-bg: #cce8dc;
+  --mlad-primary-border: #317c63;
+  --mlad-logic-true: #18713c;
+  --mlad-logic-false: #a62536;
+  --mlad-logic-unknown: #58697a;
+  --mlad-logic-true-bg: #e1f4e7;
+  --mlad-logic-false-bg: #fde7e9;
+  --mlad-logic-unknown-bg: #e3e9ef;
+}
+.mlad-app[data-theme="dark"][data-accent="blue"] { --mlad-accent:#82bfff; --mlad-selected:#284767; }
+.mlad-app[data-theme="light"][data-accent="blue"] { --mlad-accent:#175ea3; --mlad-selected:#dceafa; }
+.mlad-app[data-theme="dark"][data-accent="teal"] { --mlad-accent:#6ab8a7; --mlad-selected:#254c49; }
+.mlad-app[data-theme="light"][data-accent="teal"] { --mlad-accent:#086858; --mlad-selected:#cbe8e0; }
+.mlad-app[data-theme="dark"][data-accent="amber"] { --mlad-accent:#e9b96e; --mlad-selected:#503b27; }
+.mlad-app[data-theme="light"][data-accent="amber"] { --mlad-accent:#86510a; --mlad-selected:#f7e9ce; }
+.mlad-app[data-theme="dark"][data-accent="violet"] { --mlad-accent:#c2a5f2; --mlad-selected:#45365e; }
+.mlad-app[data-theme="light"][data-accent="violet"] { --mlad-accent:#6543a1; --mlad-selected:#ece2fa; }
+.mlad-app[data-theme="dark"][data-accent="cyan"] { --mlad-accent:#80c7df; --mlad-selected:#294b59; }
+.mlad-app[data-theme="light"][data-accent="cyan"] { --mlad-accent:#14647d; --mlad-selected:#d9edf5; }
+.mlad-app[data-theme="dark"][data-accent="slate"] { --mlad-accent:#b6c4d2; --mlad-selected:#394955; }
+.mlad-app[data-theme="light"][data-accent="slate"] { --mlad-accent:#465c70; --mlad-selected:#e0e8ee; }
+
+.mlad-app { --mlad-control-y:5px; --mlad-control-x:9px; --mlad-control-height:26px; font-family:"Segoe UI",system-ui,sans-serif; }
+.mlad-app[data-density="standard"] { --mlad-control-y:7px; --mlad-control-x:11px; --mlad-control-height:32px; }
+.mlad-app[data-density="comfortable"] { --mlad-control-y:10px; --mlad-control-x:13px; --mlad-control-height:38px; }
+/* Bridge existing inline styles until Workspace Shell adopts shared controls. */
+.mlad-app button, .mlad-app select, .mlad-app input:not([type="checkbox"]):not([type="radio"]), .mlad-app textarea {
+  font-family:inherit; box-sizing:border-box; min-height:var(--mlad-control-height);
+  padding-block:var(--mlad-control-y) !important;
+}
+.mlad-app button, .mlad-app select { padding-inline:var(--mlad-control-x) !important; }
+.mlad-app button:enabled:hover { outline:1px solid var(--mlad-accent); outline-offset:-1px; }
+.mlad-app button:disabled { cursor:not-allowed; opacity:.55; }
+.mlad-app :is(button,input,select,textarea,summary):focus-visible { outline:2px solid var(--mlad-accent); outline-offset:2px; }
+.mlad-app input,.mlad-app textarea,.mlad-app code,.mlad-app pre {user-select:text;}
+.appearance-menu {position:relative; font-size:12px; z-index:20;}
+.appearance-menu summary {cursor:pointer; display:flex; align-items:center; gap:6px; padding:var(--mlad-control-y) var(--mlad-control-x); background:var(--mlad-control); color:var(--mlad-text); border:1px solid var(--mlad-border); border-radius:5px;}
+.appearance-panel {position:absolute; right:0; top:calc(100% + 5px); width:min(290px,85vw); display:grid; gap:10px; padding:12px; background:var(--mlad-panel); color:var(--mlad-text); border:1px solid var(--mlad-border); border-radius:6px; box-shadow:0 8px 20px #0004;}
+.appearance-panel label {display:grid; gap:4px;}
+.appearance-panel select,.appearance-panel button {background:var(--mlad-input); color:var(--mlad-text); border:1px solid var(--mlad-border); border-radius:4px;}
+.appearance-panel small {color:var(--mlad-muted); line-height:1.4;}

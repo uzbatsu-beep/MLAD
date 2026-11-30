@@ -259,20 +259,20 @@ type ReadPage = {
 const PAGE_SIZE = 250;
 
 const panel: React.CSSProperties = {
-  background: "#252526",
-  border: "1px solid #454952",
+  background: "var(--mlad-panel)",
+  border: "1px solid var(--mlad-border)",
   padding: "16px",
   borderRadius: "8px",
 };
 const field: React.CSSProperties = {
-  color: "#e0e4eb",
-  background: "#171b20",
-  border: "1px solid #606875",
+  color: "var(--mlad-text)",
+  background: "var(--mlad-input)",
+  border: "1px solid var(--mlad-border)",
   borderRadius: "4px",
   padding: "8px",
 };
 const btn: React.CSSProperties = {
-  color: "#edf4fa", background: "#354b66", border: "1px solid #61758e",
+  color: "var(--mlad-text)", background: "var(--mlad-control)", border: "1px solid var(--mlad-border)",
   borderRadius: "4px", padding: "8px 12px", cursor: "pointer",
 };
 
@@ -912,21 +912,21 @@ export function NativeWorkspace() {
     },null,2));
   }
   const sideStyle:React.CSSProperties={
-    background:"#182530",borderRight:"1px solid #405263",minWidth:0,
+    background:"var(--mlad-panel)",borderRight:"1px solid var(--mlad-border)",minWidth:0,
     overflowY:"auto",padding:10,fontSize:12,
   };
   const itemStyle:React.CSSProperties={
-    display:"block",background:"transparent",border:0,color:"#ced9e5",
+    display:"block",background:"transparent",border:0,color:"var(--mlad-text)",
     cursor:"pointer",padding:"5px 3px",textAlign:"left",width:"100%",
     overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontSize:12,
   };
   const tabButton=(view:typeof tab,label:string)=>(
-    <button type="button" style={{...btn,background:tab===view?"#3b695e":"#2e4152"}}
+    <button type="button" style={{...btn,background:tab===view?"var(--mlad-selected)":"var(--mlad-control)"}}
       aria-pressed={tab===view} onClick={()=>setTab(view)}>{label}</button>
   );
   return <main aria-label="Native CIO Workspace" style={{
     display:"flex",flex:1,minHeight:0,minWidth:0,flexDirection:"column",
-    background:"#101820",color:"#dce5ef",
+    background:"var(--mlad-canvas)",color:"var(--mlad-text)",
   }}>
     <header className="native-compact-header">
       <div className="native-header-title">
@@ -995,7 +995,7 @@ export function NativeWorkspace() {
     </header>
 
     <section aria-label="Единый offline-проект MLAD" style={{
-      background:"#1a2c3c",padding:"8px 14px",borderBottom:"1px solid #456076",
+      background:"var(--mlad-panel)",padding:"8px 14px",borderBottom:"1px solid var(--mlad-border)",
       display:"flex",flexWrap:"wrap",gap:8,alignItems:"center",fontSize:12,
     }}>
       <strong style={{whiteSpace:"nowrap"}}>Офлайн-проект · *.mladproj.json</strong>
@@ -1018,25 +1018,25 @@ export function NativeWorkspace() {
       {projectRevision&&<button type="button" style={{...btn,padding:"6px 9px"}}
         disabled={projectBusy||sidecarBusy||sidecarDirty}
         onClick={detachUnifiedProject}>Отвязать</button>}
-      <small style={{color:projectAnalysisChanged?"#edc18d":"#b8d4c3"}}>
+      <small style={{color:projectAnalysisChanged?"var(--mlad-warning)":"var(--mlad-success)"}}>
         {projectRevision?
           (projectDirty?"Изменены связи проекта · сохраните манифест":
            projectAnalysisChanged?"Анализ изменился · пересчитан из CIOPRG":
            "Манифест привязан к проверенным файлам · SHA-256"):
           "Переносимый манифест: только относительные пути внутри папки проекта"}
       </small>
-      <small style={{color:"#d7bd8c"}}>
+      <small style={{color:"var(--mlad-warning)"}}>
         CIOPRG/IONAME только чтение · sidecar сохраняется отдельно · анализ пересчитывается
       </small>
     </section>
-    {issue&&<div role="alert" style={{background:"#56363c",color:"#ffd5d6",padding:"8px 14px"}}>
+    {issue&&<div role="alert" style={{background:"var(--mlad-danger-bg)",color:"var(--mlad-danger)",padding:"8px 14px"}}>
       {issue}
     </div>}
     {!report?<section style={{padding:24,maxWidth:800,lineHeight:1.7}}>
       <h2 style={{marginTop:0}}>Native CIOPRG Workspace</h2>
       <p>Откройте копию выгрузки робота. Структура, исходный текст, распознанные цепи и
         диагностика будут расположены в основном рабочем окне. Это не JSON-черновик.</p>
-      <p style={{color:"#e2c18b"}}>Изменение файла, экспорт CIOPRG.LST и сетевой доступ заблокированы.</p>
+      <p style={{color:"var(--mlad-warning)"}}>Изменение файла, экспорт CIOPRG.LST и сетевой доступ заблокированы.</p>
     </section>:<>
       <EngineeringSummary core={report.core} selectedRung={rung} activeTab={tab}
         onSource={()=>setTab("source")} onLadder={()=>setTab("diagram")}
@@ -1044,16 +1044,16 @@ export function NativeWorkspace() {
       <details className="engineering-source-details">
         <summary>Подробности источника и покрытия синтаксиса</summary>
       <div style={{display:"flex",gap:15,flexWrap:"wrap",padding:"7px 14px",fontSize:12,
-        background:"#192735",borderBottom:"1px solid #35485b"}}>
+        background:"var(--mlad-panel)",borderBottom:"1px solid var(--mlad-border)"}}>
         <span>{report.controller} · <b>{report.line_count}</b> строк · {report.byte_length} байт</span>
-        <span style={{color:"#a6d5b5"}}>{report.recognized_instructions} булево/блоки</span>
-        <span style={{color:"#a9c8e6"}} title="Форма операндов определена; исполнение и флаги не подтверждены">
+        <span style={{color:"var(--mlad-success)"}}>{report.recognized_instructions} булево/блоки</span>
+        <span style={{color:"var(--mlad-info)"}} title="Форма операндов определена; исполнение и флаги не подтверждены">
           {report.typed_candidate_count} типизировано · {report.typed_valid_forms} формы соответствуют
         </span>
-        {report.typed_invalid_forms>0&&<span style={{color:"#eead85"}}>
+        {report.typed_invalid_forms>0&&<span style={{color:"var(--mlad-warning)"}}>
           {report.typed_invalid_forms} неподтверждённых форм
         </span>}
-        <span style={{color:"#edc38b"}}>{report.unsupported_lines} opaque/unknown</span>
+        <span style={{color:"var(--mlad-warning)"}}>{report.unsupported_lines} opaque/unknown</span>
         {report.end_line!==null&&<span title="Текстовая классификация, не подтверждение OEM-грамматики">
           END L{report.end_line} · после END {report.post_end_line_count} строк · {report.post_end_sections} разделов
           {report.post_end_unverified_lines>0?" · неизвестных "+report.post_end_unverified_lines:""}
@@ -1062,7 +1062,7 @@ export function NativeWorkspace() {
       </div>
       <div aria-label="Покрытие синтаксиса" style={{
         display:"flex",gap:12,flexWrap:"wrap",padding:"5px 14px",fontSize:11,
-        background:"#18242d",borderBottom:"1px solid #35485b",
+        background:"var(--mlad-panel)",borderBottom:"1px solid var(--mlad-border)",
       }}>
         <b>Классификация {report.syntax_coverage.total_lines} физических строк:</b>
         <span>Распознано* {report.syntax_coverage.recognized}</span>
@@ -1072,7 +1072,7 @@ export function NativeWorkspace() {
         <span>Opaque {report.syntax_coverage.opaque}</span>
         <span>Post-END data {report.syntax_coverage.post_end_data}</span>
         <span>Структура {report.syntax_coverage.structural}</span>
-        <span style={{color:"#e9c489"}}>* Только синтаксис; исполнение OEM не проверено.</span>
+        <span style={{color:"var(--mlad-warning)"}}>* Только синтаксис; исполнение OEM не проверено.</span>
       </div>
       </details>
       <div style={{display:"grid",gridTemplateColumns:"220px minmax(300px,1fr) 290px",flex:1,minHeight:0}}>
@@ -1089,41 +1089,41 @@ export function NativeWorkspace() {
               onClick={()=>removeBookmark(bookmark.line)}>×</button>
           </div>)}
           {bookmarks.length>150&&<small>Показаны первые 150 закладок из {bookmarks.length}.</small>}
-          <hr style={{borderColor:"#3a4d5e"}}/>
+          <hr style={{borderColor:"var(--mlad-border)"}}/>
           <strong>Структура файла</strong>
-          <p style={{fontSize:11,color:"#d2b484"}}>
+          <p style={{fontSize:11,color:"var(--mlad-warning)"}}>
             PART — только текстовая метка, не право записи в System/User
           </p>
           {report.sections.slice(0,160).map((s,i)=><button key={i} type="button" style={itemStyle}
             title={s.label+" · строка "+s.line} onClick={()=>void showLine(s.line)}>
             {s.category==="Part"?"▸ ":"· "}{s.label} <small>L{s.line}</small>
           </button>)}
-          {report.sections.length>160&&<small style={{color:"#e4bd80"}}>
+          {report.sections.length>160&&<small style={{color:"var(--mlad-warning)"}}>
             Показано 160 меток из {report.sections.length}; полный исходник доступен по номеру строки.
           </small>}
-          <hr style={{borderColor:"#3a4d5e"}}/>
+          <hr style={{borderColor:"var(--mlad-border)"}}/>
           <strong>Логические цепи ({report.semantic.rung_count})</strong>
           {report.semantic.rungs.map(r=><button type="button" key={r.number}
-            style={{...itemStyle,background:rung===r.number?"#294c4c":"transparent"}}
+            style={{...itemStyle,background:rung===r.number?"var(--mlad-selected)":"transparent"}}
             aria-current={rung===r.number?"true":undefined}
             onClick={()=>{setRung(r.number);setSelectedLine(r.first_line);setTab("diagram");}}>
             R{r.number} · OUT {relayText(r.output)}
           </button>)}
           {report.semantic.rungs_truncated&&<small>Список цепей ограничен</small>}
-          <hr style={{borderColor:"#3a4d5e"}}/>
+          <hr style={{borderColor:"var(--mlad-border)"}}/>
           <strong>Функциональные блоки</strong>
           {report.advanced.blocks.map(b=><button type="button"
-            style={{...itemStyle,background:selectedBlockLine===b.line?"#294c4c":"transparent"}}
+            style={{...itemStyle,background:selectedBlockLine===b.line?"var(--mlad-selected)":"transparent"}}
             aria-current={selectedBlockLine===b.line?"true":undefined} key={b.line}
             onClick={()=>{setSelectedBlockLine(b.line);setTab("blocks");setSelectedLine(b.line);}}>
             {b.kind} · L{b.line}
           </button>)}
-          {report.advanced.blocks_truncated&&<small style={{color:"#e4bd80"}}>
+          {report.advanced.blocks_truncated&&<small style={{color:"var(--mlad-warning)"}}>
             Список блоков ограничен предпросмотром; остальные доступны в исходном тексте.
           </small>}
         </aside>
         <section aria-label="Рабочее поле CIOPRG" style={{
-          display:"flex",flexDirection:"column",minWidth:0,minHeight:0,background:"#0f1923",
+          display:"flex",flexDirection:"column",minWidth:0,minHeight:0,background:"var(--mlad-canvas)",
         }}>
           <nav className="native-context-toolbar" aria-label="Вкладки и инструменты схем">
             <div className="native-context-tabs">
@@ -1153,7 +1153,7 @@ export function NativeWorkspace() {
           </nav>
           {tab==="source"&&<>
             <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",
-              padding:9,borderBottom:"1px solid #35485b",fontSize:12}}>
+              padding:9,borderBottom:"1px solid var(--mlad-border)",fontSize:12}}>
               <button type="button" style={btn} disabled={pageBusy||pageStart===1}
                 onClick={()=>void showLine(Math.max(1,pageStart-PAGE_SIZE))}>←</button>
               <span>{pageStart}–{pageLines[pageLines.length-1]?.line??0} / {report.line_count}</span>
@@ -1199,22 +1199,22 @@ export function NativeWorkspace() {
                 title={"Byte offset: "+l.body_span.start+"–"+l.body_span.end}
                 style={{display:"flex",gap:10,whiteSpace:"pre",width:"max-content",minWidth:"100%",
                   textAlign:"left",font:"inherit",padding:"0 4px",border:0,cursor:"pointer",
-                  color:"#dce5ef",background:selectedLine===l.line?"#2b4d5b":"transparent"}}>
-                <span style={{width:51,flexShrink:0,textAlign:"right",color:"#849eaf"}}>{l.line}</span>
+                  color:"var(--mlad-text)",background:selectedLine===l.line?"var(--mlad-selected)":"transparent"}}>
+                <span style={{width:51,flexShrink:0,textAlign:"right",color:"var(--mlad-muted)"}}>{l.line}</span>
                 <span style={{width:142,flexShrink:0,color:
-                  l.syntax_class==="Malformed"?"#f4a8ad":
-                  l.syntax_class==="Unsupported"||l.syntax_class==="Opaque"?"#e4b97e":
-                  l.syntax_class==="TypedCandidate"?"#b8ccec":"#85abb9"}}>
+                  l.syntax_class==="Malformed"?"var(--mlad-danger)":
+                  l.syntax_class==="Unsupported"||l.syntax_class==="Opaque"?"var(--mlad-warning)":
+                  l.syntax_class==="TypedCandidate"?"var(--mlad-info)":"var(--mlad-muted)"}}>
                   {syntaxClassLabel(l)}</span>
                 <span>{l.display_text||" "}</span>
               </button>)}
             </div>
-            <div style={{fontSize:11,color:"#a9c0cb",padding:"5px 12px",borderTop:"1px solid #35485b"}}>
+            <div style={{fontSize:11,color:"var(--mlad-muted)",padding:"5px 12px",borderTop:"1px solid var(--mlad-border)"}}>
               Стрелки ↑/↓ · PageUp/PageDown · Home/End · полный исходник по страницам · только чтение
             </div>
           </>}
           {tab==="diagram"&&<div style={{overflow:"auto",flex:1,padding:15}}>
-            <p style={{color:"#e4bd80",fontSize:12}}>
+            <p style={{color:"var(--mlad-warning)",fontSize:12}}>
               Только выбранная цепь из ограниченного Semantic AST — крупные документы не рендерятся целиком.
               Неизвестные команды не преобразуются в предполагаемую схему.
               Двойной щелчок по заголовку цепи или адресам изменяет только локальный комментарий.
@@ -1223,20 +1223,20 @@ export function NativeWorkspace() {
               const key=rungKey(current.output_line,current.output);
               const comment=annotations.rungs[key]??"";
               return <article key={current.number} style={{
-                ...panel,marginBottom:12,background:"#142230",padding:12,
-                borderColor:rung===current.number?"#578275":"#3e5367",
+                ...panel,marginBottom:12,background:"var(--mlad-panel)",padding:12,
+                borderColor:rung===current.number?"var(--mlad-accent)":"var(--mlad-border)",
               }}>
                 <div style={{display:"flex",gap:9,alignItems:"center",justifyContent:"space-between",
                   flexWrap:"wrap",marginBottom:8}}>
                   <button type="button" onDoubleClick={()=>beginEdit("rungs",key,
                       "Комментарий цепи R"+current.number,comment)}
                     title="Двойной щелчок — изменить комментарий цепи" style={{
-                      ...btn,background:"#244052",textAlign:"left",
+                      ...btn,background:"var(--mlad-control)",textAlign:"left",
                     }} onClick={()=>setRung(current.number)}>
                     R{current.number} · OUT {relayText(current.output)}
                     {comment?" · "+comment:" · двойной щелчок: комментарий"}
                   </button>
-                  <span style={{fontSize:11,color:"#afc6d7"}}>
+                  <span style={{fontSize:11,color:"var(--mlad-muted)"}}>
                     L{current.first_line}–L{current.output_line}
                   </span>
                   <button type="button" style={btn}
@@ -1247,18 +1247,18 @@ export function NativeWorkspace() {
                   onEditComment={address=>beginEdit("addresses",address,"Комментарий адреса "+address,
                     annotations.addresses[address]??"")}
                   commentForAddress={address=>annotations.addresses[address]??""}/>:
-                  <div role="alert" style={{color:"#e0bd8b"}}>Граф недоступен: {error||"неполное AST"}</div>}
+                  <div role="alert" style={{color:"var(--mlad-warning)"}}>Граф недоступен: {error||"неполное AST"}</div>}
               </article>;
             })}
             {!visibleRungs.length&&<div>Поддерживаемых графических цепей не обнаружено.</div>}
-            {report.semantic.rungs_truncated&&<p style={{color:"#e5b986"}}>
+            {report.semantic.rungs_truncated&&<p style={{color:"var(--mlad-warning)"}}>
               Внимание: источник содержит больше распознанных цепей, чем возвращает текущий лимит preview.
               Остальные доступны в исходном тексте, но не на схеме.
             </p>}
-            {report.semantic.nodes_truncated&&<p style={{color:"#e5b986"}}>Узлы AST ограничены; некоторые схемы могут отсутствовать.</p>}
+            {report.semantic.nodes_truncated&&<p style={{color:"var(--mlad-warning)"}}>Узлы AST ограничены; некоторые схемы могут отсутствовать.</p>}
           </div>}
           {tab==="blocks"&&<div style={{flex:1,overflow:"auto",padding:15}}>
-            <p style={{color:"#e4bd80",fontSize:12}}>
+            <p style={{color:"var(--mlad-warning)",fontSize:12}}>
               Визуализируются только подтверждённые простые топологии. Остальные доступны в исходнике.
             </p>
             {(activeBlock?[activeBlock]:[]).map(b=>{
@@ -1273,7 +1273,7 @@ export function NativeWorkspace() {
                   onEditComment={address=>beginEdit("addresses",address,
                     "Комментарий адреса "+address,annotations.addresses[address]??"")}
                   commentForAddress={address=>annotations.addresses[address]??""}/>:
-                  <div style={{color:"#e4bd80"}}>Граф не построен: топология не подтверждена.</div>}
+                  <div style={{color:"var(--mlad-warning)"}}>Граф не построен: топология не подтверждена.</div>}
               </div>;
             })}
             {!report.advanced.blocks.length&&<p>Поддерживаемые блоки не найдены.</p>}
@@ -1282,7 +1282,7 @@ export function NativeWorkspace() {
           </div>}
           {tab==="ioname"&&<div style={{flex:1,overflow:"auto",padding:15}}>
             <h3 style={{margin:"0 0 8px"}}>IONAME.DAT · просмотр и локальные комментарии</h3>
-            <p style={{fontSize:12,color:"#e4bd80"}}>
+            <p style={{fontSize:12,color:"var(--mlad-warning)"}}>
               IONAME хранит имена I/O по секциям и порядковым позициям. Соответствие
               //IN или //OUT конкретному адресу #XXXXX здесь не подтверждено.
               Двойной щелчок меняет только локальную заметку MLAD, не файл робота.
@@ -1294,13 +1294,13 @@ export function NativeWorkspace() {
                 {ioname.byte_length} байт · SHA-256 {ioname.source_sha256.slice(0,16)}… ·
                 {ioname.encoding} · Автоматическая карта I/O: <b>НЕ ВЕРИФИЦИРОВАНА</b>
               </div>
-              {!!ioname.warnings.length&&<div style={{color:"#e9be88",fontSize:12,marginBottom:10}}>
+              {!!ioname.warnings.length&&<div style={{color:"var(--mlad-warning)",fontSize:12,marginBottom:10}}>
                 {ioname.warnings.slice(0,10).map((w,i)=><div key={i}>{w}</div>)}
               </div>}
               <input aria-label="Фильтр IONAME" value={ionameQuery} onChange={e=>setIonameQuery(e.target.value)}
                 placeholder="Поиск по секции, позиции или имени"
                 style={{...field,width:"100%",boxSizing:"border-box",marginBottom:8}}/>
-              <div style={{fontSize:12,color:"#b4c9d9",marginBottom:7}}>
+              <div style={{fontSize:12,color:"var(--mlad-muted)",marginBottom:7}}>
                 Показано {filteredIoname.length} записей (макс. 300 на экране).
                 {ioname.entries_truncated&&" Объём файла превышает лимит безопасного предпросмотра."}
               </div>
@@ -1308,12 +1308,12 @@ export function NativeWorkspace() {
                 const key=ionameKey(entry);
                 const label=annotations.ioname[key]??entry.label;
                 return <div key={key} style={{display:"flex",gap:8,alignItems:"center",
-                  borderBottom:"1px solid #304557",padding:"6px 4px",fontSize:12}}>
-                  <code style={{flex:"0 0 120px",color:"#91b8cd"}}>
+                  borderBottom:"1px solid var(--mlad-border)",padding:"6px 4px",fontSize:12}}>
+                  <code style={{flex:"0 0 120px",color:"var(--mlad-info)"}}>
                     {entry.section} · поз. {entry.ordinal}
                   </code>
                   <button type="button" style={{...btn,flex:1,textAlign:"left",
-                      color:"#cfe6da",minWidth:100}}
+                      color:"var(--mlad-success)",minWidth:100}}
                     onDoubleClick={()=>beginEdit("ioname",key,
                       "Локальное имя "+entry.section+" / "+entry.ordinal,label)}
                     title="Двойной щелчок — редактировать локальное имя">
@@ -1326,7 +1326,7 @@ export function NativeWorkspace() {
               })}
               {linkEntry&&<div style={{...panel,marginTop:10}}>
                 <strong>Ручная привязка позиции {linkEntry.section} {linkEntry.ordinal}</strong>
-                <p style={{fontSize:12,color:"#e4bd80"}}>
+                <p style={{fontSize:12,color:"var(--mlad-warning)"}}>
                   Укажите точный адрес из CIOPRG.LST вручную; порядок в IONAME
                   НЕ подтверждает соответствие Relay-адресам.
                 </p>
@@ -1339,14 +1339,14 @@ export function NativeWorkspace() {
             </>}
           </div>}
         </section>
-        <aside style={{...sideStyle,borderRight:0,borderLeft:"1px solid #405263"}}
+        <aside style={{...sideStyle,borderRight:0,borderLeft:"1px solid var(--mlad-border)"}}
           aria-label="Диагностика и поиск">
           {selectedLine!==null&&<div ref={selectedDiagnosticsRef}
             aria-label="Диагностика выбранной строки"
-            style={{marginBottom:12,padding:9,border:"1px solid #577276",borderRadius:5,background:"#19323a"}}>
+            style={{marginBottom:12,padding:9,border:"1px solid var(--mlad-border)",borderRadius:5,background:"var(--mlad-surface)"}}>
             <strong>Диагностика L{selectedLine} ({selectedLineDiagnostics.length})</strong>
             {selectedLineDiagnostics.map((d,i)=><div key={i} style={{fontSize:11,marginTop:5}}>
-              <b style={{color:d.severity==="Error"?"#f4a8ad":"#e4bd80"}}>{d.code}</b>
+              <b style={{color:d.severity==="Error"?"var(--mlad-danger)":"var(--mlad-warning)"}}>{d.code}</b>
               <div>{d.message}</div>
             </div>)}
             {!selectedLineDiagnostics.length&&<small>
@@ -1357,11 +1357,11 @@ export function NativeWorkspace() {
             </small>}
           </div>}
           <section aria-label="Фильтр исходного CIOPRG" style={{
-            marginBottom:12,padding:9,border:"1px solid #456078",borderRadius:5,
-            background:"#1c2d3b",fontSize:12,
+            marginBottom:12,padding:9,border:"1px solid var(--mlad-border)",borderRadius:5,
+            background:"var(--mlad-surface)",fontSize:12,
           }}>
             <strong>Фильтрация всего CIOPRG · до 200 000 строк</strong>
-            <p style={{fontSize:11,color:"#dabc88",lineHeight:1.5}}>
+            <p style={{fontSize:11,color:"var(--mlad-warning)",lineHeight:1.5}}>
               По физическому исходнику, не по выполняемой логике. Результаты по 100 строк,
               снимок привязан к SHA-256; неизвестное содержимое не скрывается.
             </p>
@@ -1401,7 +1401,7 @@ export function NativeWorkspace() {
               </button>
             </form>
             {sourceFilterResult&&<div style={{marginTop:8}} aria-live="polite">
-              <div style={{fontSize:11,color:"#acc9d6"}}>
+              <div style={{fontSize:11,color:"var(--mlad-muted)"}}>
                 Совпадений {sourceFilterResult.total_matches}; показано
                 {" "}{sourceFilterResult.hits.length===0?0:sourceFilterResult.offset+1}–
                 {sourceFilterResult.offset+sourceFilterResult.hits.length}
@@ -1429,43 +1429,43 @@ export function NativeWorkspace() {
             </div>}
           </section>
           <section aria-label="Типизированные инструкции" style={{
-            marginBottom:12,padding:9,border:"1px solid #46617d",borderRadius:5,
-            background:"#1b2a3a",fontSize:12,
+            marginBottom:12,padding:9,border:"1px solid var(--mlad-border)",borderRadius:5,
+            background:"var(--mlad-surface)",fontSize:12,
           }}>
             <strong>Типизированные формы ({report.typed_candidate_count})</strong>
-            <p style={{fontSize:11,color:"#e1bd83",lineHeight:1.4}}>
+            <p style={{fontSize:11,color:"var(--mlad-warning)",lineHeight:1.4}}>
               MOV / ADD / SUB / SHL / SHR · Только синтаксис. Семантика, флаги,
               System/User и разрешение записи не подтверждены.
             </p>
             <div style={{display:"flex",gap:6,flexWrap:"wrap",fontSize:11}}>
               {Object.entries(report.typed_mnemonic_counts).map(([code,count])=>
                 <span key={code} title="Только инвентаризация форм"
-                  style={{border:"1px solid #405a72",padding:"3px 6px",borderRadius:4}}>
+                  style={{border:"1px solid var(--mlad-border)",padding:"3px 6px",borderRadius:4}}>
                   {code}: {count}
                 </span>)}
             </div>
-            {selectedTyped&&<div style={{marginTop:10,paddingTop:8,borderTop:"1px solid #385269"}}>
+            {selectedTyped&&<div style={{marginTop:10,paddingTop:8,borderTop:"1px solid var(--mlad-border)"}}>
               <strong>{selectedTyped.instruction.mnemonic} · L{selectedTyped.instruction.line}</strong>
-              <div style={{fontSize:11,color:selectedTyped.instruction.syntax_valid?"#b7d8c5":"#f1b38e"}}>
+              <div style={{fontSize:11,color:selectedTyped.instruction.syntax_valid?"var(--mlad-success)":"var(--mlad-warning)"}}>
                 {selectedTyped.instruction.syntax_valid?
                   "Типы/количество операндов соответствуют проверяемой форме":
                   "Форма не соответствует проверяемому подмножеству"}
               </div>
-              {!selectedTyped.controller_form_verified&&<div style={{fontSize:11,color:"#f1b38e"}}>
+              {!selectedTyped.controller_form_verified&&<div style={{fontSize:11,color:"var(--mlad-warning)"}}>
                 Для выбранного семейства форма отдельно не подтверждена документацией; отображается только синтаксис.
               </div>}
               {selectedTyped.instruction.operands.map((operand,index)=>
                 <div key={index} style={{display:"flex",gap:6,fontFamily:"Consolas,monospace",
                   marginTop:5,fontSize:11,overflowWrap:"anywhere"}}>
                   <b>{index+1}.</b><span>{operand.spelling}</span>
-                  <span style={{color:"#9cb7d0"}}>{operand.kind}</span>
+                  <span style={{color:"var(--mlad-muted)"}}>{operand.kind}</span>
                 </div>)}
-              <div style={{fontSize:11,color:"#e0b985",marginTop:7}}>
+              <div style={{fontSize:11,color:"var(--mlad-warning)",marginTop:7}}>
                 Не участвует в реконструкции Ladder. Изменение файла запрещено.
               </div>
               {oemManualEntry(selectedTyped.instruction.mnemonic)&&<details
-                style={{marginTop:9,padding:"6px 7px",border:"1px solid #566d61",borderRadius:5}}>
-                <summary style={{cursor:"pointer",color:"#b8d6c4"}}>
+                style={{marginTop:9,padding:"6px 7px",border:"1px solid var(--mlad-border)",borderRadius:5}}>
+                <summary style={{cursor:"pointer",color:"var(--mlad-success)"}}>
                   Справка OEM · {oemManualEntry(selectedTyped.instruction.mnemonic)?.section}
                   {" · не результат выполнения"}
                 </summary>
@@ -1479,8 +1479,8 @@ export function NativeWorkspace() {
                     <span>Zero: {rule.zero}</span>
                     <span>Error: {rule.error}</span>
                     <span>Операнды: {rule.limits}</span>
-                    <span style={{color:"#e6bd81"}}>Не подтверждено: {rule.unresolved}</span>
-                    <span style={{color:"#e6bd81"}}>
+                    <span style={{color:"var(--mlad-warning)"}}>Не подтверждено: {rule.unresolved}</span>
+                    <span style={{color:"var(--mlad-warning)"}}>
                       EN, выходные данные и переходы флагов между командами не моделируются.
                       Испытания на конкретном контроллере отсутствуют.
                     </span>
@@ -1488,31 +1488,31 @@ export function NativeWorkspace() {
                 })()}
               </details>}
             </div>}
-            {!selectedTyped&&<p style={{fontSize:11,color:"#aec6d2"}}>
+            {!selectedTyped&&<p style={{fontSize:11,color:"var(--mlad-muted)"}}>
               Выберите типизированную строку в исходном тексте, чтобы увидеть операнды.
             </p>}
           </section>
           <section aria-label="Статический аудит регистров" style={{
-            marginBottom:12,padding:9,border:"1px solid #5f6654",borderRadius:5,
-            background:"#252b2d",fontSize:12,
+            marginBottom:12,padding:9,border:"1px solid var(--mlad-border)",borderRadius:5,
+            background:"var(--mlad-surface)",fontSize:12,
           }}>
             <strong>Статические связи · только гипотезы</strong>
-            <p style={{fontSize:11,color:"#e7c58e",lineHeight:1.5}}>
+            <p style={{fontSize:11,color:"var(--mlad-warning)",lineHeight:1.5}}>
               Здесь показаны только совпадения имён M-регистров в соседних
               типизированных командах. Это НЕ граф фактического исполнения:
               условия, порядок сканирования и арифметические флаги не подтверждены.
             </p>
-            <div style={{fontSize:11,color:"#bbceda",display:"grid",gap:3}}>
+            <div style={{fontSize:11,color:"var(--mlad-muted)",display:"grid",gap:3}}>
               <span>Форм в документе: {report.dataflow.total_candidates}</span>
               <span>Потенциальных текстовых связей: {report.dataflow.possible_source_order_links}</span>
               <span>Разрывов непрерывности: {report.dataflow.continuity_barriers}</span>
-              {report.dataflow.events_truncated&&<span style={{color:"#e7bd85"}}>
+              {report.dataflow.events_truncated&&<span style={{color:"var(--mlad-warning)"}}>
                 Подробные записи ограничены первыми {report.dataflow.events.length} строками-кандидатами.
               </span>}
             </div>
-            {selectedStatic&&<div style={{borderTop:"1px solid #58635e",marginTop:9,paddingTop:7}}>
+            {selectedStatic&&<div style={{borderTop:"1px solid var(--mlad-border)",marginTop:9,paddingTop:7}}>
               <strong>Строка L{selectedStatic.line} · {selectedStatic.mnemonic}</strong>
-              {!selectedStatic.controller_form_verified&&<p style={{fontSize:11,color:"#e4b886"}}>
+              {!selectedStatic.controller_form_verified&&<p style={{fontSize:11,color:"var(--mlad-warning)"}}>
                 Семейство контроллера: форма не подтверждена.
               </p>}
               <div style={{display:"grid",gap:5,marginTop:6}}>
@@ -1520,7 +1520,7 @@ export function NativeWorkspace() {
                   display:"flex",flexWrap:"wrap",alignItems:"center",gap:6}}>
                   <code>{site.role==="Destination"?"D?":
                     site.role==="ShiftAmount"?"n?":"S?"} {site.spelling}</code>
-                  <span style={{color:"#8fadb9"}}>{site.kind}</span>
+                  <span style={{color:"var(--mlad-muted)"}}>{site.kind}</span>
                   {site.possible_previous_definition!==null&&
                     <button type="button" style={{...btn,padding:"3px 6px",fontSize:10}}
                       title="Только возможная текстовая связь, не подтверждённое значение"
@@ -1529,20 +1529,20 @@ export function NativeWorkspace() {
                     </button>}
                 </div>)}
               </div>
-              <small style={{display:"block",color:"#e7c58e",marginTop:7}}>
+              <small style={{display:"block",color:"var(--mlad-warning)",marginTop:7}}>
                 Роли S?/D? обозначают только позиции операндов. Ни одна запись не верифицирована как действие робота.
               </small>
             </div>}
-            {!selectedStatic&&<p style={{fontSize:11,color:"#a7c1c7"}}>
+            {!selectedStatic&&<p style={{fontSize:11,color:"var(--mlad-muted)"}}>
               Выберите типизированную строку исходника для анализа соседних ссылок.
             </p>}
           </section>
           <section aria-label="READ WRITE UNKNOWN — статический аудит" style={{
-            marginBottom:12,padding:9,border:"1px solid #52637c",borderRadius:5,
-            background:"#202b3a",fontSize:12,
+            marginBottom:12,padding:9,border:"1px solid var(--mlad-border)",borderRadius:5,
+            background:"var(--mlad-surface)",fontSize:12,
           }}>
             <strong>READ / WRITE / UNKNOWN · только роли операндов</strong>
-            <p style={{fontSize:11,color:"#e6c28b",lineHeight:1.5}}>
+            <p style={{fontSize:11,color:"var(--mlad-warning)",lineHeight:1.5}}>
               READ и WRITE — предполагаемые роли адресов по руководству OEM,
               НЕ выполненные чтения/записи. Нет расчёта EN, scan, alias,
               переходов флагов или разрешения записи на робот.
@@ -1553,7 +1553,7 @@ export function NativeWorkspace() {
               <span>UNKNOWN: {report.static_access.unknown_sites}</span>
               <span>Неполная модель: {report.static_access.unmodeled_lines} строк</span>
             </div>
-            <small style={{display:"block",color:"#9cb7ca",marginTop:5}}>
+            <small style={{display:"block",color:"var(--mlad-muted)",marginTop:5}}>
               Всего адресных/неизвестных мест {report.static_access.total_sites}.
               Числовых констант без доступа {report.static_access.skipped_literal_operands};
               post-END строк данных {report.static_access.post_end_lines}.
@@ -1561,18 +1561,18 @@ export function NativeWorkspace() {
                 " Preview ограничен первыми "+report.static_access.sites.length+
                 " местами; ниже доступен поиск по всему файлу."}
             </small>
-            {selectedLine!==null&&<div style={{marginTop:9,paddingTop:7,borderTop:"1px solid #52637c"}}>
+            {selectedLine!==null&&<div style={{marginTop:9,paddingTop:7,borderTop:"1px solid var(--mlad-border)"}}>
               <strong>L{selectedLine} · роли исходных операндов</strong>
               {selectedAccessSites.map((site,i)=><div key={i} style={{
                 display:"flex",flexWrap:"wrap",gap:6,alignItems:"center",marginTop:4,fontSize:11,
               }}>
-                <b style={{color:site.access==="Unknown"?"#e3bc88":"#b6d3c8"}}>
+                <b style={{color:site.access==="Unknown"?"var(--mlad-warning)":"var(--mlad-success)"}}>
                   {site.access.toUpperCase()}</b>
                 <code>{site.symbol}</code>
                 <span>{site.mnemonic} · байты {site.span.start}–{site.span.end}</span>
-                <small style={{color:"#b4bdce"}}>{site.basis}</small>
+                <small style={{color:"var(--mlad-muted)"}}>{site.basis}</small>
               </div>)}
-              {!selectedAccessSites.length&&<small style={{display:"block",color:"#b5c7d2"}}>
+              {!selectedAccessSites.length&&<small style={{display:"block",color:"var(--mlad-muted)"}}>
                 Для строки нет сведений в ограниченном preview; полная выборка ниже.
                 Отсутствие записи не подтверждает отсутствие обращения.
               </small>}
@@ -1639,11 +1639,11 @@ export function NativeWorkspace() {
             </div>}
           </section>
           <section aria-label="Переносимый offline sidecar" style={{
-            marginBottom:14,padding:9,border:"1px solid #47708d",borderRadius:5,background:"#172d40",
+            marginBottom:14,padding:9,border:"1px solid var(--mlad-border)",borderRadius:5,background:"var(--mlad-surface)",
             fontSize:12,
           }}>
             <strong>Переносимый проект · *.mlad.json</strong>
-            <p style={{fontSize:11,color:"#d9bc82",lineHeight:1.5}}>
+            <p style={{fontSize:11,color:"var(--mlad-warning)",lineHeight:1.5}}>
               Только заметки и закладки, привязанные к SHA-256 CIOPRG.
               Не содержит исходный Ladder и не создаёт файл для контроллера.
             </p>
@@ -1668,7 +1668,7 @@ export function NativeWorkspace() {
                 {sidecarBusy?"Обработка…":"Сохранить sidecar"}
               </button>
             </div>
-            {sidecarDirty&&<div style={{marginTop:7,fontSize:11,color:"#f2c686"}}>
+            {sidecarDirty&&<div style={{marginTop:7,fontSize:11,color:"var(--mlad-warning)"}}>
               Несохранённые в sidecar изменения.
               <button type="button" style={{...btn,padding:"3px 6px",marginTop:5,width:"100%"}}
                 disabled={sidecarBusy||busy}
@@ -1680,13 +1680,13 @@ export function NativeWorkspace() {
                 Отменить несохранённые изменения sidecar
               </button>
             </div>}
-            <div aria-live="polite" style={{marginTop:7,fontSize:11,color:"#b9d0e2"}}>
+            <div aria-live="polite" style={{marginTop:7,fontSize:11,color:"var(--mlad-muted)"}}>
               {sidecarRevision?"Sidecar открыт/сохранён; ревизия "+sidecarRevision.slice(0,12)+"…":
                 "Новый sidecar: если файл уже существует, сначала загрузите его."}
             </div>
-            <div style={{borderTop:"1px solid #45627c",marginTop:9,paddingTop:8}}>
+            <div style={{borderTop:"1px solid var(--mlad-border)",marginTop:9,paddingTop:8}}>
               <strong>Закладки ({bookmarks.length})</strong>
-              <small style={{display:"block",color:"#c9d4e0",marginTop:4}}>
+              <small style={{display:"block",color:"var(--mlad-muted)",marginTop:4}}>
                 Выберите физическую строку исходника и добавьте закладку.
               </small>
               <input aria-label="Подпись закладки" value={bookmarkLabel}
@@ -1701,11 +1701,11 @@ export function NativeWorkspace() {
             </div>
           </section>
           <section aria-label="Редактор локальных комментариев" style={{
-            marginBottom:14,padding:9,border:"1px solid #527369",borderRadius:5,
-            background:"#1e3536",
+            marginBottom:14,padding:9,border:"1px solid var(--mlad-border)",borderRadius:5,
+            background:"var(--mlad-surface)",
           }}>
             <strong>Комментарии · локально и в sidecar по запросу</strong>
-            <p style={{fontSize:11,color:"#d3c298",lineHeight:1.4}}>
+            <p style={{fontSize:11,color:"var(--mlad-warning)",lineHeight:1.4}}>
               Двойной щелчок по заголовку цепи, адресу на схеме или имени IONAME.
               CIOPRG.LST и IONAME.DAT не изменяются. Переносной sidecar сохраняется только отдельной командой.
             </p>
@@ -1724,7 +1724,7 @@ export function NativeWorkspace() {
                 <button type="button" style={btn} onClick={cancelEdit}>Отмена</button>
               </div>
               <small>Enter — сохранить · Esc — отменить</small>
-            </div>:<small style={{color:"#aec9c5"}}>Выберите элемент двойным щелчком.</small>}
+            </div>:<small style={{color:"var(--mlad-muted)"}}>Выберите элемент двойным щелчком.</small>}
           </section>
           <strong>Поиск по всему файлу</strong>
           <div style={{display:"flex",gap:6,marginTop:8}}>
@@ -1741,7 +1741,7 @@ export function NativeWorkspace() {
               L{h.line}: {h.preview}
             </button>)}
           </div>}
-          <hr style={{borderColor:"#3a4d5e"}}/>
+          <hr style={{borderColor:"var(--mlad-border)"}}/>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:5,flexWrap:"wrap"}}>
             <strong>Диагностика ({diags.length})</strong>
             <select aria-label="Фильтр сообщений" style={{...field,padding:4}} value={filter}
@@ -1755,38 +1755,38 @@ export function NativeWorkspace() {
               onChange={e=>setGroupedDiagnostics(e.target.checked)}/>
             Группировать по коду ({diagnosticGroups.length} групп)
           </label>
-          <p style={{fontSize:11,color:"#ddb781"}}>
+          <p style={{fontSize:11,color:"var(--mlad-warning)"}}>
             Частичная семантика, не OEM-верификация. Группировка не исключает исходные строки.
           </p>
           <div style={{maxHeight:"45%",overflowY:"auto"}}>
             {groupedDiagnostics?
               diagnosticGroups.map(g=><details key={g.severity+":"+g.code}
-                style={{border:"1px solid #33495a",borderRadius:4,marginBottom:5,padding:"4px 5px"}}>
-                <summary style={{fontSize:11,cursor:"pointer",color:g.severity==="Error"?"#f4adb3":"#edc28a"}}>
+                style={{border:"1px solid var(--mlad-border)",borderRadius:4,marginBottom:5,padding:"4px 5px"}}>
+                <summary style={{fontSize:11,cursor:"pointer",color:g.severity==="Error"?"var(--mlad-danger)":"var(--mlad-warning)"}}>
                   {g.severity==="Error"?"ERROR":"WARN"} · {g.code} · {g.items.length} · первая L{g.firstLine}
                 </summary>
                 <div style={{maxHeight:240,overflowY:"auto",marginTop:6}}>
                   {g.items.map((d,i)=><button type="button" key={i}
                     onClick={()=>void showLine(d.line)}
-                    style={{...itemStyle,whiteSpace:"normal",borderBottom:"1px solid #30465a"}}>
+                    style={{...itemStyle,whiteSpace:"normal",borderBottom:"1px solid var(--mlad-border)"}}>
                     L{d.line}: {d.message}
                   </button>)}
                 </div>
               </details>):
               diags.map((d,i)=><button type="button" key={i}
                 onClick={()=>void showLine(d.line)}
-                style={{...itemStyle,whiteSpace:"normal",borderBottom:"1px solid #314557"}}>
-                <b style={{color:d.severity==="Error"?"#f7a8aa":"#e6be83"}}>
+                style={{...itemStyle,whiteSpace:"normal",borderBottom:"1px solid var(--mlad-border)"}}>
+                <b style={{color:d.severity==="Error"?"var(--mlad-danger)":"var(--mlad-warning)"}}>
                   {d.severity==="Error"?"ERROR":"WARN"} · L{d.line}</b>
-                <div>{d.code}</div><div style={{fontSize:11,color:"#b5c8d5"}}>{d.message}</div>
+                <div>{d.code}</div><div style={{fontSize:11,color:"var(--mlad-muted)"}}>{d.message}</div>
               </button>)}
             {!diags.length&&<small>В доступном подмножестве сообщений нет.</small>}
           </div>
           {(report.diagnostics.length>=500||report.semantic.diagnostics_truncated)&&
-            <p style={{fontSize:11,color:"#e7bc83"}}>
+            <p style={{fontSize:11,color:"var(--mlad-warning)"}}>
               Backend ограничил число сообщений: часть диагностик может отсутствовать.
             </p>}
-          <hr style={{borderColor:"#3a4d5e"}}/>
+          <hr style={{borderColor:"var(--mlad-border)"}}/>
           <div>Выбрана строка: {selectedLine??"—"}</div>
           <div style={{marginTop:8,fontSize:11}}>
             Локальных комментариев: цепей {Object.values(annotations.rungs).filter(Boolean).length} ·
@@ -1797,13 +1797,13 @@ export function NativeWorkspace() {
           </button>
           {json&&<textarea aria-label="JSON отчёт" readOnly value={json} rows={11}
             style={{...field,marginTop:8,width:"100%",boxSizing:"border-box",fontSize:11}}/>}
-          <p style={{fontSize:11,color:"#d9b881"}}>
+          <p style={{fontSize:11,color:"var(--mlad-warning)"}}>
             В отчёте могут быть технологические адреса. Проверьте его перед отправкой.
           </p>
         </aside>
       </div>
-      <footer style={{padding:"5px 12px",fontSize:11,color:"#b0c3d0",
-        borderTop:"1px solid #364d5f",background:"#1b2b39"}}>
+      <footer style={{padding:"5px 12px",fontSize:11,color:"var(--mlad-muted)",
+        borderTop:"1px solid var(--mlad-border)",background:"var(--mlad-panel)"}}>
         SHA-256 исходника неизменен · Запись только отдельного *.mlad.json и *.mladproj.json · Native CIOPRG/IONAME, FTP, HSES — только чтение/запрет
       </footer>
     </>}

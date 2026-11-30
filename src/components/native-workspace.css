@@ -1,22 +1,22 @@
 /* Compact desktop file pickers and context toolbar; preserves 1280x800 layout. */
-.native-compact-header {display:grid;grid-template-columns:minmax(205px,248px) minmax(280px,1.1fr) minmax(280px,1fr) auto;gap:10px;align-items:start;padding:9px 12px;background:#1c2b39;border-bottom:1px solid #42566a;min-width:0;}
+.native-compact-header {display:grid;grid-template-columns:minmax(205px,248px) minmax(280px,1.1fr) minmax(280px,1fr) auto;gap:10px;align-items:start;padding:9px 12px;background:var(--mlad-panel);border-bottom:1px solid var(--mlad-border);min-width:0;}
 .native-header-title {min-width:0;display:grid;gap:4px;padding-top:4px;}
 .native-header-title strong {font-size:16px;line-height:1.3;}
-.native-header-title small {font-size:11px;color:#dcb97d;line-height:1.35;}
+.native-header-title small {font-size:11px;color:var(--mlad-warning);line-height:1.35;}
 .native-header-file {min-width:0;display:grid;gap:5px;align-content:start;}
 .native-file-caption {display:flex;gap:8px;align-items:center;min-width:0;font-size:11px;}
-.native-file-caption b {color:#cfe2ee;flex-shrink:0;}
-.native-file-caption span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#91bdb0;}
+.native-file-caption b {color:var(--mlad-text);flex-shrink:0;}
+.native-file-caption span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mlad-success);}
 .native-file-inputs {display:flex;gap:5px;min-width:0;align-items:center;}
 .native-file-inputs input {min-width:0;flex:1 1 auto;width:0;padding:7px 8px;font-size:12px;text-overflow:ellipsis;}
-.native-file-inputs button {flex:0 0 auto;border:1px solid #526c80;background:#31485e;color:#eef4f8;border-radius:5px;padding:7px 9px;cursor:pointer;font-size:12px;}
-.native-file-inputs button.native-open-file {background:#386d57;border-color:#528a6b;}
+.native-file-inputs button {flex:0 0 auto;border:1px solid var(--mlad-border);background:var(--mlad-control);color:var(--mlad-text);border-radius:5px;padding:7px 9px;cursor:pointer;font-size:12px;}
+.native-file-inputs button.native-open-file {background:var(--mlad-primary-bg);border-color:var(--mlad-primary-border);}
 .native-file-inputs button:disabled {opacity:.5;cursor:not-allowed;}
-.native-file-controller {display:flex;gap:7px;align-items:center;font-size:11px;color:#aebfce;}
+.native-file-controller {display:flex;gap:7px;align-items:center;font-size:11px;color:var(--mlad-muted);}
 .native-file-controller select {padding:3px 6px;font-size:11px;min-width:90px;}
-.native-file-status {color:#9bbaaa;font-size:11px;}
-.native-header-offline {white-space:nowrap;color:#a4d6b8;font-size:11px;padding:6px 0;text-align:right;}
-.native-context-toolbar {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 9px;border-bottom:1px solid #35485b;background:#132332;min-width:0;}
+.native-file-status {color:var(--mlad-success);font-size:11px;}
+.native-header-offline {white-space:nowrap;color:var(--mlad-success);font-size:11px;padding:6px 0;text-align:right;}
+.native-context-toolbar {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 9px;border-bottom:1px solid var(--mlad-border);background:var(--mlad-panel);min-width:0;}
 .native-context-tabs,.native-context-actions {display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .native-context-actions {margin-left:auto;font-size:12px;white-space:nowrap;}
 .native-context-actions strong {font-size:12px;margin-right:4px;}
@@ -37,18 +37,18 @@
 }
 
 /* Engineering context stays visible across existing native workspace views. */
-.engineering-summary {display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding:8px 14px;background:#192735;border-bottom:1px solid #405468;color:#e5edf4;font-size:12px;min-width:0;flex-shrink:0;}
+.engineering-summary {display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding:8px 14px;background:var(--mlad-panel);border-bottom:1px solid var(--mlad-border);color:var(--mlad-text);font-size:12px;min-width:0;flex-shrink:0;}
 .engineering-summary-context,.engineering-summary-state {display:grid;gap:4px;min-width:0;}
-.engineering-summary-context small,.engineering-summary-state small {color:#aec2d3;}
-.engineering-summary-badge {font-size:10px;letter-spacing:.03em;color:#9bd9be;margin-left:6px;}
+.engineering-summary-context small,.engineering-summary-state small {color:var(--mlad-muted);}
+.engineering-summary-badge {font-size:10px;letter-spacing:.03em;color:var(--mlad-success);margin-left:6px;}
 .engineering-summary-metrics {display:flex;flex-wrap:wrap;gap:7px 14px;font-variant-numeric:tabular-nums;}
 .engineering-summary-metrics b {font-size:14px;}
-.engineering-summary-warning,.engineering-summary-limit {color:#f0c88c;}
+.engineering-summary-warning,.engineering-summary-limit {color:var(--mlad-warning);}
 .engineering-summary-actions {display:flex;gap:5px;flex-wrap:wrap;margin-left:auto;}
-.engineering-summary-actions button {color:#edf4fa;background:#25394c;border:1px solid #536d84;border-radius:4px;padding:5px 9px;cursor:pointer;font:inherit;}
-.engineering-summary-actions button[aria-pressed="true"] {background:#345574;border-color:#8bb9e7;}
-.engineering-summary-actions button:focus-visible,.engineering-source-details summary:focus-visible {outline:2px solid #a9d0ff;outline-offset:2px;}
+.engineering-summary-actions button {color:var(--mlad-text);background:var(--mlad-control);border:1px solid var(--mlad-border);border-radius:4px;padding:5px 9px;cursor:pointer;font:inherit;}
+.engineering-summary-actions button[aria-pressed="true"] {background:var(--mlad-selected);border-color:var(--mlad-accent);}
+.engineering-summary-actions button:focus-visible,.engineering-source-details summary:focus-visible {outline:2px solid var(--mlad-accent);outline-offset:2px;}
 .engineering-summary-limit {flex-basis:100%;}
-.engineering-source-details {flex-shrink:0;background:#18242d;border-bottom:1px solid #35485b;color:#c4d4e1;font-size:11px;min-width:0;}
+.engineering-source-details {flex-shrink:0;background:var(--mlad-panel);border-bottom:1px solid var(--mlad-border);color:var(--mlad-muted);font-size:11px;min-width:0;}
 .engineering-source-details summary {cursor:pointer;padding:5px 14px;}
 @media(max-width:1060px){.engineering-summary-actions{margin-left:0;}}
