@@ -152,3 +152,24 @@ Schedule and specific libraries refined in functional PRs; investigate Monaco Ed
 | ANN-03 | Address, local comment and IONAME name stored separately; lack of confirmed binding not hidden, visibility configurable. |
 
 Windows UserSmoke observation: owner confirmed filters Unsupported=0, Malformed=0, Opaque=0 on one real file. Screen shows 215 typed forms and 232 semantic unsupported_segments. TypedCandidate increments semantic barrier counter; its value is not a count of syntactically unknown lines. Full breakdown, coverage of other files and OEM semantics are unverified. UX-017 requires separate presentation of these metrics. IONAME UserSmoke not yet performed. Do not publish screenshots, paths or production files.
+
+### 6.5. Windows Preview UI audit — signal and register names (30 November 2026)
+
+| ID | Target behavior | Stage | Status |
+| --- | --- | --- | --- |
+| UX-027 | Unified Signal & Register Browser: shared dictionary, memory area, canonical address, OEM name, local comment, source, evidence, references and search. | V5-04 / V5-08 | P0, approved |
+| UX-028 | Automatic Name Resolution: resolution by confirmed profile rules, explicit unbound position state, manual binding for exceptions. | V5-03 / V5-04 | P0, approved |
+| UX-029 | IOMNAME.DAT support. | V5-04 | P0, proposed |
+| UX-030 | EXIONAME.DAT support. | V5-04 | P0, proposed |
+| UX-031 | Discover companion project files. | V5-06 | P1, proposed |
+| UX-032 | Filter empty names and virtualize tables. | V5-04 / V5-05 | P1, proposed |
+
+| ID | Proposed acceptance criterion |
+| --- | --- |
+| NAM-01 | Preserve physical positions, empty values, source and snapshot identity; display total positions separately from nonempty names. |
+| NAM-02 | Identical names in different areas do not merge records; ambiguity and unconfirmed mapping remain visible. |
+| NAM-03 | Resolution rule depends on profile and evidence; boundary, empty position and incompatible format tests; do not guess General/External relationships. |
+| NAM-04 | OEM name and local comment are independent; manual binding does not destroy original name or comment. |
+| NAM-05 | Dictionary navigation uses shared Signal Index and source spans; import does not modify original files. |
+
+Observations 30 November 2026: one YRC1000 IONAME imported (8192 positions, 199 nonempty names, ASCII/CRLF); two name searches returned expected 1 and 2 matches, second in IN and OUT at the same position. IO-01–04 PASS within this file and shown scenarios; non-ASCII encodings not tested. IOMNAME: 1000 positions, 142 nonempty, ASCII/CRLF, /IOMMAME and //NAME headers. Pendant comparison M000–M014 and M150–M164: 30 of 30 matches, 20 nonempty and 10 empty. Register positional mapping observed on a real controller for this sample. Not verification of all 1000 addresses, other software versions or scan semantics. Pendant register values were not imported from the names file. IONAME/EXIONAME address mapping, manual binding, Ladder display, comment independence (known limitation), reopen and byte preservation after operations remain open. Do not publish source files, screenshots, signal names, register values or user paths. Earlier observations of unperformed IONAME UserSmoke are historical.

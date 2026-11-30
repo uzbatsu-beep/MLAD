@@ -170,3 +170,11 @@ UX-025 Inline Comment Editing (P0, V5-07): double-click element/comment opens fi
 UX-026 Signal Label Management (P1, V5-04/07/08): separate address, confirmed or explicitly manually bound IONAME name and local comment; configurable visibility. Do not infer address from IONAME row order.
 
 UX-017 refinement: syntax classes and semantic analysis limitations must be separate metrics. The unsupported_segments count is not the count of unknown instructions. See D28–D29 and [Implementation plan](implementation_plan.en.md).
+
+### 7.7. Unified signal and register dictionary — 30 November 2026
+
+The owner approved UX-027 Unified Signal & Register Browser and UX-028 Automatic Name Resolution (P0, V5-03/04/08). The shared model includes memory area, canonical address, OEM name, local comment, source position, references and mapping evidence. A name is not a unique key. Automatic resolution uses only a controller profile rule with explicit evidence; unknown rules leave positions unbound. Explicit manual binding remains supplementary and does not overwrite local comments.
+
+On one real YRC1000, IONAME import was confirmed: 8192 positions, 199 nonempty names; two search checks passed, including the same name in IN and OUT. IOMNAME structure confirmed with /IOMMAME and //NAME headers and 1000 positions. Pendant comparison M000–M014 and M150–M164: 30/30 matches including empty positions. This is partial format confirmation on one controller, not full OEM verification of the family. Rule for the observed format: physical line 3 corresponds to M000, preserve empty lines. IONAME-to-CIO address mapping and EXIONAME still require verification.
+
+UX-029 (IOMNAME), UX-030 (EXIONAME), UX-031 (file discovery), UX-032 (empty-name filtering and virtualization) remain separate proposals for implementation approval. See D30–D31 and [Implementation plan](implementation_plan.en.md).
