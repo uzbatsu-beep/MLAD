@@ -24,9 +24,9 @@ type Props={
   onEditComment?: (address:string)=>void;
   commentForAddress?: (address:string)=>string;
 };
-const WIRE="#8293a3";
-const TEXT="#e4ecf3";
-const SELECTED="#efc978";
+const WIRE="var(--mlad-wire)";
+const TEXT="var(--mlad-text)";
+const SELECTED="var(--mlad-accent)";
 
 function ContactSymbol({ item, ox, oy, selected, onClick, onDoubleClick, readOnly, state, comment }:{
   item:ContactLocation;ox:number;oy:number;selected:boolean;
@@ -78,7 +78,7 @@ export function LadderCircuit({expression,output,zoom=1,selectedContactId=null,
     try{return {layout:layoutCircuit(expression),error:""};}
     catch(e){return {layout:null,error:String(e)};}
   },[expression]);
-  if (!result.layout) return <div role="alert" style={{color:"#ffb1b8"}}>
+  if (!result.layout) return <div role="alert" style={{color:"var(--mlad-danger)"}}>
     Невозможно построить граф: {result.error}. Исходные данные не изменены.
   </div>;
   const {layout}=result;
@@ -91,7 +91,7 @@ export function LadderCircuit({expression,output,zoom=1,selectedContactId=null,
   const coilStroke=coilState?STATE_COLORS[coilState]:WIRE;
   const coilFill=coilState?STATE_BACKGROUNDS[coilState]:"transparent";
   return <div style={{overflowX:"auto",overflowY:"hidden",maxWidth:"100%",
-    border:"1px solid #465465",borderRadius:7,background:"#172028"}}>
+    border:"1px solid var(--mlad-border)",borderRadius:7,background:"var(--mlad-canvas)"}}>
     <svg role="img" aria-label={`Схема цепи Ladder ${output}. ${coilState ?? "Без диагностики"}`}
       viewBox={`0 0 ${totalWidth} ${totalHeight}`}
       width={totalWidth*zoom} height={totalHeight*zoom}
@@ -105,9 +105,9 @@ export function LadderCircuit({expression,output,zoom=1,selectedContactId=null,
         minWidth:fitToWidth?Math.min(totalWidth*zoom,540):totalWidth*zoom,
       }}>
       <line x1={25} y1={20} x2={25} y2={totalHeight-20}
-        stroke="#708999" strokeWidth={3}/>
+        stroke="var(--mlad-wire)" strokeWidth={3}/>
       <line x1={totalWidth-25} y1={20} x2={totalWidth-25} y2={totalHeight-20}
-        stroke="#708999" strokeWidth={3}/>
+        stroke="var(--mlad-wire)" strokeWidth={3}/>
       <line x1={25} y1={cy} x2={ox} y2={cy} stroke={WIRE} strokeWidth={2}/>
       {layout.wires.map((w,i)=><line key={i}
         x1={ox+w.x1} y1={oy+w.y1}
@@ -167,7 +167,7 @@ export function LadderCircuit({expression,output,zoom=1,selectedContactId=null,
         .filter(addr=>Boolean(commentForAddress(addr))).map(addr=>
         <button type="button" key={addr} onDoubleClick={()=>onEditComment?.(addr)}
           title="Двойной щелчок — изменить локальный комментарий" style={{
-            color:"#c9e2d8",border:"1px solid #405b57",background:"#1d3837",
+            color:"var(--mlad-success)",border:"1px solid var(--mlad-border)",background:"var(--mlad-success-bg)",
             borderRadius:4,padding:"3px 7px",cursor:"text",
           }}>{addr}: {commentForAddress(addr)}</button>)}
     </div>}

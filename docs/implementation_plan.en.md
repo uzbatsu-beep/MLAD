@@ -83,17 +83,17 @@ This is a delivery plan, not a claim of implementation. New dependencies, exact 
 
 | ID | Target behavior | Stage | Priority / status |
 | --- | --- | --- | --- |
-| UX-001 | Compact Header: context and controller above; collapsible paths; technical details in status/card. | V5-05 / V5-06 | P0, proposed |
+| UX-001 | Compact Header: context and controller above; collapsible paths; technical details in status/card. | V5-05 / V5-06 | P0, approved |
 | UX-002 | Continuous Network Workspace: all rungs and multiple visible Networks, vertical scrolling, virtualization, zoom, collapse, navigation. | V5-07 | P0, approved |
 | UX-003 | Synchronized Split Editor: Ladder + Source, Synchronized Scroll by SourceSpan, bidirectional navigation; adjustable width. | V5-06 / V5-07 | P0, approved |
-| UX-004 | Contextual Inspector with tabs. | V5-06 / V5-08 | P0, proposed |
-| UX-005 | Resize/hide Project Explorer. | V5-06 | P0, proposed |
-| UX-006 | Independent diagram and text zoom. | V5-05 / V5-07 | P1, proposed |
-| UX-007 | Long warnings in Diagnostics, compact status. | V5-05 / V5-06 / V5-11 | P1, proposed |
-| UX-008 | Source links to each unknown segment. | V5-03 / V5-04 / V5-07 / V5-11 | P0, proposed |
-| UX-009 | Shared surfaces, borders and Design Tokens. | V5-05 | P1, proposed |
-| UX-010 | Contextual search and diagnostics in Inspector/Bottom Panel. | V5-06 / V5-08 / V5-09 / V5-11 | P0, proposed |
-| UX-011 | Ladder / Split / Source / Zen Mode. | V5-06 / V5-07 | P0, proposed |
+| UX-004 | Contextual Inspector with tabs. | V5-06 / V5-08 | P0, approved |
+| UX-005 | Resize/hide Project Explorer. | V5-06 | P0, approved |
+| UX-006 | Independent diagram and text zoom. | V5-05 / V5-07 | P1, approved |
+| UX-007 | Long warnings in Diagnostics, compact status. | V5-05 / V5-06 / V5-11 | P1, approved |
+| UX-008 | Source links to each unknown segment. | V5-03 / V5-04 / V5-07 / V5-11 | P0, approved |
+| UX-009 | Shared surfaces, borders and Design Tokens. | V5-05 | P1, approved |
+| UX-010 | Contextual search and diagnostics in Inspector/Bottom Panel. | V5-06 / V5-08 / V5-09 / V5-11 | P0, approved |
+| UX-011 | Ladder / Split / Source / Zen Mode. | V5-06 / V5-07 | P0, approved |
 
 UX-002/003 and sequential instruction representation are owner-approved; do not treat other details as separately approved. V5-03 — profiles and instruction forms, V5-04 — source ranges and index; V5-05 — design and readability; V5-06 — shell/split; V5-07 — full virtualized view; V5-08 — card and source links. G2 depends on mandatory UX-002/003.
 
@@ -159,10 +159,10 @@ Windows UserSmoke observation: owner confirmed filters Unsupported=0, Malformed=
 | --- | --- | --- | --- |
 | UX-027 | Unified Signal & Register Browser: shared dictionary, memory area, canonical address, OEM name, local comment, source, evidence, references and search. | V5-04 / V5-08 | P0, approved |
 | UX-028 | Automatic Name Resolution: resolution by confirmed profile rules, explicit unbound position state, manual binding for exceptions. | V5-03 / V5-04 | P0, approved |
-| UX-029 | IOMNAME.DAT support. | V5-04 | P0, proposed |
-| UX-030 | EXIONAME.DAT support. | V5-04 | P0, proposed |
-| UX-031 | Discover companion project files. | V5-06 | P1, proposed |
-| UX-032 | Filter empty names and virtualize tables. | V5-04 / V5-05 | P1, proposed |
+| UX-029 | IOMNAME.DAT support. | V5-04 | P0, approved |
+| UX-030 | EXIONAME.DAT support. | V5-04 | P0, approved |
+| UX-031 | Discover companion project files. | V5-06 | P1, approved |
+| UX-032 | Filter empty names and virtualize tables. | V5-04 / V5-05 | P1, approved |
 
 | ID | Proposed acceptance criterion |
 | --- | --- |
@@ -175,3 +175,30 @@ Windows UserSmoke observation: owner confirmed filters Unsupported=0, Malformed=
 Observations 30 November 2026: one YRC1000 IONAME imported (8192 positions, 199 nonempty names, ASCII/CRLF); two name searches returned expected 1 and 2 matches, second in IN and OUT at the same position. IO-01–04 PASS within this file and shown scenarios; non-ASCII encodings not tested. IOMNAME: 1000 positions, 142 nonempty, ASCII/CRLF, /IOMMAME and //NAME headers. Pendant comparison M000–M014 and M150–M164: 30 of 30 matches, 20 nonempty and 10 empty. Register positional mapping observed on a real controller for this sample. Not verification of all 1000 addresses, other software versions or scan semantics. Pendant register values were not imported from the names file. IONAME/EXIONAME address mapping, manual binding, Ladder display, comment independence (known limitation), reopen and byte preservation after operations remain open. Do not publish source files, screenshots, signal names, register values or user paths. Earlier observations of unperformed IONAME UserSmoke are historical.
 
 Additional observation 30 November 2026: EXIONAME.DAT received from the YRC1000 sample set under study. ASCII/CRLF, 10268 bytes, 2051 physical lines; /EXIONAME, //EXIN (line 2), //EXOUT (line 1027), each with 1024 four-field data lines, 4096 positions per section, all 8192 names empty. CIOPRG before END contains textual occurrences of individual addresses in external areas: EXIN — 23 unique addresses / 31 occurrences; EXOUT — 21 / 21. This is a lexical sample using profile ranges, not execution, physical wiring or group-access analysis. Empty name does not imply absent signal or references. EXIONAME format observed in a real file; positional address mapping unconfirmed because no named positions exist. UX-030 remains proposed, as do UX-029/031/032. Do not publish originals or production data.
+
+### 6.6. Accelerated Engineering UI plan (30 November 2026)
+
+| ID | Approved decision | Implementation |
+| --- | --- | --- |
+| UI-D01 | Start with UI Foundation | V5-05 |
+| UI-D02 | Parallel Core and UI | V5-03/04 and V5-05/06 |
+| UI-D03 | Consolidated Workbench concept | V5-05–08 |
+| UI-D04 | Intermediate functional Windows Previews | After significant packages, G2 separate |
+| UI-D05 | UX-001, UX-004–UX-011 approved | V5-05/06/07/08/09/11 |
+| UI-D06 | UX-029–UX-033 approved | V5-03/04/05/06/08 |
+| UI-D07 | Engineering Excellence in parallel | ENG-03.C/D/E, ENG-02.B |
+| UI-D08 | OFFLINE/read-only | Boundaries unchanged |
+
+V5-05: shared CSS tokens, themes, six accents, three densities, local settings and reset, existing screens use shared colors. Proposed Compact default; HTML control and panel density independent of diagram zoom. Use existing vector library, no new dependencies. Intermediate bridge for existing inline styles; full component set and layout registry evolve in V5-06. No standalone draft expansion. Renaming semantic limitations counter does not change analyzer.
+
+| ID | V5-05 acceptance criterion |
+| --- | --- |
+| UIF-01 | Themes and accents work across existing Native/Graph/Advanced, readable SVG; logic and selection colors distinct. |
+| UIF-02 | Settings survive restart, reset restores defaults; corrupt or unavailable settings do not block startup. |
+| UIF-03 | Density changes HTML controls, not Ladder zoom; existing zoom and mounted editor state preserved. |
+| UIF-04 | Verify focus, contrast and clipping at Windows DPI 100/125/150%; real EXE testing separate from static tests. |
+| UIF-05 | Full CI and unsigned Windows Preview; manual UserSmoke recorded. |
+
+UX-033 — filter by presence of CIOPRG references, V5-04/08, P1, approved. Include unnamed addresses with references; absence of references in snapshot does not imply absence of physical signal. For UX-029–032 mapping rules and evidence limits D31 remain.
+
+Do not reserve subsequent PR numbers. Priority is completed Ladder Viewer v3; group related work, do not weaken mandatory LAD-01–07 criteria. UI Foundation Preview is not G2.

@@ -10,11 +10,11 @@ import {
   type AdvancedBlock,type AdvancedDraft,type AdvancedValidation,type Preset,
 } from "../ladder/advancedModel.ts";
 
-const button:React.CSSProperties={color:"#eef3f7",background:"#35465a",border:"1px solid #687989",
+const button:React.CSSProperties={color:"var(--mlad-text)",background:"var(--mlad-control)",border:"1px solid var(--mlad-border)",
   borderRadius:6,padding:"7px 10px",cursor:"pointer",fontSize:12};
-const input:React.CSSProperties={color:"#eef3f7",background:"#1e2730",border:"1px solid #637486",
+const input:React.CSSProperties={color:"var(--mlad-text)",background:"var(--mlad-input)",border:"1px solid var(--mlad-border)",
   borderRadius:5,padding:7,fontFamily:"monospace",fontSize:12,minWidth:0};
-const card:React.CSSProperties={background:"#263039",border:"1px solid #465563",
+const card:React.CSSProperties={background:"var(--mlad-panel)",border:"1px solid var(--mlad-border)",
   padding:14,borderRadius:9};
 type Tim={current:number;contact:boolean};
 type Cnt={current:number;contact:boolean;previous_count:boolean};
@@ -55,10 +55,10 @@ function ConditionEditor({label,expression,onUpdate}:{label:string;
   return <div style={{...card,marginTop:9}}>
     <strong>{label}</strong>
     <div style={{fontFamily:"monospace",fontSize:12,margin:"8px 0",
-      color:"#c6d8e6",overflowWrap:"anywhere"}}>{describeCondition(expression)}</div>
+      color:"var(--mlad-text)",overflowWrap:"anywhere"}}>{describeCondition(expression)}</div>
     <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
       {contacts.map(c=><button type="button" style={{...button,
-        background:active?.id===c.id?"#5e7f72":"#35465a"}}
+        background:active?.id===c.id?"var(--mlad-selected)":"var(--mlad-control)"}}
         key={c.id} onClick={()=>setSelected(c.id)}>{c.normallyClosed?"NC":"NO"} {c.relay}</button>)}
     </div>
     <div style={{display:"flex",flexWrap:"wrap",gap:7,alignItems:"center",marginTop:9}}>
@@ -225,12 +225,12 @@ export function AdvancedBlocksPanel(){
   }
 
   return <div style={{width:"100%",height:"100%",minHeight:0,display:"flex",
-    background:"#1c252e",color:"#e4edf5",overflow:"hidden",fontSize:13}}>
+    background:"var(--mlad-canvas)",color:"var(--mlad-text)",overflow:"hidden",fontSize:13}}>
     <aside style={{width:250,flexShrink:0,overflow:"auto",padding:12,
-      borderRight:"1px solid #42525f",display:"grid",gap:12,alignContent:"start"}}>
+      borderRight:"1px solid var(--mlad-border)",display:"grid",gap:12,alignContent:"start"}}>
       <div style={card}>
         <h3 style={{margin:"0 0 8px"}}>Advanced CIO</h3>
-        <div style={{fontSize:12,color:"#ebc685"}}>
+        <div style={{fontSize:12,color:"var(--mlad-warning)"}}>
           Экспериментальный JSON-редактор. Нативный экспорт и запись в робот запрещены.
         </div>
         <label style={{display:"grid",marginTop:8,gap:4}}>Контроллер
@@ -251,7 +251,7 @@ export function AdvancedBlocksPanel(){
         <strong>Блоки ({project.blocks.length})</strong>
         <div style={{display:"grid",gap:6,marginTop:9}}>
           {project.blocks.map((b,i)=><button type="button" style={{...button,textAlign:"left",
-            background:b.id===selected?.id?"#486b72":"#35465a"}}
+            background:b.id===selected?.id?"var(--mlad-selected)":"var(--mlad-control)"}}
             key={b.id} onClick={()=>setSelectedId(b.id)}>
             {i+1}. {b.kind==="GROUP"?"GSTR / GOUT":b.kind} · {b.id.slice(-5)}
           </button>)}
@@ -261,7 +261,7 @@ export function AdvancedBlocksPanel(){
       </div>
       <div style={card}>
         <strong>Файл проекта</strong>
-        <div style={{fontSize:11,color:"#aebfcf",margin:"7px 0"}}>Только *.advanced.json</div>
+        <div style={{fontSize:11,color:"var(--mlad-muted)",margin:"7px 0"}}>Только *.advanced.json</div>
         <input style={{...input,width:"100%",boxSizing:"border-box"}}
           value={filePath} onChange={e=>setFilePath(e.target.value)}/>
         <div style={{display:"flex",gap:6,marginTop:9}}>
@@ -274,7 +274,7 @@ export function AdvancedBlocksPanel(){
       display:"grid",gap:13,gridAutoRows:"max-content",alignContent:"start"}}>
       <div style={card}>
         <h2 style={{margin:"0 0 6px"}}>TMR · CNT · GSTR/GOUT</h2>
-        <span style={{color:"#e6c789",fontSize:12}}>
+        <span style={{color:"var(--mlad-warning)",fontSize:12}}>
           Стандарты: DX100 RE-CKI-A453, DX200 RE-CKI-A465, YRC1000 RE-CKI-A467.
           Проверка на оборудовании и экспорт действующей Ladder-программы отдельно.
         </span>
@@ -283,8 +283,8 @@ export function AdvancedBlocksPanel(){
         <div style={{display:"flex",justifyContent:"space-between",gap:10,
           alignItems:"center",flexWrap:"wrap"}}>
           <strong style={{fontSize:16}}>Рабочее поле · все функциональные блоки ({project.blocks.length})</strong>
-          <span style={{color:"#d2c18e",fontSize:11}}>Двойной щелчок по M-регистру, уставке, адресу C/R, OUT, GSTR/GOUT — изменить · Enter/Esc</span>
-          <span style={{fontSize:12,color:"#d4bd82"}}>
+          <span style={{color:"var(--mlad-warning)",fontSize:11}}>Двойной щелчок по M-регистру, уставке, адресу C/R, OUT, GSTR/GOUT — изменить · Enter/Esc</span>
+          <span style={{fontSize:12,color:"var(--mlad-warning)"}}>
             ◉ OFFLINE · только результаты выполненных вручную шагов
           </span>
         </div>
@@ -292,7 +292,7 @@ export function AdvancedBlocksPanel(){
           {(["TRUE","FALSE","UNKNOWN"] as const).map(state=>
             <span key={state} style={{color:STATE_COLORS[state]}}>
               ● {STATE_LABELS[state]}</span>)}
-          <span style={{color:"#91aabd"}}>GOUT: восемь отдельных индикаторов b7…b0</span>
+          <span style={{color:"var(--mlad-muted)"}}>GOUT: восемь отдельных индикаторов b7…b0</span>
         </div>
         {project.blocks.map((b,i)=>{
           const sample=samples[b.id];
@@ -304,12 +304,12 @@ export function AdvancedBlocksPanel(){
           const current=sample?.kind==="TMR"||sample?.kind==="CNT"?sample.data.current:null;
           const group=sample?.kind==="GROUP"?sample.destination:null;
           return <article key={b.id} style={{
-            ...card,padding:10,background:selectedBlock?"#253540":"#202a34",
-            border:selectedBlock?"2px solid #91b3c3":"1px solid #465563"}}>
+            ...card,padding:10,background:selectedBlock?"var(--mlad-selected)":"var(--mlad-panel)",
+            border:selectedBlock?"2px solid var(--mlad-accent)":"1px solid var(--mlad-border)"}}>
             <div style={{display:"flex",gap:10,flexWrap:"wrap",alignItems:"center",
               justifyContent:"space-between",marginBottom:8}}>
               <button type="button" style={{
-                ...button,background:selectedBlock?"#496d76":"#344457"}}
+                ...button,background:selectedBlock?"var(--mlad-selected)":"var(--mlad-control)"}}
                 onClick={()=>setSelectedId(b.id)}>
                 {i+1}. {b.kind==="GROUP"?"GSTR / GOUT":b.kind}
                 {selectedBlock?" · редактируется":""}
@@ -349,7 +349,7 @@ export function AdvancedBlocksPanel(){
                 <input style={{...input,width:115}} value={selected.destination}
                   onChange={e=>update(selected.id,b=>b.kind==="GROUP"?{...b,destination:e.target.value}:b)}/>
               </label>
-              <div style={{color:"#e5c083",fontSize:12}}>
+              <div style={{color:"var(--mlad-warning)",fontSize:12}}>
                 Пара GSTR/GOUT переносит восемь бит целиком; адрес начинается на бит 0.
               </div>
             </div>:
@@ -381,7 +381,7 @@ export function AdvancedBlocksPanel(){
                       onChange={e=>updatePreset({kind:"register",address:e.target.value})}/>
                   </label>}
               </div>
-              <div style={{fontSize:12,color:"#c7d4df"}}>
+              <div style={{fontSize:12,color:"var(--mlad-text)"}}>
                 {selected.kind==="TMR"?
                   "TMR: 1 дискретный шаг = 0,1 с; контакт устанавливается при достижении нуля.":
                   "CNT: C — счётный вход по фронту OFF→ON, R — отдельный вход сброса с приоритетом."}
@@ -402,16 +402,16 @@ export function AdvancedBlocksPanel(){
         </>}
         <div style={card}>
           <strong>Mnemonic — только справочная запись (НЕ CIOPRG.LST)</strong>
-          <pre style={{background:"#19222b",color:"#d1e4ed",padding:10,
+          <pre style={{background:"var(--mlad-canvas)",color:"var(--mlad-text)",padding:10,
             fontSize:12,overflowX:"auto"}}>{blockReviewLines(selected).join("\n")}</pre>
-          <p style={{fontSize:12,color:"#d7bb7d"}}>
+          <p style={{fontSize:12,color:"var(--mlad-warning)"}}>
             Для сложных условий запись обозначает структуру выражения, но не является
             исполняемым файлом Yaskawa. Нет команды экспорта или загрузки.
           </p>
         </div>
         <div style={card}>
           <strong>Offline-тест модели — без соединения с роботом</strong>
-          <p style={{fontSize:12,color:"#e7c68e"}}>
+          <p style={{fontSize:12,color:"var(--mlad-warning)"}}>
             Шаг таймера моделирует ровно 100 мс, шаг счётчика — один вызов с
             заданным C/R. Результат не является подтверждением реального scan-cycle.
           </p>
@@ -459,13 +459,13 @@ export function AdvancedBlocksPanel(){
       <div style={card} role="status">{status}</div>
       {validation&&<div style={card}>
         <strong>Диагностика Rust · {validation.diagnostics.length} записей</strong>
-        <p style={{fontSize:12,color:validation.has_errors?"#f9aeb3":"#b2d2b7"}}>
+        <p style={{fontSize:12,color:validation.has_errors?"var(--mlad-danger)":"var(--mlad-success)"}}>
           {validation.has_errors?"Обнаружены ошибки параметров.":"Ошибок модели не найдено."}
           {" "}Экспорт CIOPRG.LST и испытания на оборудовании этим отчётом не разрешаются.
         </p>
         {validation.diagnostics.map((d,i)=><div key={i}
           style={{fontFamily:"monospace",fontSize:12,padding:4,
-          color:d.level==="Error"?"#ffa9b0":"#e9c483"}}>
+          color:d.level==="Error"?"var(--mlad-danger)":"var(--mlad-warning)"}}>
           {d.level} [{d.code}] {d.block_id.slice(-8)}: {d.message}
         </div>)}
       </div>}

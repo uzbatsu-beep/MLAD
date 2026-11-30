@@ -24,7 +24,7 @@ export function SvgOperandInput({x,y,value,kind,onCommit,onCancel,width=140}:{
   return <foreignObject x={x-width/2} y={y-15} width={width} height={error?69:43}
     style={{overflow:"visible"}}>
     <div
-      style={{background:"#18232d",border:"2px solid #e4c582",borderRadius:6,
+      style={{background:"var(--mlad-surface)",border:"2px solid var(--mlad-accent)",borderRadius:6,
         padding:3,boxSizing:"border-box",fontFamily:"sans-serif"}}
       onMouseDown={e=>e.stopPropagation()}
       onDoubleClick={e=>e.stopPropagation()}>
@@ -39,10 +39,10 @@ export function SvgOperandInput({x,y,value,kind,onCommit,onCancel,width=140}:{
         onBlur={onCancel}
         style={{width:"100%",boxSizing:"border-box",height:26,
           fontSize:14,fontFamily:"monospace",fontWeight:700,
-          background:"#f3f7fa",color:"#18212a",border:"none",borderRadius:3,
+          background:"var(--mlad-input)",color:"var(--mlad-text)",border:"none",borderRadius:3,
           textAlign:"center",outline:"none"}}/>
-      {error&&<div role="alert" style={{fontSize:11,color:"#ffb1ba",maxWidth:250,
-        background:"#18232d",padding:"3px 1px"}}>{error}</div>}
+      {error&&<div role="alert" style={{fontSize:11,color:"var(--mlad-danger)",maxWidth:250,
+        background:"var(--mlad-surface)",padding:"3px 1px"}}>{error}</div>}
     </div>
   </foreignObject>;
 }

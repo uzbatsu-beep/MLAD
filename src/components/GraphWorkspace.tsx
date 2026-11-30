@@ -23,11 +23,11 @@ type DraftValidation={
   edited_cioprg_export_allowed:boolean;
 };
 type History={project:GraphDraft; past:GraphDraft[]; future:GraphDraft[]};
-const BTN:React.CSSProperties={border:"1px solid #617282",color:"#e9f2fa",background:"#344457",
+const BTN:React.CSSProperties={border:"1px solid var(--mlad-border)",color:"var(--mlad-text)",background:"var(--mlad-control)",
   padding:"7px 10px",borderRadius:5,cursor:"pointer",fontSize:12};
-const INPUT:React.CSSProperties={background:"#1b252d",color:"#eef3f8",border:"1px solid #5b6b7b",
+const INPUT:React.CSSProperties={background:"var(--mlad-input)",color:"var(--mlad-text)",border:"1px solid var(--mlad-border)",
   padding:"7px",borderRadius:5,fontFamily:"monospace",minWidth:0};
-const PANEL:React.CSSProperties={border:"1px solid #414e5d",background:"#252c34",
+const PANEL:React.CSSProperties={border:"1px solid var(--mlad-border)",background:"var(--mlad-panel)",
   padding:13,borderRadius:8};
 const MAX_HISTORY=35;
 
@@ -153,12 +153,12 @@ export function GraphWorkspace() {
   }
 
   return <div style={{display:"flex",flex:1,overflow:"hidden",minHeight:0,
-      background:"#1d2329",color:"#e5edf4",fontSize:13}}>
+      background:"var(--mlad-canvas)",color:"var(--mlad-text)",fontSize:13}}>
     <aside style={{width:255,flexShrink:0,overflowY:"auto",padding:12,
-      borderRight:"1px solid #40505e",display:"grid",gap:11,alignContent:"start"}}>
+      borderRight:"1px solid var(--mlad-border)",display:"grid",gap:11,alignContent:"start"}}>
       <div style={PANEL}>
         <strong style={{fontSize:15}}>Графический черновик</strong>
-        <p style={{color:"#e3c587",fontSize:12}}>
+        <p style={{color:"var(--mlad-warning)",fontSize:12}}>
           Не является CIOPRG.LST. Нет связи с роботом, компиляция и загрузка отключены.
         </p>
         <label style={{display:"grid",gap:4}}>Контроллер
@@ -173,7 +173,7 @@ export function GraphWorkspace() {
         <div style={{display:"grid",gap:6,marginTop:10}}>
           {project.rungs.map((r,i)=><button type="button" key={r.id}
             onClick={()=>{setActiveRungId(r.id);setSelectedId(null);}}
-            style={{...BTN,textAlign:"left",background:selectedRung?.id===r.id?"#3c5a66":"#293640"}}>
+            style={{...BTN,textAlign:"left",background:selectedRung?.id===r.id?"var(--mlad-selected)":"var(--mlad-control)"}}>
             {i+1}. OUT {r.output}
           </button>)}
         </div>
@@ -191,7 +191,7 @@ export function GraphWorkspace() {
       </div>
       <div style={PANEL}>
         <strong>Сохранение черновика</strong>
-        <p style={{fontSize:11,color:"#adbac6"}}>Только имя *.graph.json. Сохранение не создаёт .LST.</p>
+        <p style={{fontSize:11,color:"var(--mlad-muted)"}}>Только имя *.graph.json. Сохранение не создаёт .LST.</p>
         <input aria-label="Путь к графическому черновику"
           style={{...INPUT,width:"100%",boxSizing:"border-box"}}
           value={filePath} onChange={e=>setFilePath(e.target.value)}/>
@@ -207,7 +207,7 @@ export function GraphWorkspace() {
         gap:10,flexWrap:"wrap"}}>
         <div>
           <h2 style={{margin:0,fontSize:17}}>Ladder Graph Editor · Draft</h2>
-          <div style={{color:"#e0bd7b",fontSize:12}}>Редактируется только локальный JSON-черновик.</div>
+          <div style={{color:"var(--mlad-warning)",fontSize:12}}>Редактируется только локальный JSON-черновик.</div>
         </div>
         <div style={{display:"flex",alignItems:"center",gap:7}}>
           <button type="button" style={BTN} onClick={()=>setZoom(z=>Math.max(.5,z-.15))}>−</button>
@@ -216,11 +216,11 @@ export function GraphWorkspace() {
           <button type="button" style={BTN} onClick={()=>setZoom(1)}>100%</button>
         </div>
       </div>
-      <section style={{...PANEL,background:"#202c33"}}>
+      <section style={{...PANEL,background:"var(--mlad-panel)"}}>
         <div style={{display:"flex",gap:10,flexWrap:"wrap",justifyContent:"space-between",alignItems:"center"}}>
           <div>
             <strong>Диагностика контактов · локальная имитация</strong>
-            <div style={{fontSize:11,color:"#ddb87c",marginTop:4}}>
+            <div style={{fontSize:11,color:"var(--mlad-warning)",marginTop:4}}>
               Ручные значения входов. Не HSES, не состояние робота и не управление выходами.
               Нажмите на адрес для переключения: ? → 0 → 1 → ?.
             </div>
@@ -249,18 +249,18 @@ export function GraphWorkspace() {
       <section style={{display:"grid",gap:11}}>
         <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap",alignItems:"center"}}>
           <strong style={{fontSize:15}}>Рабочее поле · все цепи ({project.rungs.length})</strong>
-          <span style={{fontSize:11,color:"#9fb1bc"}}>Двойной щелчок по контакту или OUT — адрес на схеме · Enter/Esc</span>
+          <span style={{fontSize:11,color:"var(--mlad-muted)"}}>Двойной щелчок по контакту или OUT — адрес на схеме · Enter/Esc</span>
         </div>
         {project.rungs.map((r,index)=>{
           const selected=selectedRung?.id===r.id;
           const result=expressionLogicState(r.expression,signals);
           return <article key={r.id} style={{...PANEL,padding:9,
-            border:selected?"2px solid #9ab0be":"1px solid #475665",
-            background:selected?"#25353d":"#202931"}}>
+            border:selected?"2px solid var(--mlad-accent)":"1px solid var(--mlad-border)",
+            background:selected?"var(--mlad-selected)":"var(--mlad-panel)"}}>
             <header style={{display:"flex",alignItems:"center",justifyContent:"space-between",
               gap:9,flexWrap:"wrap",marginBottom:7}}>
               <button type="button" onClick={()=>{setActiveRungId(r.id);setSelectedId(null);}}
-                style={{...BTN,background:selected?"#506b73":"#344457"}}>
+                style={{...BTN,background:selected?"var(--mlad-selected)":"var(--mlad-control)"}}>
                 {index+1}. OUT {r.output}{selected?" · редактируется":""}
               </button>
               <span title="Вычислено только по заданным вручную входам" style={{
@@ -294,13 +294,13 @@ export function GraphWorkspace() {
                 setActiveRungId(r.id);
                 setStatus(`Адрес катушки OUT изменён в JSON-черновике: ${value}.`);
               }}/>
-            {r.comment&&<div style={{fontSize:11,color:"#abbec9",marginTop:5}}>
+            {r.comment&&<div style={{fontSize:11,color:"var(--mlad-muted)",marginTop:5}}>
               {r.comment}</div>}
           </article>;
         })}
         {!project.rungs.length&&<div style={PANEL}>Добавьте первую цепь кнопкой «+ Цепь».</div>}
       </section>
-      <div style={{fontSize:14,fontWeight:700,color:"#dce7f0",marginTop:5}}>
+      <div style={{fontSize:14,fontWeight:700,color:"var(--mlad-text)",marginTop:5}}>
         Свойства выбранной цепи
       </div>
       {!selectedRung?<div style={PANEL}>Добавьте первую цепь кнопкой «+ Цепь».</div>:<>
@@ -315,7 +315,7 @@ export function GraphWorkspace() {
                 value={selectedRung.output}
                 onChange={e=>editRung(r=>({...r,output:e.target.value}))}/>
             </label>
-            <span style={{fontSize:12,color:"#aebdce"}}>Выберите контакт на схеме, затем добавьте последовательный или параллельный контакт.</span>
+            <span style={{fontSize:12,color:"var(--mlad-muted)"}}>Выберите контакт на схеме, затем добавьте последовательный или параллельный контакт.</span>
           </div>
         </div>
         <div style={{...PANEL,display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
@@ -338,7 +338,7 @@ export function GraphWorkspace() {
             Нормально-закрытый контакт (NC)
           </label>
         </div>}
-        <div style={{...PANEL,fontSize:12,color:"#cbd6df"}}>
+        <div style={{...PANEL,fontSize:12,color:"var(--mlad-text)"}}>
           Условие выбранной цепи · OFFLINE:
           {" "}<strong style={{color:STATE_COLORS[expressionLogicState(selectedRung.expression,signals)]}}>
             {simulation===undefined?"НЕИЗВЕСТНО":simulation?"ИСТИНА":"ЛОЖЬ"}
@@ -346,16 +346,16 @@ export function GraphWorkspace() {
           {" "}Состояние контактов задаётся в панели над всеми схемами.
         </div>
       </>}
-      <div role="status" style={{...PANEL,color:"#b8c7d2"}}>{status}</div>
+      <div role="status" style={{...PANEL,color:"var(--mlad-muted)"}}>{status}</div>
       {validation&&<div style={PANEL}>
         <strong>Диагностика проекта ({validation.diagnostics.length})</strong>
-        <p style={{fontSize:12,color:validation.has_errors?"#ffb7b7":"#aaccad"}}>
+        <p style={{fontSize:12,color:validation.has_errors?"var(--mlad-danger)":"var(--mlad-success)"}}>
           {validation.structure_valid?"Структура черновика проверена.":"Нарушена структура черновика."}
           {" "}Экспорт изменённого CIOPRG.LST запрещён при любом результате.
         </p>
         <div style={{maxHeight:190,overflowY:"auto",display:"grid",gap:5}}>
           {validation.diagnostics.map((d,i)=><div key={i}
-            style={{color:d.level==="Error"?"#ffabb5":"#e4c58b",fontFamily:"monospace",fontSize:12}}>
+            style={{color:d.level==="Error"?"var(--mlad-danger)":"var(--mlad-warning)",fontFamily:"monospace",fontSize:12}}>
             [{d.level}] {d.code} ({d.rung_id.slice(0,8)}): {d.message}
           </div>)}
           {!validation.diagnostics.length&&<div>Замечаний в поддерживаемой модели черновика нет.</div>}

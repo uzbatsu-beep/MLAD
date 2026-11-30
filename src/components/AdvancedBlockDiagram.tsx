@@ -4,7 +4,7 @@ import {useState} from "react";
 import {SvgOperandInput} from "./SvgOperandInput.tsx";
 import {STATE_BACKGROUNDS,STATE_COLORS,type LogicState} from "../ladder/visualState.ts";
 
-const W="#8799a8", FG="#e6edf3", ACC="#ddb775";
+const W="var(--mlad-wire)", FG="var(--mlad-text)", ACC="var(--mlad-warning)";
 function presetLabel(p:Preset):string {
   return p.kind==="literal"?String(p.value):p.address;
 }
@@ -83,7 +83,7 @@ export function AdvancedBlockDiagram({block,outputState="UNKNOWN",inputState="UN
   const second=isGrp?"8 бит":presetLabel(block.preset);
   const Q=STATE_COLORS[outputState];
   return <div style={{overflowX:"auto",overflowY:"hidden",
-    border:"1px solid #526476",background:"#17232e",borderRadius:8,
+    border:"1px solid var(--mlad-border)",background:"var(--mlad-canvas)",borderRadius:8,
     minHeight:0,width:"100%"}}>
     <svg viewBox={`0 0 740 ${h}`} width={740*zoom} height={h*zoom}
       preserveAspectRatio="xMinYMid meet" role="img"
@@ -91,8 +91,8 @@ export function AdvancedBlockDiagram({block,outputState="UNKNOWN",inputState="UN
       style={{display:"block",width:zoom===1?"100%":740*zoom,
         maxWidth:zoom===1?900:undefined,minWidth:zoom===1?610:0,
         height:"auto"}}>
-      <line x1={22} y1={18} x2={22} y2={h-18} stroke="#70899b" strokeWidth={3}/>
-      <line x1={718} y1={18} x2={718} y2={h-18} stroke="#70899b" strokeWidth={3}/>
+      <line x1={22} y1={18} x2={22} y2={h-18} stroke="var(--mlad-wire)" strokeWidth={3}/>
+      <line x1={718} y1={18} x2={718} y2={h-18} stroke="var(--mlad-wire)" strokeWidth={3}/>
       <rect x={292} y={isCnt?48:29} width={180} height={isCnt?165:isGrp?132:122}
         rx={8} fill={STATE_BACKGROUNDS[outputState]} stroke={Q} strokeWidth={2.7}/>
       <text x={382} y={isCnt?77:54} fontSize={18} fontWeight={700}
@@ -104,7 +104,7 @@ export function AdvancedBlockDiagram({block,outputState="UNKNOWN",inputState="UN
       </g>
       <g {...(!isGrp?editProps("preset",block.preset.kind==="register"?second:undefined):{})}>
         <text x={382} y={isCnt?136:112} fontSize={13} fontFamily="monospace"
-          textAnchor="middle" fill="#bfdbea">
+          textAnchor="middle" fill="var(--mlad-info)">
           {isGrp?"BYTE TRANSFER":`PRESET ${second}`}
         </text>
       </g>
@@ -112,7 +112,7 @@ export function AdvancedBlockDiagram({block,outputState="UNKNOWN",inputState="UN
         fontFamily="monospace" textAnchor="middle" fill={Q}>
         Current={currentValue===null?"?":currentValue} · Q={outputState==="UNKNOWN"?"?":outputState==="TRUE"?"1":"0"}
       </text>}
-      {isCnt&&<text x={382} y={197} fontSize={12} fill="#d0ddec" textAnchor="middle">
+      {isCnt&&<text x={382} y={197} fontSize={12} fill="var(--mlad-text)" textAnchor="middle">
         RESET приоритетнее COUNT
       </text>}
       <line x1={22} y1={centerY} x2={292} y2={centerY} stroke={W} strokeWidth={2}/>
@@ -162,7 +162,7 @@ export function AdvancedBlockDiagram({block,outputState="UNKNOWN",inputState="UN
           </g>;
         })}
       </>}
-      <text x={24} y={h-7} fill="#98aabb" fontSize={10}>
+      <text x={24} y={h-7} fill="var(--mlad-muted)" fontSize={10}>
         OFFLINE · Данные введены вручную · Не подтверждено на роботе
       </text>
       {canEdit&&editing&&(()=>{
@@ -197,7 +197,7 @@ export function AdvancedBlockDiagram({block,outputState="UNKNOWN",inputState="UN
         .filter(addr=>Boolean(commentForAddress(addr))).map(addr=>
           <button type="button" key={addr} onDoubleClick={()=>onEditComment?.(addr)}
             title="Двойной щелчок — редактировать локальный комментарий" style={{
-              color:"#c9e2d8",border:"1px solid #405b57",background:"#1d3837",
+              color:"var(--mlad-success)",border:"1px solid var(--mlad-border)",background:"var(--mlad-success-bg)",
               borderRadius:4,padding:"3px 7px",cursor:"text",
             }}>{addr}: {commentForAddress(addr)}</button>)}
     </div>}

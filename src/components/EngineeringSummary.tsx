@@ -22,7 +22,7 @@ export function EngineeringSummary({core,selectedRung,activeTab,onSource,onLadde
       <span><b>{core.rung_count}</b> цепей</span>
       <span><b>{core.rung_refs.length}</b> в предпросмотре</span>
       <span className={evidence.unsupported_segments?"engineering-summary-warning":""}>
-        <b>{evidence.unsupported_segments}</b> неизвестных сегментов
+        <b>{evidence.unsupported_segments}</b> ограничений семантики
       </span>
     </div>
     <div className="engineering-summary-state">
