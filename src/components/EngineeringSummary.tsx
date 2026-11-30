@@ -3,6 +3,7 @@ import type { EngineeringCore } from "../engineering/types.ts";
 type Props={
   core:EngineeringCore;
   selectedRung:number;
+  viewerReady?:boolean;
   activeTab:"source"|"diagram"|"blocks"|"ioname";
   onSource:()=>void;
   onLadder:()=>void;
@@ -10,7 +11,7 @@ type Props={
 };
 
 /** Compact workbench context; never presents model values as live I/O. */
-export function EngineeringSummary({core,selectedRung,activeTab,onSource,onLadder,onLocate}:Props){
+export function EngineeringSummary({core,selectedRung,activeTab,onSource,onLadder,onLocate,viewerReady=false}:Props){
   const {identity,evidence}=core;
   const selected=core.rung_refs.find(ref=>ref.number===selectedRung);
   return <section className="engineering-summary" aria-label="Инженерный контекст">
@@ -20,7 +21,7 @@ export function EngineeringSummary({core,selectedRung,activeTab,onSource,onLadde
     </div>
     <div className="engineering-summary-metrics">
       <span><b>{core.rung_count}</b> цепей</span>
-      <span><b>{core.rung_refs.length}</b> в предпросмотре</span>
+      <span><b>{viewerReady?core.rung_count:core.rung_refs.length}</b> {viewerReady?"в Viewer":"в предпросмотре"}</span>
       <span className={evidence.unsupported_segments?"engineering-summary-warning":""}>
         <b>{evidence.unsupported_segments}</b> ограничений семантики
       </span>
@@ -38,7 +39,7 @@ export function EngineeringSummary({core,selectedRung,activeTab,onSource,onLadde
         title={"Байты "+selected.source.bytes.start+"–"+selected.source.bytes.end}
         onClick={()=>onLocate(selected.source.first_line)}>R{selected.number} → L{selected.source.first_line}</button>}
     </nav>
-    {core.rung_refs_truncated&&<small className="engineering-summary-limit">
+    {!viewerReady&&core.rung_refs_truncated&&<small className="engineering-summary-limit">
       Показана часть цепей. Полный файл доступен во вкладке «Исходный текст»; это не предел контроллера.
     </small>}
   </section>;

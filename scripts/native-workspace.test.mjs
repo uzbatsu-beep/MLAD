@@ -35,11 +35,15 @@ test("Source, diagrams and diagnostics share the main work area",()=>{
   assert.doesNotMatch(native,/position:\s*"absolute".*inset:\s*0/);
 });
 
-test("Ladder cards are read-only and selected from the bounded semantic preview",()=>{
-  assert.match(native,/visibleRungs\.map\(\(\{rung:current,expr,error\}\)/);
-  assert.match(native,/semantic\.rungs\.map/);
-  assert.match(native,/LadderCircuit readOnly zoom=\{zoom\}/);
-  assert.match(native,/semantic\.rungs_truncated/);
+test("Ladder v3 is source-bound, virtualized and read-only",()=>{
+  const viewer=readFileSync("src/components/LadderViewer.tsx","utf8");
+  const backend=readFileSync("src-tauri/src/engineering/viewer.rs","utf8");
+  assert.match(native,/cmd_read_ladder_viewer/);
+  assert.match(native,/assertViewerSnapshot\(value,report.core.identity/);
+  assert.match(viewer,/LadderCircuit readOnly zoom=\{p.zoom\}/);
+  assert.match(viewer,/metrics.range/);
+  assert.match(backend,/doc.source_sha256 != expected_sha256/);
+  assert.match(backend,/native_write_allowed: false/);
   assert.doesNotMatch(native,/activeRung&&graph/);
 });
 test("Advanced preview has independent zoom buttons and keeps native offline-only",()=>{
@@ -55,7 +59,7 @@ test("IONAME is imported read-only, mapping is manual, comments use local storag
   assert.match(native,/cmd_inspect_ioname/);
   assert.match(native,/ioname\.relay_mapping_verified|Автоматическая карта I\/O/);
   assert.match(native,/localStorage\.setItem/);
-  assert.match(native,/onDoubleClick=.*beginEdit/);
+  assert.match(native,/onEditRung=.*beginEdit/);
   const backend=readFileSync("src-tauri/src/main.rs","utf8");
   assert.match(backend,/async fn cmd_inspect_ioname/);
   assert.match(backend,/MAX_IONAME_BYTES: u64 = 4 \* 1024 \* 1024/);
@@ -195,18 +199,17 @@ test("Native Workspace displays syntax-only counts and exact source byte offsets
   assert.match(native,/Только синтаксис; исполнение OEM не проверено/);
 });
 
-test("Native Workspace renders every bounded preview rung and a selected advanced block",()=>{
-  assert.match(native,/semantic\.rungs\.map\(sourceRung=>/);
-  assert.doesNotMatch(native,/semantic\.rungs\.filter\(sourceRung=>sourceRung\.number===rung\)/);
-  assert.match(native,/data-network=\{current.number\}/);
-  assert.match(native,/ladderScrollRef\.current\?\.querySelector/);
-  assert.match(native,/report\.semantic\.rungs_truncated/);
+test("Native Workspace uses full viewer projection and bounded tree pages",()=>{
+  const viewer=readFileSync("src/components/LadderViewer.tsx","utf8");
+  assert.match(native,/currentViewer\?\.rungs/);
+  assert.match(native,/allRungs.slice\(explorerPage\*200/);
+  assert.match(viewer,/data-network=\{r.number\}/);
+  assert.match(viewer,/rowAtLine\(rows,p.selectedLine\)/);
   assert.match(native,/\(activeBlock\?\[activeBlock\]:\[\]\)\.map/);
   assert.match(native,/setSelectedBlockLine/);
   assert.match(native,/aria-current=\{rung===r\.number/);
   assert.match(native,/aria-current=\{selectedBlockLine===b\.line/);
   assert.match(native,/sections\.slice\(0,160\)/);
-  assert.match(native,/К исходной строке/);
 });
 test("Native source cross-navigation and keyboard remain physical-line based",()=>{
   assert.match(native,/selectedRung=useMemo/);
@@ -386,3 +389,5 @@ test("Workbench keeps native file forms and editors mounted, with accessible pan
   const handle=readFileSync("src/components/ResizeHandle.tsx","utf8");
   assert.match(handle,/role="separator"/);assert.match(handle,/setPointerCapture/);assert.match(handle,/onKeyDown/);
 });
+
+test("Ladder annotations remain local and synchronize to one address key",()=>{const circuit=readFileSync("src/components/LadderCircuit.tsx","utf8");assert.match(circuit,/CommentLabel/);assert.match(circuit,/CommentInput/);assert.match(circuit,/onCommitComment\?\.\(contact.relay,value\)/);assert.match(native,/persistAnnotations\(\{\.\.\.annotations,addresses:/);});
