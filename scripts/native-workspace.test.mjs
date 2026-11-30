@@ -195,8 +195,12 @@ test("Native Workspace displays syntax-only counts and exact source byte offsets
   assert.match(native,/Только синтаксис; исполнение OEM не проверено/);
 });
 
-test("Native Workspace shows exactly one selected rung or block",()=>{
-  assert.match(native,/semantic\.rungs\.filter\(sourceRung=>sourceRung\.number===rung\)/);
+test("Native Workspace renders every bounded preview rung and a selected advanced block",()=>{
+  assert.match(native,/semantic\.rungs\.map\(sourceRung=>/);
+  assert.doesNotMatch(native,/semantic\.rungs\.filter\(sourceRung=>sourceRung\.number===rung\)/);
+  assert.match(native,/data-network=\{current.number\}/);
+  assert.match(native,/ladderScrollRef\.current\?\.querySelector/);
+  assert.match(native,/report\.semantic\.rungs_truncated/);
   assert.match(native,/\(activeBlock\?\[activeBlock\]:\[\]\)\.map/);
   assert.match(native,/setSelectedBlockLine/);
   assert.match(native,/aria-current=\{rung===r\.number/);
@@ -369,4 +373,16 @@ test("Semantic Core identity contract guards both native open paths and exposes 
   assert.match(summary,/не телеметрия/);
   assert.match(summary,/rung_refs_truncated/);
   assert.match(summary,/onLocate\(selected\.source\.first_line\)/);
+});
+
+test("Workbench keeps native file forms and editors mounted, with accessible panel controls",()=>{
+  assert.match(app,/className="workbench-activity"/);
+  assert.match(native,/hidden=\{!filesOpen\}/);
+  assert.match(native,/setFilesOpen\(false\)/);
+  assert.match(native,/loadWorkspaceLayout/);
+  assert.match(native,/saveWorkspaceLayout\(layout\)/);
+  assert.match(native,/aria-label="Нижняя панель результатов"/);
+  assert.match(native,/changeLayout\(\{inspector:true\}\)/);
+  const handle=readFileSync("src/components/ResizeHandle.tsx","utf8");
+  assert.match(handle,/role="separator"/);assert.match(handle,/setPointerCapture/);assert.match(handle,/onKeyDown/);
 });

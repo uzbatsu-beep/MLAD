@@ -202,3 +202,17 @@ V5-05: shared CSS tokens, themes, six accents, three densities, local settings a
 UX-033 — filter by presence of CIOPRG references, V5-04/08, P1, approved. Include unnamed addresses with references; absence of references in snapshot does not imply absence of physical signal. For UX-029–032 mapping rules and evidence limits D31 remain.
 
 Do not reserve subsequent PR numbers. Priority is completed Ladder Viewer v3; group related work, do not weaken mandatory LAD-01–07 criteria. UI Foundation Preview is not G2.
+
+### 6.7. Engineering Workspace + Continuous Ladder Preview (30 November 2026)
+
+V5-06 and first visible V5-07 increment combined in one functional PR. Existing editors remain mounted; file selection and project saving retain IPC. After program opening the file area collapses, accessible by button. Panel visibility/dimensions persist separately from project; Zen temporarily hides side and bottom panels. Bottom panel contains existing search and diagnostics list. Explorer navigation positions corresponding card. All returned preview rungs appear in source order, rendering errors and AST limits visible. CSS content-visibility is rendering optimization, not full virtualization. Backend 200 rungs / 4096 nodes unchanged.
+
+| ID | Package acceptance criterion |
+| --- | --- |
+| WS-01 | Open CIOPRG, IONAME and portable project, collapse/expand files, save annotations; original bytes unchanged. |
+| WS-02 | Activity Bar, switch editors without losing local state, hide/resize panels by mouse and keyboard, reset and restore after restart. |
+| WS-03 | Multiple preview rungs visible, scroll to last available, Explorer jump, zoom and selection, complex branch. |
+| WS-04 | Search and diagnostics in Bottom Panel, physical-line navigation, comments through existing Inspector even after hiding. |
+| WS-05 | Explicit preview limits, unavailable diagrams for incomplete AST, no new write permissions; full CI and Windows UserSmoke. |
+
+Remaining V5-06 scope: advanced saved named layouts, full shared selection context, Command Palette, Navigation History, Pin Inspector. V5-07: full rung/source index, variable-height virtualization, bidirectional synchronized split, functional/typed/unknown instructions and annotations. LAD-01–07 not weakened. WS-03 is not full LAD-01 acceptance.

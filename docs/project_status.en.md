@@ -29,3 +29,7 @@ PR #52 approved UI; new layouts not implemented. Next stable tasks V5-03 Control
 ## History and sources
 
 [Architecture](architecture.en.md) · [Gates](verification_gates.en.md) · [21 November audit](repository_audit_2026-11-21.en.md) · [CHANGELOG](../CHANGELOG.en.md). All previous detailed records PR #1–#51 preserved in an [immutable snapshot](https://github.com/uzbatsu-beep/MLAD/blob/0754dea0d37f5fbc45c795008b60fe69e6c8b08f/docs/project_status.md). Do not duplicate them here; update current status only.
+
+## Engineering UI — V5-06 Preview (30 November 2026)
+
+PR #62 merged; owner screenshot confirms light theme launch, opened CIOPRG/IONAME and readable simple Ladder rung. Not full theme, density or DPI verification. Next functional PR: shell with compact file access, panels and continuous bounded rung preview. Full CI of new package and Windows UserSmoke still require confirmation. V5-03/04 and remaining V5-07 not closed; G2 not reached. Native write and online not authorized.

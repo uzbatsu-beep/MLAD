@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PanelLeft, PanelRight, PanelBottom, Maximize2, FolderOpen, Minimize2 } from "lucide-react";
+import { loadWorkspaceLayout, saveWorkspaceLayout, normalizeWorkspaceLayout, DEFAULT_WORKSPACE_LAYOUT } from "../ui/workspaceLayout.ts";
+import { ResizeHandle } from "./ResizeHandle.tsx";
 import { LadderCircuit } from "./LadderCircuit.tsx";
 import { AdvancedBlockDiagram } from "./AdvancedBlockDiagram.tsx";
 import type { AdvancedBlock, Preset } from "../ladder/advancedModel.ts";
@@ -361,14 +364,27 @@ export function NativeWorkspace() {
   const [filter,setFilter]=useState<"all"|"Error"|"Warning">("all");
   const [groupedDiagnostics,setGroupedDiagnostics]=useState(true);
   const [json,setJson]=useState("");
+  const [layout,setLayout]=useState(()=>loadWorkspaceLayout());
+  const [filesOpen,setFilesOpen]=useState(true);
+  const [zen,setZen]=useState(false);
+  const [bottomTab,setBottomTab]=useState<"search"|"diagnostics">("diagnostics");
+  const ladderScrollRef=useRef<HTMLDivElement|null>(null);
+  useEffect(()=>{saveWorkspaceLayout(layout);},[layout]);
+  const changeLayout=(patch:Partial<typeof layout>)=>setLayout(old=>normalizeWorkspaceLayout({...old,...patch}));
+  const explorerVisible=layout.explorer&&!zen;
+  const inspectorVisible=layout.inspector&&!zen;
+  const bottomVisible=layout.bottom&&!zen;
 
   const visibleRungs=useMemo(()=>{
     if(!report)return [];
-    return report.semantic.rungs.filter(sourceRung=>sourceRung.number===rung).map(sourceRung=>{
+    return report.semantic.rungs.map(sourceRung=>{
       try{return {rung:sourceRung,expr:semanticToExpression(report.semantic.nodes,sourceRung.expression_root),error:""};}
       catch(error){return {rung:sourceRung,expr:null,error:String(error)};}
     });
-  },[report,rung]);
+  },[report]);
+  useEffect(()=>{
+    if(tab==="diagram")ladderScrollRef.current?.querySelector(`[data-network="${rung}"]`)?.scrollIntoView({block:"nearest",inline:"nearest"});
+  },[report,tab,rung]);
   const activeBlock=useMemo(()=>
     report?.advanced.blocks.find(block=>block.line===selectedBlockLine)??null,
   [report,selectedBlockLine]);
@@ -470,7 +486,7 @@ export function NativeWorkspace() {
       setProjectPath("");setProjectRevision(null);
       setProjectManifest(null);setProjectDirty(false);setProjectAnalysisChanged(false);
       setSidecarPath(selectedPath.trim().replace(/\.lst$/i,".mlad.json"));
-      setReport(value);
+      setReport(value);setFilesOpen(false);
       setPageLines(value.lines.slice(0,PAGE_SIZE));
       setPageStart(1);setSelectedLine(null);
       setRung(value.semantic.rungs[0]?.number??1);
@@ -509,6 +525,8 @@ export function NativeWorkspace() {
     const start=Math.floor((line-1)/PAGE_SIZE)*PAGE_SIZE+1;
     const epoch=nativeRequestEpoch.current;
     setIssue("");setTab("source");
+    const related=report.semantic.rungs.find(item=>line>=item.first_line&&line<=item.output_line);
+    if(related)setRung(related.number);
     if(start+PAGE_SIZE-1<=report.lines.length){
       setPageLines(report.lines.slice(start-1,start-1+PAGE_SIZE));
       setPageStart(start);setSelectedLine(line);return;
@@ -637,7 +655,7 @@ export function NativeWorkspace() {
       }
       // Commit all verified parts in a single synchronous state update.
       setPath(loaded.source_path);setOpenedSourcePath(loaded.source_path);
-      setController(source.controller);setReport(source);
+      setController(source.controller);setReport(source);setFilesOpen(false);
       setPageLines(source.lines.slice(0,PAGE_SIZE));setPageStart(1);setSelectedLine(null);
       setRung(source.semantic.rungs[0]?.number??1);
       setSelectedBlockLine(source.advanced.blocks[0]?.line??null);
@@ -825,6 +843,7 @@ export function NativeWorkspace() {
 
   function beginEdit(type:EditKey,key:string,caption:string,current:string) {
     if(sidecarBusy)return;
+    setZen(false);changeLayout({inspector:true});
     setEditing({type,key,caption});
     setCommentText(current);
   }
@@ -928,6 +947,18 @@ export function NativeWorkspace() {
     display:"flex",flex:1,minHeight:0,minWidth:0,flexDirection:"column",
     background:"var(--mlad-canvas)",color:"var(--mlad-text)",
   }}>
+    <div className="native-workbench-toolbar" aria-label="Управление рабочей компоновкой">
+      <button type="button" style={btn} aria-expanded={filesOpen} onClick={()=>setFilesOpen(v=>!v)}><FolderOpen size={14}/> Файлы проекта</button>
+      <span className="native-project-caption" title={openedSourcePath||path}>{report?shortName(openedSourcePath||path):"Нет открытой программы"} · {report?.controller??controller}</span>
+      {report&&<>
+        <button type="button" style={btn} title="Дерево проекта" aria-label="Дерево проекта" aria-pressed={explorerVisible} onClick={()=>{setZen(false);changeLayout({explorer:!explorerVisible});}}><PanelLeft size={15}/></button>
+        <button type="button" style={btn} title="Инспектор" aria-label="Инспектор" aria-pressed={inspectorVisible} onClick={()=>{setZen(false);changeLayout({inspector:!inspectorVisible});}}><PanelRight size={15}/></button>
+        <button type="button" style={btn} title="Нижняя панель" aria-label="Нижняя панель" aria-pressed={bottomVisible} onClick={()=>{setZen(false);changeLayout({bottom:!bottomVisible});}}><PanelBottom size={15}/></button>
+        <button type="button" style={btn} aria-pressed={zen} onClick={()=>setZen(v=>!v)}>{zen?<Minimize2 size={14}/>:<Maximize2 size={14}/>} {zen?"Выход из Zen":"Zen"}</button>
+        <button type="button" style={btn} title="Вернуть размеры и видимость панелей" onClick={()=>{setLayout({...DEFAULT_WORKSPACE_LAYOUT});setZen(false);}}>Сброс панелей</button>
+      </>}
+    </div>
+    <div hidden={!filesOpen}>
     <header className="native-compact-header">
       <div className="native-header-title">
         <strong>Программа робота · CIOPRG.LST</strong>
@@ -1029,6 +1060,7 @@ export function NativeWorkspace() {
         CIOPRG/IONAME только чтение · sidecar сохраняется отдельно · анализ пересчитывается
       </small>
     </section>
+    </div>
     {issue&&<div role="alert" style={{background:"var(--mlad-danger-bg)",color:"var(--mlad-danger)",padding:"8px 14px"}}>
       {issue}
     </div>}
@@ -1075,8 +1107,8 @@ export function NativeWorkspace() {
         <span style={{color:"var(--mlad-warning)"}}>* Только синтаксис; исполнение OEM не проверено.</span>
       </div>
       </details>
-      <div style={{display:"grid",gridTemplateColumns:"220px minmax(300px,1fr) 290px",flex:1,minHeight:0}}>
-        <aside style={sideStyle} aria-label="Дерево программы">
+      <div className="native-workbench-grid" style={{gridTemplateColumns:`${explorerVisible?layout.left+"px 5px": "0px 0px"} minmax(0,1fr) ${inspectorVisible?"5px "+layout.right+"px":"0px 0px"}`}}>
+        <aside style={{...sideStyle,display:explorerVisible?"block":"none"}} aria-label="Дерево программы">
           <strong>Закладки sidecar ({bookmarks.length})</strong>
           {bookmarks.slice(0,150).map(bookmark=><div key={bookmark.line}
             style={{display:"flex",gap:3,alignItems:"center"}}>
@@ -1104,8 +1136,8 @@ export function NativeWorkspace() {
           <hr style={{borderColor:"var(--mlad-border)"}}/>
           <strong>Логические цепи ({report.semantic.rung_count})</strong>
           {report.semantic.rungs.map(r=><button type="button" key={r.number}
-            style={{...itemStyle,background:rung===r.number?"var(--mlad-selected)":"transparent"}}
-            aria-current={rung===r.number?"true":undefined}
+            style={{...itemStyle,background:rung===r.number&&(tab==="diagram"||selectedRung?.number===r.number)?"var(--mlad-selected)":"transparent"}}
+            aria-current={rung===r.number&&(tab==="diagram"||selectedRung?.number===r.number)?"true":undefined}
             onClick={()=>{setRung(r.number);setSelectedLine(r.first_line);setTab("diagram");}}>
             R{r.number} · OUT {relayText(r.output)}
           </button>)}
@@ -1122,8 +1154,10 @@ export function NativeWorkspace() {
             Список блоков ограничен предпросмотром; остальные доступны в исходном тексте.
           </small>}
         </aside>
+        {explorerVisible?<ResizeHandle label="Ширина дерева" axis="x" value={layout.left} min={150} max={420} onChange={left=>changeLayout({left})}/>:<span/>}
+        <div className="native-workbench-center">
         <section aria-label="Рабочее поле CIOPRG" style={{
-          display:"flex",flexDirection:"column",minWidth:0,minHeight:0,background:"var(--mlad-canvas)",
+          display:"flex",flex:1,flexDirection:"column",minWidth:0,minHeight:0,background:"var(--mlad-canvas)",
         }}>
           <nav className="native-context-toolbar" aria-label="Вкладки и инструменты схем">
             <div className="native-context-tabs">
@@ -1174,7 +1208,7 @@ export function NativeWorkspace() {
                 К блоку L{selectedRelatedBlock.line} ↗
               </button>}
               {selectedLine!==null&&<button type="button" style={btn}
-                onClick={()=>selectedDiagnosticsRef.current?.scrollIntoView({block:"nearest",behavior:"smooth"})}>
+                onClick={()=>{setZen(false);changeLayout({inspector:true});requestAnimationFrame(()=>selectedDiagnosticsRef.current?.scrollIntoView({block:"nearest"}));}}>
                 Диагностика L{selectedLine} ({selectedLineDiagnostics.length}) ↗
               </button>}
               {pageBusy&&<span>Чтение страницы…</span>}
@@ -1184,7 +1218,7 @@ export function NativeWorkspace() {
               {pageLines.map(l=><button type="button" key={l.line}
                 ref={element=>{if(selectedLine===l.line)activeSourceLineRef.current=element;}}
                 aria-current={selectedLine===l.line?"true":undefined}
-                onClick={()=>setSelectedLine(l.line)}
+                onClick={()=>{setSelectedLine(l.line);const related=report.semantic.rungs.find(item=>l.line>=item.first_line&&l.line<=item.output_line);if(related)setRung(related.number);}}
                 onKeyDown={event=>{
                   const next=event.key==="ArrowDown"?l.line+1:
                     event.key==="ArrowUp"?l.line-1:
@@ -1213,16 +1247,16 @@ export function NativeWorkspace() {
               Стрелки ↑/↓ · PageUp/PageDown · Home/End · полный исходник по страницам · только чтение
             </div>
           </>}
-          {tab==="diagram"&&<div style={{overflow:"auto",flex:1,padding:15}}>
+          {tab==="diagram"&&<div ref={ladderScrollRef} className="continuous-ladder-preview" style={{overflow:"auto",flex:1,minHeight:0,padding:8}}>
             <p style={{color:"var(--mlad-warning)",fontSize:12}}>
-              Только выбранная цепь из ограниченного Semantic AST — крупные документы не рендерятся целиком.
-              Неизвестные команды не преобразуются в предполагаемую схему.
+              Непрерывный просмотр {visibleRungs.length} из {report.semantic.rung_count} распознанных цепей.
+              Ограничения Semantic AST сохраняются; неизвестные команды не преобразуются в предполагаемую схему.
               Двойной щелчок по заголовку цепи или адресам изменяет только локальный комментарий.
             </p>
             {visibleRungs.map(({rung:current,expr,error})=>{
               const key=rungKey(current.output_line,current.output);
               const comment=annotations.rungs[key]??"";
-              return <article key={current.number} style={{
+              return <article key={current.number} data-network={current.number} className="native-network-card" style={{
                 ...panel,marginBottom:12,background:"var(--mlad-panel)",padding:12,
                 borderColor:rung===current.number?"var(--mlad-accent)":"var(--mlad-border)",
               }}>
@@ -1232,7 +1266,7 @@ export function NativeWorkspace() {
                       "Комментарий цепи R"+current.number,comment)}
                     title="Двойной щелчок — изменить комментарий цепи" style={{
                       ...btn,background:"var(--mlad-control)",textAlign:"left",
-                    }} onClick={()=>setRung(current.number)}>
+                    }} onClick={()=>{setRung(current.number);setSelectedLine(current.first_line);}}>
                     R{current.number} · OUT {relayText(current.output)}
                     {comment?" · "+comment:" · двойной щелчок: комментарий"}
                   </button>
@@ -1339,8 +1373,80 @@ export function NativeWorkspace() {
             </>}
           </div>}
         </section>
-        <aside style={{...sideStyle,borderRight:0,borderLeft:"1px solid var(--mlad-border)"}}
+        {bottomVisible&&<ResizeHandle label="Высота нижней панели" axis="y" reverse value={layout.height} min={100} max={360} onChange={height=>changeLayout({height})}/>}
+        <section className="native-bottom-panel" aria-label="Нижняя панель результатов" style={{display:bottomVisible?"flex":"none",height:layout.height}}>
+          <nav className="native-bottom-tabs">
+            <button type="button" style={btn} aria-pressed={bottomTab==="search"} onClick={()=>setBottomTab("search")}>Поиск ({hits.length})</button>
+            <button type="button" style={btn} aria-pressed={bottomTab==="diagnostics"} onClick={()=>setBottomTab("diagnostics")}>Диагностика ({diags.length})</button>
+          </nav>
+          <div className="native-bottom-content" hidden={bottomTab!=="search"}>          <strong>Поиск по всему файлу</strong>
+          <div style={{display:"flex",gap:6,marginTop:8}}>
+            <input aria-label="Строка поиска" value={search} onChange={e=>setSearch(e.target.value)}
+              onKeyDown={e=>{if(e.key==="Enter")void searchAll();}}
+              placeholder="MOV, M010, #70010" style={{...field,minWidth:0,flex:1}}/>
+            <button type="button" style={btn} onClick={()=>void searchAll()}
+              disabled={searchBusy||search.trim().length<2}>Найти</button>
+          </div>
+          {!!hits.length&&<div style={{maxHeight:190,overflowY:"auto",marginTop:8}}>
+            <small>{hits.length} совпадений {searchTruncated?"(лимит 100)":""}</small>
+            {hits.map(h=><button type="button" key={h.line} style={itemStyle}
+              title={h.preview} onClick={()=>void showLine(h.line)}>
+              L{h.line}: {h.preview}
+            </button>)}
+          </div>}
+</div>
+          <div className="native-bottom-content" hidden={bottomTab!=="diagnostics"}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:5,flexWrap:"wrap"}}>
+            <strong>Диагностика ({diags.length})</strong>
+            <select aria-label="Фильтр сообщений" style={{...field,padding:4}} value={filter}
+              onChange={e=>setFilter(e.target.value as typeof filter)}>
+              <option value="all">Все</option><option value="Error">Ошибки</option>
+              <option value="Warning">Предупр.</option>
+            </select>
+          </div>
+          <label style={{display:"flex",gap:6,alignItems:"center",fontSize:11,marginTop:7}}>
+            <input aria-label="Группировать диагностику" type="checkbox" checked={groupedDiagnostics}
+              onChange={e=>setGroupedDiagnostics(e.target.checked)}/>
+            Группировать по коду ({diagnosticGroups.length} групп)
+          </label>
+          <p style={{fontSize:11,color:"var(--mlad-warning)"}}>
+            Частичная семантика, не OEM-верификация. Группировка не исключает исходные строки.
+          </p>
+          <div style={{maxHeight:"45%",overflowY:"auto"}}>
+            {groupedDiagnostics?
+              diagnosticGroups.map(g=><details key={g.severity+":"+g.code}
+                style={{border:"1px solid var(--mlad-border)",borderRadius:4,marginBottom:5,padding:"4px 5px"}}>
+                <summary style={{fontSize:11,cursor:"pointer",color:g.severity==="Error"?"var(--mlad-danger)":"var(--mlad-warning)"}}>
+                  {g.severity==="Error"?"ERROR":"WARN"} · {g.code} · {g.items.length} · первая L{g.firstLine}
+                </summary>
+                <div style={{maxHeight:240,overflowY:"auto",marginTop:6}}>
+                  {g.items.map((d,i)=><button type="button" key={i}
+                    onClick={()=>void showLine(d.line)}
+                    style={{...itemStyle,whiteSpace:"normal",borderBottom:"1px solid var(--mlad-border)"}}>
+                    L{d.line}: {d.message}
+                  </button>)}
+                </div>
+              </details>):
+              diags.map((d,i)=><button type="button" key={i}
+                onClick={()=>void showLine(d.line)}
+                style={{...itemStyle,whiteSpace:"normal",borderBottom:"1px solid var(--mlad-border)"}}>
+                <b style={{color:d.severity==="Error"?"var(--mlad-danger)":"var(--mlad-warning)"}}>
+                  {d.severity==="Error"?"ERROR":"WARN"} · L{d.line}</b>
+                <div>{d.code}</div><div style={{fontSize:11,color:"var(--mlad-muted)"}}>{d.message}</div>
+              </button>)}
+            {!diags.length&&<small>В доступном подмножестве сообщений нет.</small>}
+          </div>
+          {(report.diagnostics.length>=500||report.semantic.diagnostics_truncated)&&
+            <p style={{fontSize:11,color:"var(--mlad-warning)"}}>
+              Backend ограничил число сообщений: часть диагностик может отсутствовать.
+            </p>}
+</div>
+        </section>
+        </div>
+        {inspectorVisible?<ResizeHandle label="Ширина инспектора" axis="x" reverse value={layout.right} min={200} max={480} onChange={right=>changeLayout({right})}/>:<span/>}
+        <aside style={{...sideStyle,display:inspectorVisible?"block":"none",borderRight:0,borderLeft:"1px solid var(--mlad-border)"}}
           aria-label="Диагностика и поиск">
+          <strong>Inspector</strong>
           {selectedLine!==null&&<div ref={selectedDiagnosticsRef}
             aria-label="Диагностика выбранной строки"
             style={{marginBottom:12,padding:9,border:"1px solid var(--mlad-border)",borderRadius:5,background:"var(--mlad-surface)"}}>
@@ -1726,66 +1832,6 @@ export function NativeWorkspace() {
               <small>Enter — сохранить · Esc — отменить</small>
             </div>:<small style={{color:"var(--mlad-muted)"}}>Выберите элемент двойным щелчком.</small>}
           </section>
-          <strong>Поиск по всему файлу</strong>
-          <div style={{display:"flex",gap:6,marginTop:8}}>
-            <input aria-label="Строка поиска" value={search} onChange={e=>setSearch(e.target.value)}
-              onKeyDown={e=>{if(e.key==="Enter")void searchAll();}}
-              placeholder="MOV, M010, #70010" style={{...field,minWidth:0,flex:1}}/>
-            <button type="button" style={btn} onClick={()=>void searchAll()}
-              disabled={searchBusy||search.trim().length<2}>Найти</button>
-          </div>
-          {!!hits.length&&<div style={{maxHeight:190,overflowY:"auto",marginTop:8}}>
-            <small>{hits.length} совпадений {searchTruncated?"(лимит 100)":""}</small>
-            {hits.map(h=><button type="button" key={h.line} style={itemStyle}
-              title={h.preview} onClick={()=>void showLine(h.line)}>
-              L{h.line}: {h.preview}
-            </button>)}
-          </div>}
-          <hr style={{borderColor:"var(--mlad-border)"}}/>
-          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:5,flexWrap:"wrap"}}>
-            <strong>Диагностика ({diags.length})</strong>
-            <select aria-label="Фильтр сообщений" style={{...field,padding:4}} value={filter}
-              onChange={e=>setFilter(e.target.value as typeof filter)}>
-              <option value="all">Все</option><option value="Error">Ошибки</option>
-              <option value="Warning">Предупр.</option>
-            </select>
-          </div>
-          <label style={{display:"flex",gap:6,alignItems:"center",fontSize:11,marginTop:7}}>
-            <input aria-label="Группировать диагностику" type="checkbox" checked={groupedDiagnostics}
-              onChange={e=>setGroupedDiagnostics(e.target.checked)}/>
-            Группировать по коду ({diagnosticGroups.length} групп)
-          </label>
-          <p style={{fontSize:11,color:"var(--mlad-warning)"}}>
-            Частичная семантика, не OEM-верификация. Группировка не исключает исходные строки.
-          </p>
-          <div style={{maxHeight:"45%",overflowY:"auto"}}>
-            {groupedDiagnostics?
-              diagnosticGroups.map(g=><details key={g.severity+":"+g.code}
-                style={{border:"1px solid var(--mlad-border)",borderRadius:4,marginBottom:5,padding:"4px 5px"}}>
-                <summary style={{fontSize:11,cursor:"pointer",color:g.severity==="Error"?"var(--mlad-danger)":"var(--mlad-warning)"}}>
-                  {g.severity==="Error"?"ERROR":"WARN"} · {g.code} · {g.items.length} · первая L{g.firstLine}
-                </summary>
-                <div style={{maxHeight:240,overflowY:"auto",marginTop:6}}>
-                  {g.items.map((d,i)=><button type="button" key={i}
-                    onClick={()=>void showLine(d.line)}
-                    style={{...itemStyle,whiteSpace:"normal",borderBottom:"1px solid var(--mlad-border)"}}>
-                    L{d.line}: {d.message}
-                  </button>)}
-                </div>
-              </details>):
-              diags.map((d,i)=><button type="button" key={i}
-                onClick={()=>void showLine(d.line)}
-                style={{...itemStyle,whiteSpace:"normal",borderBottom:"1px solid var(--mlad-border)"}}>
-                <b style={{color:d.severity==="Error"?"var(--mlad-danger)":"var(--mlad-warning)"}}>
-                  {d.severity==="Error"?"ERROR":"WARN"} · L{d.line}</b>
-                <div>{d.code}</div><div style={{fontSize:11,color:"var(--mlad-muted)"}}>{d.message}</div>
-              </button>)}
-            {!diags.length&&<small>В доступном подмножестве сообщений нет.</small>}
-          </div>
-          {(report.diagnostics.length>=500||report.semantic.diagnostics_truncated)&&
-            <p style={{fontSize:11,color:"var(--mlad-warning)"}}>
-              Backend ограничил число сообщений: часть диагностик может отсутствовать.
-            </p>}
           <hr style={{borderColor:"var(--mlad-border)"}}/>
           <div>Выбрана строка: {selectedLine??"—"}</div>
           <div style={{marginTop:8,fontSize:11}}>
