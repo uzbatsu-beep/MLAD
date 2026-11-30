@@ -16,6 +16,8 @@ pub enum SourcePattern { Timer, Counter, GroupCopy }
 pub struct SourceBlock {
     pub kind: SourcePattern,
     pub line: usize,
+    /// Start of a recognized narrow source pattern; not inferred scan scope.
+    pub start_line: usize,
     pub end_line: usize,
     pub operands: Vec<String>,
     pub count_or_enable: Option<String>,
@@ -69,6 +71,12 @@ fn op(inst: &AstInstruction) -> Vec<String> {
 }
 
 pub fn inspect(doc: &LosslessDocument) -> AdvancedSourceReport {
+    inspect_with_limit(doc, MAX_BLOCKS)
+}
+
+/// Full source viewer has a separate limit from the editable draft and legacy preview.
+pub(crate) fn inspect_with_limit(doc: &LosslessDocument, limit: usize) -> AdvancedSourceReport {
+    let mut blocks_truncated = false;
     let mut blocks = vec![];
     let mut warnings = LimitedWarnings::default();
     let mut used_current: HashMap<String,usize> = HashMap::new();
@@ -123,7 +131,7 @@ pub fn inspect(doc: &LosslessDocument) -> AdvancedSourceReport {
                 }
                 blocks.push(SourceBlock {
                     kind:if timer{SourcePattern::Timer}else{SourcePattern::Counter},
-                    line:inst.line,end_line:next.map(|n|n.line).unwrap_or(inst.line),
+                    line:inst.line,start_line:if valid {first.map(|n|n.line).unwrap_or(inst.line)}else{inst.line},end_line:next.map(|n|n.line).unwrap_or(inst.line),
                     operands:op(inst),
                     count_or_enable: first.and_then(|n|n.operands.first().map(|o|o.spelling.clone())),
                     reset:second.and_then(|n|n.operands.first().map(|o|o.spelling.clone())),
@@ -158,7 +166,7 @@ pub fn inspect(doc: &LosslessDocument) -> AdvancedSourceReport {
                     if let Some(other)=next {operands.extend(op(other));}
                 }
                 blocks.push(SourceBlock {
-                    kind:SourcePattern::GroupCopy,line:inst.line,
+                    kind:SourcePattern::GroupCopy,line:inst.line,start_line:inst.line,
                     end_line:if valid {next.map(|o|o.line).unwrap_or(inst.line)}else{inst.line},
                     operands,count_or_enable:None,reset:None,
                     count_or_enable_inverted:false,reset_inverted:false,output:None,
@@ -173,10 +181,11 @@ pub fn inspect(doc: &LosslessDocument) -> AdvancedSourceReport {
             }
             _ => {}
         }
-        if blocks.len()>MAX_BLOCKS {
+        if blocks.len()>limit {
+            blocks_truncated = true;
             warnings.push(SourceWarning{code:"PreviewLimit",line:inst.line,
                 message:"Превышен лимит числа блоков предпросмотра".into()});
-            blocks.truncate(MAX_BLOCKS);
+            blocks.truncate(limit);
             break;
         }
         i+=1;
@@ -192,7 +201,7 @@ pub fn inspect(doc: &LosslessDocument) -> AdvancedSourceReport {
     }
     AdvancedSourceReport{
         source_sha256:doc.source_sha256.clone(),
-        blocks_truncated:blocks.len()>=MAX_BLOCKS,
+        blocks_truncated,
         blocks,warnings:warnings.into_inner(),original_only:true,native_export_allowed:false,
         hardware_test_authorized:false,
     }

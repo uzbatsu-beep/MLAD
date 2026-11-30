@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PanelLeft, PanelRight, PanelBottom, Maximize2, FolderOpen, Minimize2 } from "lucide-react";
 import { loadWorkspaceLayout, saveWorkspaceLayout, normalizeWorkspaceLayout, DEFAULT_WORKSPACE_LAYOUT } from "../ui/workspaceLayout.ts";
 import { ResizeHandle } from "./ResizeHandle.tsx";
-import { LadderCircuit } from "./LadderCircuit.tsx";
+import { LadderViewer } from "./LadderViewer.tsx";
+import { assertViewerSnapshot, type ViewerSnapshot, type ViewerMode } from "../ladder/viewerModel.ts";
 import { AdvancedBlockDiagram } from "./AdvancedBlockDiagram.tsx";
 import type { AdvancedBlock, Preset } from "../ladder/advancedModel.ts";
-import { semanticToExpression, relayText } from "../ladder/graphModel.ts";
+import { relayText } from "../ladder/graphModel.ts";
 import type { Controller, EngineeringCore, SemanticPreview } from "../engineering/types.ts";
 import { assertEngineeringContract } from "../engineering/contracts.ts";
 import { EngineeringSummary } from "./EngineeringSummary.tsx";
@@ -368,36 +369,59 @@ export function NativeWorkspace() {
   const [filesOpen,setFilesOpen]=useState(true);
   const [zen,setZen]=useState(false);
   const [bottomTab,setBottomTab]=useState<"search"|"diagnostics">("diagnostics");
-  const ladderScrollRef=useRef<HTMLDivElement|null>(null);
+  const [viewer,setViewer]=useState<ViewerSnapshot|null>(null);
+  const [viewerError,setViewerError]=useState("");
+  const [viewerRetry,setViewerRetry]=useState(0);
+  const [viewerMode,setViewerMode]=useState<ViewerMode>("split");
+  const [navigationSeq,setNavigationSeq]=useState(0);
+  const [sourceZoom,setSourceZoom]=useState(1);
+  const [showComments,setShowComments]=useState(true);
+  const [explorerPage,setExplorerPage]=useState(0);
+  const currentViewer=viewer&&report&&viewer.identity.source_sha256===report.source_sha256&&viewer.identity.controller===report.controller?viewer:null;
+  useEffect(()=>{
+    let active=true;
+    setViewer(null);setViewerError("");setExplorerPage(0);
+    if(!report||!openedSourcePath)return;
+    const epoch=nativeRequestEpoch.current;
+    void invoke<ViewerSnapshot>("cmd_read_ladder_viewer",{
+      filePath:openedSourcePath,controller:report.controller,expectedSha256:report.source_sha256,
+    }).then(value=>{
+      if(!active||epoch!==nativeRequestEpoch.current)return;
+      assertViewerSnapshot(value,report.core.identity,{rungs:report.semantic.rung_count,nodes:report.semantic.node_count});
+      if(value.unsupported_segments!==report.semantic.unsupported_segments||
+         value.analysis_complete!==report.semantic.subset_analysis_complete)throw Error("Viewer: отчёт анализа изменился");
+      setViewer(value);
+    }).catch(error=>{if(active&&epoch===nativeRequestEpoch.current)setViewerError(String(error));});
+    return()=>{active=false;};
+  },[report,openedSourcePath,viewerRetry]);
+  const allRungs=currentViewer?.rungs??report?.semantic.rungs??[];
+  const allBlocks=currentViewer?.blocks??report?.advanced.blocks??[];
+  function selectViewerLine(line:number){
+    setSelectedLine(line);setNavigationSeq(v=>v+1);
+    const related=allRungs.find(x=>line>=x.first_line&&line<=x.output_line);
+    if(related){setRung(related.number);setExplorerPage(Math.floor((related.number-1)/200));}
+    const block=allBlocks.find(x=>line>=(("start_line" in x&&typeof x.start_line==="number")?x.start_line:x.line)&&line<=x.end_line);
+    setSelectedBlockLine(block?.line??null);
+  }
   useEffect(()=>{saveWorkspaceLayout(layout);},[layout]);
   const changeLayout=(patch:Partial<typeof layout>)=>setLayout(old=>normalizeWorkspaceLayout({...old,...patch}));
   const explorerVisible=layout.explorer&&!zen;
   const inspectorVisible=layout.inspector&&!zen;
   const bottomVisible=layout.bottom&&!zen;
 
-  const visibleRungs=useMemo(()=>{
-    if(!report)return [];
-    return report.semantic.rungs.map(sourceRung=>{
-      try{return {rung:sourceRung,expr:semanticToExpression(report.semantic.nodes,sourceRung.expression_root),error:""};}
-      catch(error){return {rung:sourceRung,expr:null,error:String(error)};}
-    });
-  },[report]);
-  useEffect(()=>{
-    if(tab==="diagram")ladderScrollRef.current?.querySelector(`[data-network="${rung}"]`)?.scrollIntoView({block:"nearest",inline:"nearest"});
-  },[report,tab,rung]);
   const activeBlock=useMemo(()=>
-    report?.advanced.blocks.find(block=>block.line===selectedBlockLine)??null,
-  [report,selectedBlockLine]);
+    allBlocks.find(block=>block.line===selectedBlockLine)??null,
+  [allBlocks,selectedBlockLine]);
   const selectedRung=useMemo(()=>{
     if(!report||selectedLine===null)return null;
-    return report.semantic.rungs.find(candidate=>
+    return allRungs.find(candidate=>
       selectedLine>=candidate.first_line&&selectedLine<=candidate.output_line)??null;
-  },[report,selectedLine]);
+  },[report,selectedLine,allRungs]);
   const selectedRelatedBlock=useMemo(()=>{
     if(!report||selectedLine===null)return null;
-    return report.advanced.blocks.find(candidate=>
-      selectedLine>=candidate.line&&selectedLine<=candidate.end_line)??null;
-  },[report,selectedLine]);
+    return allBlocks.find(candidate=>
+      selectedLine>=(("start_line" in candidate&&typeof candidate.start_line==="number")?candidate.start_line:candidate.line)&&selectedLine<=candidate.end_line)??null;
+  },[report,selectedLine,allBlocks]);
   useEffect(()=>{
     if(tab==="source"&&selectedLine!==null)activeSourceLineRef.current?.focus();
   },[tab,selectedLine,pageStart,pageLines]);
@@ -490,7 +514,7 @@ export function NativeWorkspace() {
       setPageLines(value.lines.slice(0,PAGE_SIZE));
       setPageStart(1);setSelectedLine(null);
       setRung(value.semantic.rungs[0]?.number??1);
-      setSelectedBlockLine(value.advanced.blocks[0]?.line??null);setTab("source");
+      setSelectedBlockLine(value.advanced.blocks[0]?.line??null);setTab("diagram");
       const cached=loadLocalAnnotations(value.source_sha256);
       setAnnotations(cached);
       setSavedSidecarNotes({annotations:cached,bookmarks:[]});
@@ -520,12 +544,14 @@ export function NativeWorkspace() {
   }
   const shortName=(filePath:string):string=>filePath.split(/[\\/]/).filter(Boolean).at(-1)??"Файл не выбран";
 
-  async function showLine(line:number){
-    if(!report||pageBusy||!Number.isInteger(line)||line<1||line>report.line_count)return;
+  async function showLine(line:number,detail=false){
+    if(!report||!Number.isInteger(line)||line<1||line>report.line_count)return;
+    if(tab==="diagram"&&currentViewer&&!detail){selectViewerLine(line);return;}
+    if(pageBusy)return;
     const start=Math.floor((line-1)/PAGE_SIZE)*PAGE_SIZE+1;
     const epoch=nativeRequestEpoch.current;
     setIssue("");setTab("source");
-    const related=report.semantic.rungs.find(item=>line>=item.first_line&&line<=item.output_line);
+    const related=allRungs.find(item=>line>=item.first_line&&line<=item.output_line);
     if(related)setRung(related.number);
     if(start+PAGE_SIZE-1<=report.lines.length){
       setPageLines(report.lines.slice(start-1,start-1+PAGE_SIZE));
@@ -659,7 +685,7 @@ export function NativeWorkspace() {
       setPageLines(source.lines.slice(0,PAGE_SIZE));setPageStart(1);setSelectedLine(null);
       setRung(source.semantic.rungs[0]?.number??1);
       setSelectedBlockLine(source.advanced.blocks[0]?.line??null);
-      setTab("source");setJson("");setHits([]);setEditing(null);
+      setTab("diagram");setJson("");setHits([]);setEditing(null);
       setSourceFilterResult(null);setSourceFilterBusy(false);setSearchBusy(false);
       setAccessResult(null);setAccessBusy(false);setAccessKind("");setAccessSymbol("");
       setIonamePath(loaded.ioname_path??"");setIoname(loaded.ioname);
@@ -1070,8 +1096,8 @@ export function NativeWorkspace() {
         диагностика будут расположены в основном рабочем окне. Это не JSON-черновик.</p>
       <p style={{color:"var(--mlad-warning)"}}>Изменение файла, экспорт CIOPRG.LST и сетевой доступ заблокированы.</p>
     </section>:<>
-      <EngineeringSummary core={report.core} selectedRung={rung} activeTab={tab}
-        onSource={()=>setTab("source")} onLadder={()=>setTab("diagram")}
+      <EngineeringSummary core={report.core} selectedRung={selectedLine===null?rung:(selectedRung?.number??0)} activeTab={tab} viewerReady={!!currentViewer}
+        onSource={()=>{setViewerMode("source");setTab("diagram");}} onLadder={()=>{setViewerMode("split");setTab("diagram");}}
         onLocate={line=>void showLine(line)}/>
       <details className="engineering-source-details">
         <summary>Подробности источника и покрытия синтаксиса</summary>
@@ -1135,23 +1161,28 @@ export function NativeWorkspace() {
           </small>}
           <hr style={{borderColor:"var(--mlad-border)"}}/>
           <strong>Логические цепи ({report.semantic.rung_count})</strong>
-          {report.semantic.rungs.map(r=><button type="button" key={r.number}
-            style={{...itemStyle,background:rung===r.number&&(tab==="diagram"||selectedRung?.number===r.number)?"var(--mlad-selected)":"transparent"}}
-            aria-current={rung===r.number&&(tab==="diagram"||selectedRung?.number===r.number)?"true":undefined}
-            onClick={()=>{setRung(r.number);setSelectedLine(r.first_line);setTab("diagram");}}>
+          {allRungs.slice(explorerPage*200,explorerPage*200+200).map(r=><button type="button" key={r.number}
+            style={{...itemStyle,background:rung===r.number&&(selectedLine===null||selectedRung?.number===r.number)?"var(--mlad-selected)":"transparent"}}
+            aria-current={rung===r.number&&(selectedLine===null||selectedRung?.number===r.number)?"true":undefined}
+            onClick={()=>{selectViewerLine(r.first_line);setTab("diagram");}}>
             R{r.number} · OUT {relayText(r.output)}
           </button>)}
-          {report.semantic.rungs_truncated&&<small>Список цепей ограничен</small>}
+          {allRungs.length>200&&<div style={{display:"flex",gap:3,alignItems:"center",flexWrap:"wrap"}}>
+            <button type="button" style={btn} disabled={!explorerPage} onClick={()=>setExplorerPage(v=>v-1)}>←</button>
+            <small>{explorerPage*200+1}–{Math.min(allRungs.length,(explorerPage+1)*200)} / {allRungs.length}</small>
+            <button type="button" style={btn} disabled={(explorerPage+1)*200>=allRungs.length} onClick={()=>setExplorerPage(v=>v+1)}>→</button>
+          </div>}
+          {!currentViewer&&report.semantic.rungs_truncated&&<small>Индекс цепей загружается / недоступен</small>}
           <hr style={{borderColor:"var(--mlad-border)"}}/>
           <strong>Функциональные блоки</strong>
-          {report.advanced.blocks.map(b=><button type="button"
+          {allBlocks.slice(0,128).map(b=><button type="button"
             style={{...itemStyle,background:selectedBlockLine===b.line?"var(--mlad-selected)":"transparent"}}
             aria-current={selectedBlockLine===b.line?"true":undefined} key={b.line}
             onClick={()=>{setSelectedBlockLine(b.line);setTab("blocks");setSelectedLine(b.line);}}>
             {b.kind} · L{b.line}
           </button>)}
-          {report.advanced.blocks_truncated&&<small style={{color:"var(--mlad-warning)"}}>
-            Список блоков ограничен предпросмотром; остальные доступны в исходном тексте.
+          {(allBlocks.length>128||report.advanced.blocks_truncated)&&<small style={{color:"var(--mlad-warning)"}}>
+            В дереве первые 128 блоков; полный список — в непрерывном рабочем поле.
           </small>}
         </aside>
         {explorerVisible?<ResizeHandle label="Ширина дерева" axis="x" value={layout.left} min={150} max={420} onChange={left=>changeLayout({left})}/>:<span/>}
@@ -1161,19 +1192,27 @@ export function NativeWorkspace() {
         }}>
           <nav className="native-context-toolbar" aria-label="Вкладки и инструменты схем">
             <div className="native-context-tabs">
-              {tabButton("source","Исходный текст")}
+              {tabButton("source","Исходник · детали")}
               {tabButton("diagram","Ladder ("+report.semantic.rung_count+")")}
               {tabButton("blocks","TMR / CNT / GSTR ("+report.advanced.blocks.length+")")}
               {tabButton("ioname","Имена I/O"+(ioname?" ("+ioname.entries.length+")":""))}
             </div>
             {tab==="diagram"&&<div role="group" aria-label="Масштаб Ladder" className="native-context-actions">
-              <strong>Все цепи ({report.semantic.rung_count}) · выбрана R{rung}</strong>
+              <button type="button" style={btn} aria-pressed={viewerMode==="ladder"} onClick={()=>setViewerMode("ladder")}>Ladder</button>
+              <button type="button" style={btn} aria-pressed={viewerMode==="split"} onClick={()=>setViewerMode("split")}>Ladder + Source</button>
+              <button type="button" style={btn} aria-pressed={viewerMode==="source"} onClick={()=>setViewerMode("source")}>Source</button>
+              <strong>Цепей: {report.semantic.rung_count}</strong>
               <button type="button" style={btn} aria-label="Уменьшить масштаб Ladder"
                 onClick={()=>setZoom(z=>Math.max(.5,+(z-.15).toFixed(2)))}>−</button>
               <span aria-live="polite">{Math.round(zoom*100)}%</span>
               <button type="button" style={btn} aria-label="Увеличить масштаб Ladder"
                 onClick={()=>setZoom(z=>Math.min(1.8,+(z+.15).toFixed(2)))}>+</button>
               <button type="button" style={btn} onClick={()=>setZoom(1)}>100%</button>
+              {viewerMode!=="ladder"&&<div style={{display:"flex",gap:3,alignItems:"center"}}>
+                <span>Текст</span><button type="button" style={btn} aria-label="Уменьшить масштаб текста" onClick={()=>setSourceZoom(z=>Math.max(.7,+(z-.1).toFixed(2)))}>−</button><span>{Math.round(sourceZoom*100)}%</span>
+                <button type="button" style={btn} aria-label="Увеличить масштаб текста" onClick={()=>setSourceZoom(z=>Math.min(2,+(z+.1).toFixed(2)))}>+</button><button type="button" style={btn} onClick={()=>setSourceZoom(1)}>100%</button>
+              </div>}
+              <button type="button" style={btn} aria-pressed={showComments} onClick={()=>setShowComments(v=>!v)}>Комментарии</button>
             </div>}
             {tab==="blocks"&&<div role="group" aria-label="Масштаб TMR CNT GSTR" className="native-context-actions">
               <strong>Все блоки ({report.advanced.blocks.length}) · выбран L{selectedBlockLine??"—"}</strong>
@@ -1218,7 +1257,7 @@ export function NativeWorkspace() {
               {pageLines.map(l=><button type="button" key={l.line}
                 ref={element=>{if(selectedLine===l.line)activeSourceLineRef.current=element;}}
                 aria-current={selectedLine===l.line?"true":undefined}
-                onClick={()=>{setSelectedLine(l.line);const related=report.semantic.rungs.find(item=>l.line>=item.first_line&&l.line<=item.output_line);if(related)setRung(related.number);}}
+                onClick={()=>{setSelectedLine(l.line);const related=allRungs.find(item=>l.line>=item.first_line&&l.line<=item.output_line);if(related)setRung(related.number);}}
                 onKeyDown={event=>{
                   const next=event.key==="ArrowDown"?l.line+1:
                     event.key==="ArrowUp"?l.line-1:
@@ -1247,49 +1286,22 @@ export function NativeWorkspace() {
               Стрелки ↑/↓ · PageUp/PageDown · Home/End · полный исходник по страницам · только чтение
             </div>
           </>}
-          {tab==="diagram"&&<div ref={ladderScrollRef} className="continuous-ladder-preview" style={{overflow:"auto",flex:1,minHeight:0,padding:8}}>
-            <p style={{color:"var(--mlad-warning)",fontSize:12}}>
-              Непрерывный просмотр {visibleRungs.length} из {report.semantic.rung_count} распознанных цепей.
-              Ограничения Semantic AST сохраняются; неизвестные команды не преобразуются в предполагаемую схему.
-              Двойной щелчок по заголовку цепи или адресам изменяет только локальный комментарий.
-            </p>
-            {visibleRungs.map(({rung:current,expr,error})=>{
-              const key=rungKey(current.output_line,current.output);
-              const comment=annotations.rungs[key]??"";
-              return <article key={current.number} data-network={current.number} className="native-network-card" style={{
-                ...panel,marginBottom:12,background:"var(--mlad-panel)",padding:12,
-                borderColor:rung===current.number?"var(--mlad-accent)":"var(--mlad-border)",
-              }}>
-                <div style={{display:"flex",gap:9,alignItems:"center",justifyContent:"space-between",
-                  flexWrap:"wrap",marginBottom:8}}>
-                  <button type="button" onDoubleClick={()=>beginEdit("rungs",key,
-                      "Комментарий цепи R"+current.number,comment)}
-                    title="Двойной щелчок — изменить комментарий цепи" style={{
-                      ...btn,background:"var(--mlad-control)",textAlign:"left",
-                    }} onClick={()=>{setRung(current.number);setSelectedLine(current.first_line);}}>
-                    R{current.number} · OUT {relayText(current.output)}
-                    {comment?" · "+comment:" · двойной щелчок: комментарий"}
-                  </button>
-                  <span style={{fontSize:11,color:"var(--mlad-muted)"}}>
-                    L{current.first_line}–L{current.output_line}
-                  </span>
-                  <button type="button" style={btn}
-                    onClick={()=>void showLine(current.first_line)}>К исходной строке ↗</button>
-                </div>
-                {expr?<LadderCircuit readOnly zoom={zoom} expression={expr}
-                  output={relayText(current.output)}
-                  onEditComment={address=>beginEdit("addresses",address,"Комментарий адреса "+address,
-                    annotations.addresses[address]??"")}
-                  commentForAddress={address=>annotations.addresses[address]??""}/>:
-                  <div role="alert" style={{color:"var(--mlad-warning)"}}>Граф недоступен: {error||"неполное AST"}</div>}
-              </article>;
-            })}
-            {!visibleRungs.length&&<div>Поддерживаемых графических цепей не обнаружено.</div>}
-            {report.semantic.rungs_truncated&&<p style={{color:"var(--mlad-warning)"}}>
-              Внимание: источник содержит больше распознанных цепей, чем возвращает текущий лимит preview.
-              Остальные доступны в исходном тексте, но не на схеме.
-            </p>}
-            {report.semantic.nodes_truncated&&<p style={{color:"var(--mlad-warning)"}}>Узлы AST ограничены; некоторые схемы могут отсутствовать.</p>}
+          {tab==="diagram"&&<div style={{display:"flex",flex:1,minHeight:0,minWidth:0}}>
+            {currentViewer?<LadderViewer key={currentViewer.identity.controller+":"+currentViewer.identity.source_sha256}
+              snapshot={currentViewer} mode={viewerMode} zoom={zoom} sourceZoom={sourceZoom}
+              selectedLine={selectedLine} navigationSeq={navigationSeq} onSelect={selectViewerLine} onDetail={line=>void showLine(line,true)}
+              comments={annotations.addresses} rungComments={annotations.rungs} showComments={showComments}
+              onCommitComment={(address,value)=>{
+                if(sidecarBusy||projectBusy||value.length>200){setIssue("Нельзя сохранить комментарий во время операции с проектом");return false;}
+                persistAnnotations({...annotations,addresses:{...annotations.addresses,[address]:value.trim()}});return true;
+              }}
+              onEditRung={(line,output)=>{const key=rungKey(line,output);beginEdit("rungs",key,"Комментарий Network L"+line,annotations.rungs[key]??"");}}
+              renderBlock={b=>{
+                const overlay=toReadOnlyAdvanced(b);
+                return overlay?<AdvancedBlockDiagram block={overlay} zoom={zoom}
+                  onEditComment={address=>beginEdit("addresses",address,"Комментарий адреса "+address,annotations.addresses[address]??"")}
+                  commentForAddress={showComments?(address=>annotations.addresses[address]??""):undefined}/>:<div style={{color:"var(--mlad-warning)"}}>Граф не построен: топология не подтверждена.</div>;
+              }}/>:<div style={{padding:16}}>{viewerError?<><p role="alert">{viewerError}</p><button type="button" style={btn} onClick={()=>setViewerRetry(v=>v+1)}>Повторить</button><button type="button" style={btn} onClick={()=>setTab("source")}>Детальный исходник</button></>:<p>Подготовка полного снимка Ladder и исходника…</p>}</div>}
           </div>}
           {tab==="blocks"&&<div style={{flex:1,overflow:"auto",padding:15}}>
             <p style={{color:"var(--mlad-warning)",fontSize:12}}>
@@ -1310,9 +1322,9 @@ export function NativeWorkspace() {
                   <div style={{color:"var(--mlad-warning)"}}>Граф не построен: топология не подтверждена.</div>}
               </div>;
             })}
-            {!report.advanced.blocks.length&&<p>Поддерживаемые блоки не найдены.</p>}
-            {report.advanced.blocks.length>0&&!activeBlock&&<p>Выберите блок в дереве слева.</p>}
-            {report.advanced.blocks_truncated&&<p>Предпросмотр блоков ограничен.</p>}
+            {!allBlocks.length&&<p>Поддерживаемые блоки не найдены.</p>}
+            {allBlocks.length>0&&!activeBlock&&<p>Выберите блок в дереве слева.</p>}
+            {!currentViewer&&report.advanced.blocks_truncated&&<p>Предпросмотр блоков ограничен.</p>}
           </div>}
           {tab==="ioname"&&<div style={{flex:1,overflow:"auto",padding:15}}>
             <h3 style={{margin:"0 0 8px"}}>IONAME.DAT · просмотр и локальные комментарии</h3>

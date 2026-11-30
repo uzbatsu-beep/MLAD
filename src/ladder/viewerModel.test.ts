@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {VirtualMetrics,buildViewerRows,rowAtLine,assertViewerSnapshot,type ViewerSnapshot} from "./viewerModel.ts";
+const snapshot=(n:number):ViewerSnapshot=>({schema_version:1,identity:{controller:"YRC1000",source_sha256:"a".repeat(64),byte_length:n*5,line_count:n},lines:Array.from({length:n},(_,i)=>({line:i+1,syntax_class:"Structural",body_span:{start:i*5,end:i*5+4},text:"line",text_truncated:false,mnemonic:null,operands:[]})),nodes:[{op:{Contact:{relay:70010,inverted:false}},line:1,span:{start:0,end:4}}],rungs:[],blocks:[],blocks_truncated:false,unsupported_segments:0,analysis_complete:false,native_write_allowed:false});
+test("physical source coverage is exact even with overlapping and long ranges",()=>{const v=snapshot(150);
+ v.rungs=[{number:1,first_line:3,output_line:100,output:70020,inputs:[70010],expression_preview:"",expression_root:0,section:"Unspecified"}];
+ v.blocks=[{kind:"Timer",line:20,start_line:20,end_line:21,operands:[],count_or_enable:null,reset:null,count_or_enable_inverted:false,reset_inverted:false,output:null,example_pattern_recognized:false}];
+ const rows=buildViewerRows(v);assert.equal(rows.filter(r=>r.rung).length,1);
+ assert.deepEqual(rows.flatMap(r=>Array.from({length:r.last-r.first+1},(_,i)=>r.first+i)),Array.from({length:150},(_,i)=>i+1));
+ assert.equal(rows[rowAtLine(rows,100)].last,100);assert.equal(rowAtLine(rows,151),-1);
+});
+test("200000 variable height rows mount only viewport plus overscan",()=>{const v=new VirtualMetrics(Array.from({length:200000},(_,i)=>i%2?21:180));const [a,b]=v.range(v.total-600,600);assert.ok(b-a<30);assert.equal(b,200000);assert.equal(v.indexAt(0),0);assert.equal(v.indexAt(v.total-1),199999);});
+test("prefix sums update and navigation honors measured heights",()=>{const v=new VirtualMetrics([20,200,60,30]);assert.equal(v.offset(2),220);assert.equal(v.indexAt(220),2);assert.equal(v.setSize(1,300),100);assert.equal(v.total,410);assert.equal(v.indexAt(319),1);assert.equal(v.indexAt(320),2);});
+test("stale, incomplete and out of range projections are rejected",()=>{const v=snapshot(3);assert.doesNotThrow(()=>assertViewerSnapshot(v,v.identity,{rungs:0,nodes:1}));assert.throws(()=>assertViewerSnapshot(v,{...v.identity,source_sha256:"b".repeat(64)},{rungs:0,nodes:1}));assert.throws(()=>assertViewerSnapshot(v,v.identity,{rungs:1,nodes:1}));v.lines[2].line=5;assert.throws(()=>assertViewerSnapshot(v,v.identity,{rungs:0,nodes:1}));});

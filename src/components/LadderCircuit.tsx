@@ -23,14 +23,15 @@ type Props={
   /** Local annotations only: editing never modifies native CIO addresses. */
   onEditComment?: (address:string)=>void;
   commentForAddress?: (address:string)=>string;
+  onCommitComment?: (address:string,value:string)=>boolean;
 };
 const WIRE="var(--mlad-wire)";
 const TEXT="var(--mlad-text)";
 const SELECTED="var(--mlad-accent)";
 
-function ContactSymbol({ item, ox, oy, selected, onClick, onDoubleClick, readOnly, state, comment }:{
+function ContactSymbol({ item, ox, oy, selected, onClick, onDoubleClick, readOnly, state, comment, inline }:{
   item:ContactLocation;ox:number;oy:number;selected:boolean;
-  onClick?:()=>void;onDoubleClick?:()=>void;readOnly:boolean;state:LogicState|null;comment?:string;
+  onClick?:()=>void;onDoubleClick?:()=>void;readOnly:boolean;state:LogicState|null;comment?:string;inline?:boolean;
 }) {
   const x=ox+item.x, y=oy+item.y+item.height/2;
   const stroke=state?STATE_COLORS[state]:WIRE;
@@ -50,6 +51,7 @@ function ContactSymbol({ item, ox, oy, selected, onClick, onDoubleClick, readOnl
     }}
     style={{cursor:onDoubleClick?"text":readOnly?"default":"pointer",outline:"none"}}>
     {!!comment&&<title>{item.relay}: {comment} · двойной щелчок для правки комментария</title>}
+    {inline&&comment&&<CommentLabel x={x+72} y={y-55} value={comment}/>}
     <rect x={x+3} y={y-37} width={item.width-6} height={75} rx={7}
       fill={fill} stroke={border} strokeWidth={selected?2.5:1.2}/>
     <line x1={x} y1={y} x2={x+51} y2={y} stroke={stroke} strokeWidth={2.4}/>
@@ -66,25 +68,41 @@ function ContactSymbol({ item, ox, oy, selected, onClick, onDoubleClick, readOnl
   </g>;
 }
 
+function CommentLabel({x,y,value}:{x:number;y:number;value:string}){
+  const chars=Array.from(value);const first=chars.slice(0,18).join("");
+  const rest=chars.slice(18,36).join("")+(chars.length>36?"…":"");
+  return <text x={x} y={y} className="viewer-inline-comment"><title>{value}</title><tspan x={x}>{first}</tspan>{rest&&<tspan x={x} dy={12}>{rest}</tspan>}</text>;
+}
+function CommentInput({x,y,value,onCommit,onCancel}:{x:number;y:number;value:string;onCommit:(value:string)=>void;onCancel:()=>void}){
+  const [draft,setDraft]=useState(value);
+  return <foreignObject x={x-66} y={y-67} width={132} height={38}>
+    <input className="viewer-inline-input" autoFocus maxLength={200} aria-label="Локальный комментарий, Enter применить, Esc отменить" value={draft}
+      onChange={e=>setDraft(e.target.value)} onBlur={onCancel} onClick={e=>e.stopPropagation()} onDoubleClick={e=>e.stopPropagation()}
+      onKeyDown={e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();onCommit(draft);}else if(e.key==="Escape"){e.preventDefault();onCancel();}}}/>
+  </foreignObject>;
+}
+
 /** AND = series, OR = parallel. Colored contacts indicate Boolean conduction
  * computed from explicit offline test bits; coil indicates expression result.
  * Source-only inspector without signals stays neutral, not deceptively TRUE.
  */
 export function LadderCircuit({expression,output,zoom=1,selectedContactId=null,
   onSelectContact,onEditContactAddress,onEditOutputAddress,
-  readOnly=true,signalValues,fitToWidth=false,onEditComment,commentForAddress}:Props) {
+  readOnly=true,signalValues,fitToWidth=false,onEditComment,commentForAddress,onCommitComment}:Props) {
   const [editing,setEditing]=useState<{kind:"contact";id:string}|{kind:"output"}|null>(null);
+  const [commentEdit,setCommentEdit]=useState<string|null>(null);
+  const inline=readOnly&&!!onCommitComment;
   const result=useMemo(()=>{
-    try{return {layout:layoutCircuit(expression),error:""};}
+    try{return {layout:layoutCircuit(expression,inline),error:""};}
     catch(e){return {layout:null,error:String(e)};}
-  },[expression]);
+  },[expression,inline]);
   if (!result.layout) return <div role="alert" style={{color:"var(--mlad-danger)"}}>
     Невозможно построить граф: {result.error}. Исходные данные не изменены.
   </div>;
   const {layout}=result;
-  const ox=55,oy=43;
+  const ox=55,oy=inline?76:43;
   const cy=oy+layout.height/2;
-  const outX=ox+layout.width+86;
+  const outX=ox+layout.width+(inline?70:86);
   const totalWidth=outX+115;
   const totalHeight=layout.height+oy*2;
   const coilState=signalValues?expressionLogicState(expression,signalValues):null;
@@ -120,22 +138,24 @@ export function LadderCircuit({expression,output,zoom=1,selectedContactId=null,
         onClick={!readOnly?()=>onSelectContact?.(contact.id):undefined}
         onDoubleClick={!readOnly&&onEditContactAddress?
           ()=>{onSelectContact?.(contact.id);setEditing({kind:"contact",id:contact.id});}:
-          readOnly&&onEditComment?()=>onEditComment(contact.relay):undefined}
-        comment={commentForAddress?.(contact.relay)}
+          inline?()=>setCommentEdit(contact.id):readOnly&&onEditComment?()=>onEditComment(contact.relay):undefined}
+        comment={commentForAddress?.(contact.relay)} inline={inline}
         readOnly={readOnly}/>)}
       <line x1={ox+layout.width} y1={cy} x2={outX-22} y2={cy}
         stroke={WIRE} strokeWidth={2}/>
-      <g role={(!readOnly&&onEditOutputAddress)||(readOnly&&onEditComment)?"button":"img"}
-        tabIndex={(!readOnly&&onEditOutputAddress)||(readOnly&&onEditComment)?0:undefined}
+      <g role={(!readOnly&&onEditOutputAddress)||(readOnly&&(onEditComment||inline))?"button":"img"}
+        tabIndex={(!readOnly&&onEditOutputAddress)||(readOnly&&(onEditComment||inline))?0:undefined}
         aria-label={`OUT ${output}. Двойной щелчок или F2 для изменения адреса`}
-        style={{cursor:(!readOnly&&onEditOutputAddress)||(readOnly&&onEditComment)?"text":"default"}}
+        style={{cursor:(!readOnly&&onEditOutputAddress)||(readOnly&&(onEditComment||inline))?"text":"default"}}
         onDoubleClick={!readOnly&&onEditOutputAddress?()=>setEditing({kind:"output"}):
-          readOnly&&onEditComment?()=>onEditComment(output):undefined}
+          inline?()=>setCommentEdit("output"):readOnly&&onEditComment?()=>onEditComment(output):undefined}
         onKeyDown={e=>{if(e.key==="F2"){
           if(!readOnly&&onEditOutputAddress){e.preventDefault();setEditing({kind:"output"});}
+          else if(inline){e.preventDefault();setCommentEdit("output");}
           else if(readOnly&&onEditComment){e.preventDefault();onEditComment(output);}
         }}}>
         {!!commentForAddress?.(output)&&<title>{output}: {commentForAddress(output)}</title>}
+      {inline&&commentForAddress?.(output)&&<CommentLabel x={outX} y={cy-58} value={commentForAddress(output)}/> }
       <rect x={outX-35} y={cy-41} width={70} height={84}
         rx={8} fill={coilFill} stroke={coilState?coilStroke:"transparent"} strokeWidth={1.5}/>
       <path d={`M ${outX-20},${cy-19} Q ${outX-39},${cy} ${outX-20},${cy+19}`}
@@ -150,6 +170,10 @@ export function LadderCircuit({expression,output,zoom=1,selectedContactId=null,
       <text x={outX} y={cy+37} fill={TEXT} fontSize={13}
         fontFamily="monospace" textAnchor="middle">{output}</text>
       </g>
+      {inline&&layout.contacts.map(contact=>commentEdit===contact.id?<CommentInput key={contact.id} x={ox+contact.x+72} y={oy+contact.y+contact.height/2}
+        value={commentForAddress?.(contact.relay)??""} onCommit={value=>{if(onCommitComment?.(contact.relay,value))setCommentEdit(null);}} onCancel={()=>setCommentEdit(null)}/>:null)}
+      {inline&&commentEdit==="output"&&<CommentInput x={outX} y={cy} value={commentForAddress?.(output)??""}
+        onCommit={value=>{if(onCommitComment?.(output,value))setCommentEdit(null);}} onCancel={()=>setCommentEdit(null)}/>}
       {!readOnly && onEditContactAddress && layout.contacts.map(contact=>
         editing?.kind==="contact" && editing.id===contact.id?
         <SvgOperandInput key={contact.id}
@@ -162,7 +186,7 @@ export function LadderCircuit({expression,output,zoom=1,selectedContactId=null,
           onCommit={value=>{setEditing(null);onEditOutputAddress(value);}}
           onCancel={()=>setEditing(null)}/>}
     </svg>
-    {commentForAddress&&<div style={{display:"flex",gap:8,flexWrap:"wrap",padding:"4px 10px",fontSize:11}}>
+    {!inline&&commentForAddress&&<div style={{display:"flex",gap:8,flexWrap:"wrap",padding:"4px 10px",fontSize:11}}>
       {Array.from(new Set([...layout.contacts.map(c=>c.relay),output]))
         .filter(addr=>Boolean(commentForAddress(addr))).map(addr=>
         <button type="button" key={addr} onDoubleClick={()=>onEditComment?.(addr)}

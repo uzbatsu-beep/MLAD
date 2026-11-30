@@ -192,3 +192,7 @@ Intermediate Windows Previews after UI Foundation, Workspace Shell, Continuous L
 ### 7.9. Engineering Workspace and first continuous Ladder Preview (30 November 2026)
 
 The owner finalized Compact default, density only in appearance settings, independent Ladder zoom and grouping related work. V5-05 accepted into main. V5-06 combines shell and first V5-07 increment: compact file area, Activity Bar, Explorer/Inspector panels, bottom search/diagnostics panel, resizing, persisted visibility, Zen and continuous rendering of available Semantic Preview rungs. This is an intermediate functional package, not completed V5-07 or G2. Full index, removing backend limits, true virtualization, Synchronized Split Editor, unified blocks and inline annotations remain mandatory. See [Implementation plan](implementation_plan.en.md).
+
+### 7.10. V5-07 — Core Integration & Synchronized Workspace (30 November 2026)
+
+After V5-06 acceptance, main Ladder Viewer v3 work begins: separate full snapshot projection, continuous virtualized Ladder/Source, Ladder, Source and shared-scroll modes, compact Boolean rung geometry, supported blocks and explicit unverified instructions, local contact/coil annotations. Do not wait for independent infrastructure research. V5-03/04 remain required for extended profiles, index and OEM names; do not hide unverified semantics. G2 and UserSmoke not passed. See [Implementation plan](implementation_plan.en.md).

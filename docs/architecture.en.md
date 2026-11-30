@@ -144,3 +144,9 @@ Tests: repeatable IDs, family/byte changes, exact mixed-EOL spans, unknown/post-
 ## Retiring obsolete JSON v1 editor — decision D28 (29 November 2026)
 
 Earlier descriptions of Legacy project.json and three ordinary JSON write IPC refer to historical architecture. JSON v1 removal PR excludes its standalone screen, menu, frontend store/canvas and read/write IPC. Two ordinary staged write IPC remain for Graph/Advanced, separate revision-aware sidecar/portable project IPC, and native read-only viewing. Internal parser/validator helpers are retained for regression testing; not an editor available to users. User files are not migrated or deleted. See [Engineering decisions](engineering_decisions.en.md). Full CI and separate merge consent required.
+
+## Continuous Ladder Viewer projection (30 November 2026)
+
+Rust remains authority for syntax and semantic facts. cmd_read_ladder_viewer rereads original through existing guarded read, checks SHA-256 and builds separate ViewerSnapshot schema_version 1 with SourceIdentity, compact lines, all constructed nodes/rungs and source-block patterns within resource limits. Existing EngineeringCore/SemanticPreview retained for other consumers. Separate IPC validation checks identity, counts and physical ranges. Snapshot grants no native writer or execution.
+
+Frontend groups ranges in source order, each physical line represented exactly once. Overlapping or complex unverified patterns remain visible as text, not assumed topology. Shared scroll container, Fenwick prefix sums, ResizeObserver and overscan bound DOM; entire compact snapshot still in memory. Panel density independent of text/diagram zoom. Native address editing forbidden; inline comments use existing annotation/sidecar contract. No new grammar or automatic IONAME resolution.

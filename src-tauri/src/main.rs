@@ -517,6 +517,20 @@ async fn cmd_inspect_cioprg(
     let doc = compiler::lossless::parse_document(bytes, controller);
     Ok(build_full_inspection(&doc))
 }
+/// Same guarded read and SHA binding as source pages; separate bounded viewer projection.
+#[tauri::command]
+async fn cmd_read_ladder_viewer(
+    file_path: String,
+    controller: compiler::memory::ControllerFamily,
+    expected_sha256: String,
+) -> Result<engineering::viewer::ViewerSnapshot, String> {
+    let bytes = read_cioprg_bytes(&file_path).await?;
+    tokio::task::spawn_blocking(move || {
+        let doc = compiler::lossless::parse_document(bytes, controller);
+        engineering::viewer::build(&doc, &expected_sha256)
+    }).await.map_err(|e| format!("Ошибка построения рабочего поля: {e}"))?
+}
+
 fn build_full_inspection(doc:&compiler::lossless::LosslessDocument)->FullCioprgInspection {
     engineering::inspect(doc)
 }
@@ -680,6 +694,7 @@ fn main() {
             cmd_inspect_cioprg,
             cmd_pick_native_file,
             cmd_read_cioprg_page,
+            cmd_read_ladder_viewer,
             cmd_search_cioprg,
             cmd_filter_cioprg_lines,
             cmd_query_static_access,

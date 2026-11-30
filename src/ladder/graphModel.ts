@@ -168,7 +168,11 @@ export function semanticToExpression(
  * network: AND = series; OR = parallel. No hardware energization inference.
  * Iterative traversal guards renderer resources and untrusted source AST.
  */
-export function layoutCircuit(expression: GraphExpr): CircuitLayout {
+export function layoutCircuit(expression: GraphExpr, compact = false): CircuitLayout {
+  const seriesGap=compact?12:SERIES_GAP;
+  const parallelX=compact?34:PARALLEL_X;
+  const parallelY=compact?20:PARALLEL_Y;
+  const contactHeight=compact?104:CONTACT_HEIGHT;
   const sizes = new Map<string, Size>();
   const post: GraphExpr[] = [];
   const stack: { node: GraphExpr; depth: number; after: boolean }[] =
@@ -179,7 +183,7 @@ export function layoutCircuit(expression: GraphExpr): CircuitLayout {
     const {node,depth,after} = stack.pop()!;
     if (!after) {
       elements++;
-      if (elements > 256 || depth > 32 || seen.has(node.id))
+      if (elements > 256 || depth > (compact?256:32) || seen.has(node.id))
         throw new Error("Слишком сложная структура или повторяющиеся идентификаторы элементов.");
       seen.add(node.id);
       stack.push({node,depth,after:true});
@@ -190,13 +194,13 @@ export function layoutCircuit(expression: GraphExpr): CircuitLayout {
     } else {
       post.push(node);
       if (node.kind === "contact") {
-        sizes.set(node.id, {width:CONTACT_WIDTH,height:CONTACT_HEIGHT});
+        sizes.set(node.id, {width:CONTACT_WIDTH,height:contactHeight});
       } else {
         const l=sizes.get(node.left.id)!, r=sizes.get(node.right.id)!;
         sizes.set(node.id, node.kind==="and" ?
-          { width:l.width + SERIES_GAP + r.width, height:Math.max(l.height,r.height) } :
-          { width:Math.max(l.width,r.width) + PARALLEL_X*2,
-            height:l.height+PARALLEL_Y+r.height });
+          { width:l.width + seriesGap + r.width, height:Math.max(l.height,r.height) } :
+          { width:Math.max(l.width,r.width) + parallelX*2,
+            height:l.height+parallelY+r.height });
       }
     }
   }
@@ -215,15 +219,15 @@ export function layoutCircuit(expression: GraphExpr): CircuitLayout {
     const l=sizes.get(node.left.id)!,r=sizes.get(node.right.id)!;
     if(node.kind==="and") {
       const ly=y+(box.height-l.height)/2, ry=y+(box.height-r.height)/2;
-      line(x+l.width,y+box.height/2,x+l.width+SERIES_GAP,y+box.height/2);
-      draw.push({node:node.right,x:x+l.width+SERIES_GAP,y:ry},
+      line(x+l.width,y+box.height/2,x+l.width+seriesGap,y+box.height/2);
+      draw.push({node:node.right,x:x+l.width+seriesGap,y:ry},
         {node:node.left,x,y:ly});
     } else {
       const yTop=y+l.height/2;
-      const yBottom=y+l.height+PARALLEL_Y+r.height/2;
+      const yBottom=y+l.height+parallelY+r.height/2;
       const mid=y+box.height/2;
-      const xL=x+PARALLEL_X/2, xR=x+box.width-PARALLEL_X/2;
-      const childX=x+PARALLEL_X;
+      const xL=x+parallelX/2, xR=x+box.width-parallelX/2;
+      const childX=x+parallelX;
       line(x,mid,xL,mid);
       line(xL,yTop,xL,yBottom);
       line(xR,yTop,xR,yBottom);
@@ -231,7 +235,7 @@ export function layoutCircuit(expression: GraphExpr): CircuitLayout {
       line(xL,yTop,childX,yTop); line(xL,yBottom,childX,yBottom);
       line(childX+l.width,yTop,xR,yTop);
       line(childX+r.width,yBottom,xR,yBottom);
-      draw.push({node:node.right,x:childX,y:y+l.height+PARALLEL_Y},
+      draw.push({node:node.right,x:childX,y:y+l.height+parallelY},
         {node:node.left,x:childX,y});
     }
   }
