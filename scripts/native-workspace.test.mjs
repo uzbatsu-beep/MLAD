@@ -94,7 +94,9 @@ test("contextual scale controls share the tab toolbar and remain independent",()
   assert.match(nav,/tab==="blocks"/);
   assert.match(nav,/setZoom\(/);
   assert.match(nav,/setBlockZoom\(/);
-  assert.match(nav,/Все цепи/);
+  assert.match(nav,/Цепей:/);
+  assert.match(nav,/Ladder \+ Source/);
+  assert.match(nav,/setSourceZoom\(/);
   assert.match(nav,/Все блоки/);
   const body=native.slice(native.indexOf('</nav>',native.indexOf('<nav className="native-context-toolbar"'))+6);
   const ladder=body.slice(body.indexOf('{tab==="diagram"&&<div'),
