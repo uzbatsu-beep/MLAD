@@ -4,7 +4,7 @@ import {VirtualMetrics,buildViewerRows,rowAtLine,assertViewerSnapshot,type Viewe
 const snapshot=(n:number):ViewerSnapshot=>({schema_version:1,identity:{controller:"YRC1000",source_sha256:"a".repeat(64),byte_length:n*5,line_count:n},lines:Array.from({length:n},(_,i)=>({line:i+1,syntax_class:"Structural",body_span:{start:i*5,end:i*5+4},text:"line",text_truncated:false,mnemonic:null,operands:[]})),nodes:[{op:{Contact:{relay:70010,inverted:false}},line:1,span:{start:0,end:4}}],rungs:[],blocks:[],blocks_truncated:false,unsupported_segments:0,analysis_complete:false,native_write_allowed:false});
 test("physical source coverage is exact even with overlapping and long ranges",()=>{const v=snapshot(150);
  v.rungs=[{number:1,first_line:3,output_line:100,output:70020,inputs:[70010],expression_preview:"",expression_root:0,section:"Unspecified"}];
- v.blocks=[{kind:"Timer",line:20,end_line:21,operands:[],count_or_enable:null,reset:null,count_or_enable_inverted:false,reset_inverted:false,output:null,example_pattern_recognized:false}];
+ v.blocks=[{kind:"Timer",line:20,start_line:20,end_line:21,operands:[],count_or_enable:null,reset:null,count_or_enable_inverted:false,reset_inverted:false,output:null,example_pattern_recognized:false}];
  const rows=buildViewerRows(v);assert.equal(rows.filter(r=>r.rung).length,1);
  assert.deepEqual(rows.flatMap(r=>Array.from({length:r.last-r.first+1},(_,i)=>r.first+i)),Array.from({length:150},(_,i)=>i+1));
  assert.equal(rows[rowAtLine(rows,100)].last,100);assert.equal(rowAtLine(rows,151),-1);

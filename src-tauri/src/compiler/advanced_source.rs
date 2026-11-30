@@ -16,6 +16,8 @@ pub enum SourcePattern { Timer, Counter, GroupCopy }
 pub struct SourceBlock {
     pub kind: SourcePattern,
     pub line: usize,
+    /// Start of a recognized narrow source pattern; not inferred scan scope.
+    pub start_line: usize,
     pub end_line: usize,
     pub operands: Vec<String>,
     pub count_or_enable: Option<String>,
@@ -129,7 +131,7 @@ pub(crate) fn inspect_with_limit(doc: &LosslessDocument, limit: usize) -> Advanc
                 }
                 blocks.push(SourceBlock {
                     kind:if timer{SourcePattern::Timer}else{SourcePattern::Counter},
-                    line:inst.line,end_line:next.map(|n|n.line).unwrap_or(inst.line),
+                    line:inst.line,start_line:if valid {first.map(|n|n.line).unwrap_or(inst.line)}else{inst.line},end_line:next.map(|n|n.line).unwrap_or(inst.line),
                     operands:op(inst),
                     count_or_enable: first.and_then(|n|n.operands.first().map(|o|o.spelling.clone())),
                     reset:second.and_then(|n|n.operands.first().map(|o|o.spelling.clone())),
@@ -164,7 +166,7 @@ pub(crate) fn inspect_with_limit(doc: &LosslessDocument, limit: usize) -> Advanc
                     if let Some(other)=next {operands.extend(op(other));}
                 }
                 blocks.push(SourceBlock {
-                    kind:SourcePattern::GroupCopy,line:inst.line,
+                    kind:SourcePattern::GroupCopy,line:inst.line,start_line:inst.line,
                     end_line:if valid {next.map(|o|o.line).unwrap_or(inst.line)}else{inst.line},
                     operands,count_or_enable:None,reset:None,
                     count_or_enable_inverted:false,reset_inverted:false,output:None,

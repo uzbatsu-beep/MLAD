@@ -1,6 +1,6 @@
 import type {SourceIdentity,SemanticNode,SemanticRung,ByteSpan} from "../engineering/types.ts";
 export type ViewerLine={line:number;syntax_class:"Recognized"|"TypedCandidate"|"Unsupported"|"Malformed"|"Opaque"|"PostEndData"|"Structural";body_span:ByteSpan;text:string;text_truncated:boolean;mnemonic:string|null;operands:string[]};
-export type ViewerBlock={kind:"Timer"|"Counter"|"GroupCopy";line:number;end_line:number;operands:string[];count_or_enable:string|null;reset:string|null;count_or_enable_inverted:boolean;reset_inverted:boolean;output:string|null;example_pattern_recognized:boolean};
+export type ViewerBlock={kind:"Timer"|"Counter"|"GroupCopy";line:number;start_line:number;end_line:number;operands:string[];count_or_enable:string|null;reset:string|null;count_or_enable_inverted:boolean;reset_inverted:boolean;output:string|null;example_pattern_recognized:boolean};
 export type ViewerSnapshot={schema_version:1;identity:SourceIdentity;lines:ViewerLine[];nodes:SemanticNode[];rungs:SemanticRung[];blocks:ViewerBlock[];blocks_truncated:boolean;unsupported_segments:number;analysis_complete:boolean;native_write_allowed:false};
 export type ViewerRow={first:number;last:number;rung?:SemanticRung;block?:ViewerBlock};
 export type ViewerMode="ladder"|"split"|"source";
@@ -14,14 +14,14 @@ export function assertViewerSnapshot(v:ViewerSnapshot,id:SourceIdentity,counts:{
  for(let i=0;i<v.lines.length;i++){const l=v.lines[i];if(l.line!==i+1||!l.body_span||!Number.isSafeInteger(l.body_span.start)||!Number.isSafeInteger(l.body_span.end)||l.body_span.start<previousEnd||l.body_span.end<l.body_span.start||l.body_span.end>id.byte_length||typeof l.text!=="string"||!Array.isArray(l.operands))throw Error("Viewer: неверные физические строки");previousEnd=l.body_span.end;}
  const validLine=(n:number)=>Number.isSafeInteger(n)&&n>=1&&n<=id.line_count;
  for(let i=0;i<v.rungs.length;i++){const x=v.rungs[i];if(x.number!==i+1||!validLine(x.first_line)||!validLine(x.output_line)||x.first_line>x.output_line||!Number.isSafeInteger(x.expression_root)||x.expression_root<0||x.expression_root>=v.nodes.length)throw Error("Viewer: неверная цепь");}
- for(const b of v.blocks){if(!validLine(b.line)||!validLine(b.end_line)||b.end_line<b.line)throw Error("Viewer: неверный блок");}
+ for(const b of v.blocks){if(!validLine(b.start_line)||!validLine(b.line)||!validLine(b.end_line)||b.start_line>b.line||b.end_line<b.line)throw Error("Viewer: неверный блок");}
 }
 /** Every physical line occurs exactly once. Graphs anchor at source ranges;
  * overlap falls back to a source row rather than inventing a second network.
  * Bound each source cell even if a complex rung spans thousands of lines. */
 export function buildViewerRows(v:ViewerSnapshot):ViewerRow[]{
  const anchors:ViewerRow[]=[...v.rungs.map(rung=>({first:rung.first_line,last:rung.output_line,rung})),
- ...v.blocks.map(block=>({first:block.line,last:block.example_pattern_recognized?block.end_line:block.line,block}))];
+ ...v.blocks.map(block=>({first:block.example_pattern_recognized?block.start_line:block.line,last:block.example_pattern_recognized?block.end_line:block.line,block}))];
  anchors.sort((a,b)=>a.first-b.first||Number(!!b.rung)-Number(!!a.rung));
  const rows:ViewerRow[]=[];let line=1;
  for(const item of anchors){

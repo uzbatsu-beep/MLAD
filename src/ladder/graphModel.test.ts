@@ -88,3 +88,12 @@ test("draft creation keeps compatible schema version and bounded rung count",()=
   assert.notEqual(p.rungs[0].id,p.rungs[1].id);
   assert.ok(p.rungs[1].output.startsWith("#"));
 });
+
+test("compact native layout preserves all contacts and orthogonal wires on nested networks",()=>{
+ const a=makeContact("#70010"),b=makeContact("#70011",true),c=makeContact("#70012");
+ const e={kind:"and" as const,id:"compact-root",left:a,right:{kind:"or" as const,id:"compact-branch",left:b,right:c}};
+ const old=layoutCircuit(e),compact=layoutCircuit(e,true);
+ assert.deepEqual(compact.contacts.map(x=>[x.id,x.relay,x.normallyClosed]),old.contacts.map(x=>[x.id,x.relay,x.normallyClosed]));
+ assert.ok(compact.width<old.width);assert.equal(compact.wires.length,old.wires.length);
+ assert.ok(compact.wires.every(w=>w.x1===w.x2||w.y1===w.y2));
+});

@@ -23,7 +23,7 @@ type Props={
   /** Local annotations only: editing never modifies native CIO addresses. */
   onEditComment?: (address:string)=>void;
   commentForAddress?: (address:string)=>string;
-  onCommitComment?: (address:string,value:string)=>void;
+  onCommitComment?: (address:string,value:string)=>boolean;
 };
 const WIRE="var(--mlad-wire)";
 const TEXT="var(--mlad-text)";
@@ -77,7 +77,7 @@ function CommentInput({x,y,value,onCommit,onCancel}:{x:number;y:number;value:str
   const [draft,setDraft]=useState(value);
   return <foreignObject x={x-66} y={y-67} width={132} height={38}>
     <input className="viewer-inline-input" autoFocus maxLength={200} aria-label="Локальный комментарий, Enter применить, Esc отменить" value={draft}
-      onChange={e=>setDraft(e.target.value)} onClick={e=>e.stopPropagation()} onDoubleClick={e=>e.stopPropagation()}
+      onChange={e=>setDraft(e.target.value)} onBlur={onCancel} onClick={e=>e.stopPropagation()} onDoubleClick={e=>e.stopPropagation()}
       onKeyDown={e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();onCommit(draft);}else if(e.key==="Escape"){e.preventDefault();onCancel();}}}/>
   </foreignObject>;
 }
@@ -93,16 +93,16 @@ export function LadderCircuit({expression,output,zoom=1,selectedContactId=null,
   const [commentEdit,setCommentEdit]=useState<string|null>(null);
   const inline=readOnly&&!!onCommitComment;
   const result=useMemo(()=>{
-    try{return {layout:layoutCircuit(expression),error:""};}
+    try{return {layout:layoutCircuit(expression,inline),error:""};}
     catch(e){return {layout:null,error:String(e)};}
-  },[expression]);
+  },[expression,inline]);
   if (!result.layout) return <div role="alert" style={{color:"var(--mlad-danger)"}}>
     Невозможно построить граф: {result.error}. Исходные данные не изменены.
   </div>;
   const {layout}=result;
   const ox=55,oy=inline?76:43;
   const cy=oy+layout.height/2;
-  const outX=ox+layout.width+86;
+  const outX=ox+layout.width+(inline?70:86);
   const totalWidth=outX+115;
   const totalHeight=layout.height+oy*2;
   const coilState=signalValues?expressionLogicState(expression,signalValues):null;
@@ -171,9 +171,9 @@ export function LadderCircuit({expression,output,zoom=1,selectedContactId=null,
         fontFamily="monospace" textAnchor="middle">{output}</text>
       </g>
       {inline&&layout.contacts.map(contact=>commentEdit===contact.id?<CommentInput key={contact.id} x={ox+contact.x+72} y={oy+contact.y+contact.height/2}
-        value={commentForAddress?.(contact.relay)??""} onCommit={value=>{onCommitComment?.(contact.relay,value);setCommentEdit(null);}} onCancel={()=>setCommentEdit(null)}/>:null)}
+        value={commentForAddress?.(contact.relay)??""} onCommit={value=>{if(onCommitComment?.(contact.relay,value))setCommentEdit(null);}} onCancel={()=>setCommentEdit(null)}/>:null)}
       {inline&&commentEdit==="output"&&<CommentInput x={outX} y={cy} value={commentForAddress?.(output)??""}
-        onCommit={value=>{onCommitComment?.(output,value);setCommentEdit(null);}} onCancel={()=>setCommentEdit(null)}/>}
+        onCommit={value=>{if(onCommitComment?.(output,value))setCommentEdit(null);}} onCancel={()=>setCommentEdit(null)}/>}
       {!readOnly && onEditContactAddress && layout.contacts.map(contact=>
         editing?.kind==="contact" && editing.id===contact.id?
         <SvgOperandInput key={contact.id}

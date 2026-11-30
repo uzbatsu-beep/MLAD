@@ -29,3 +29,5 @@
 .viewer-raw[data-syntax="PostEndData"]{color:var(--mlad-muted);}
 .viewer-inline-comment{font-size:11px;fill:var(--mlad-text);text-anchor:middle;}
 .viewer-inline-input{box-sizing:border-box;width:100%;background:var(--mlad-input);color:var(--mlad-text);border:1px solid var(--mlad-accent);border-radius:3px;font:12px sans-serif;min-height:0!important;padding:3px!important;}
+
+.viewer-inline-comment{pointer-events:auto;}

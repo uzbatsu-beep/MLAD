@@ -373,6 +373,7 @@ export function NativeWorkspace() {
   const [viewerError,setViewerError]=useState("");
   const [viewerRetry,setViewerRetry]=useState(0);
   const [viewerMode,setViewerMode]=useState<ViewerMode>("split");
+  const [navigationSeq,setNavigationSeq]=useState(0);
   const [sourceZoom,setSourceZoom]=useState(1);
   const [showComments,setShowComments]=useState(true);
   const [explorerPage,setExplorerPage]=useState(0);
@@ -396,10 +397,10 @@ export function NativeWorkspace() {
   const allRungs=currentViewer?.rungs??report?.semantic.rungs??[];
   const allBlocks=currentViewer?.blocks??report?.advanced.blocks??[];
   function selectViewerLine(line:number){
-    setSelectedLine(line);
+    setSelectedLine(line);setNavigationSeq(v=>v+1);
     const related=allRungs.find(x=>line>=x.first_line&&line<=x.output_line);
     if(related){setRung(related.number);setExplorerPage(Math.floor((related.number-1)/200));}
-    const block=allBlocks.find(x=>line>=x.line&&line<=x.end_line);
+    const block=allBlocks.find(x=>line>=(("start_line" in x&&typeof x.start_line==="number")?x.start_line:x.line)&&line<=x.end_line);
     setSelectedBlockLine(block?.line??null);
   }
   useEffect(()=>{saveWorkspaceLayout(layout);},[layout]);
@@ -419,7 +420,7 @@ export function NativeWorkspace() {
   const selectedRelatedBlock=useMemo(()=>{
     if(!report||selectedLine===null)return null;
     return allBlocks.find(candidate=>
-      selectedLine>=candidate.line&&selectedLine<=candidate.end_line)??null;
+      selectedLine>=(("start_line" in candidate&&typeof candidate.start_line==="number")?candidate.start_line:candidate.line)&&selectedLine<=candidate.end_line)??null;
   },[report,selectedLine,allBlocks]);
   useEffect(()=>{
     if(tab==="source"&&selectedLine!==null)activeSourceLineRef.current?.focus();
@@ -1095,7 +1096,7 @@ export function NativeWorkspace() {
         диагностика будут расположены в основном рабочем окне. Это не JSON-черновик.</p>
       <p style={{color:"var(--mlad-warning)"}}>Изменение файла, экспорт CIOPRG.LST и сетевой доступ заблокированы.</p>
     </section>:<>
-      <EngineeringSummary core={report.core} selectedRung={rung} activeTab={tab} viewerReady={!!currentViewer}
+      <EngineeringSummary core={report.core} selectedRung={selectedLine===null?rung:(selectedRung?.number??0)} activeTab={tab} viewerReady={!!currentViewer}
         onSource={()=>{setViewerMode("source");setTab("diagram");}} onLadder={()=>{setViewerMode("split");setTab("diagram");}}
         onLocate={line=>void showLine(line)}/>
       <details className="engineering-source-details">
@@ -1161,8 +1162,8 @@ export function NativeWorkspace() {
           <hr style={{borderColor:"var(--mlad-border)"}}/>
           <strong>Логические цепи ({report.semantic.rung_count})</strong>
           {allRungs.slice(explorerPage*200,explorerPage*200+200).map(r=><button type="button" key={r.number}
-            style={{...itemStyle,background:rung===r.number&&(tab==="diagram"||selectedRung?.number===r.number)?"var(--mlad-selected)":"transparent"}}
-            aria-current={rung===r.number&&(tab==="diagram"||selectedRung?.number===r.number)?"true":undefined}
+            style={{...itemStyle,background:rung===r.number&&(selectedLine===null||selectedRung?.number===r.number)?"var(--mlad-selected)":"transparent"}}
+            aria-current={rung===r.number&&(selectedLine===null||selectedRung?.number===r.number)?"true":undefined}
             onClick={()=>{selectViewerLine(r.first_line);setTab("diagram");}}>
             R{r.number} · OUT {relayText(r.output)}
           </button>)}
@@ -1288,11 +1289,11 @@ export function NativeWorkspace() {
           {tab==="diagram"&&<div style={{display:"flex",flex:1,minHeight:0,minWidth:0}}>
             {currentViewer?<LadderViewer key={currentViewer.identity.controller+":"+currentViewer.identity.source_sha256}
               snapshot={currentViewer} mode={viewerMode} zoom={zoom} sourceZoom={sourceZoom}
-              selectedLine={selectedLine} onSelect={selectViewerLine} onDetail={line=>void showLine(line,true)}
+              selectedLine={selectedLine} navigationSeq={navigationSeq} onSelect={selectViewerLine} onDetail={line=>void showLine(line,true)}
               comments={annotations.addresses} rungComments={annotations.rungs} showComments={showComments}
               onCommitComment={(address,value)=>{
-                if(sidecarBusy||projectBusy||value.length>200)return;
-                persistAnnotations({...annotations,addresses:{...annotations.addresses,[address]:value.trim()}});
+                if(sidecarBusy||projectBusy||value.length>200){setIssue("Нельзя сохранить комментарий во время операции с проектом");return false;}
+                persistAnnotations({...annotations,addresses:{...annotations.addresses,[address]:value.trim()}});return true;
               }}
               onEditRung={(line,output)=>{const key=rungKey(line,output);beginEdit("rungs",key,"Комментарий Network L"+line,annotations.rungs[key]??"");}}
               renderBlock={b=>{

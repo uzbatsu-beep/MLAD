@@ -4,9 +4,9 @@ import {semanticToExpression,relayText} from "../ladder/graphModel.ts";
 import {buildViewerRows,rowAtLine,VirtualMetrics,estimateRow,type ViewerSnapshot,type ViewerRow,type ViewerBlock,type ViewerMode,type ViewerLine} from "../ladder/viewerModel.ts";
 import "./ladder-viewer.css";
 
-type Props={snapshot:ViewerSnapshot;mode:ViewerMode;zoom:number;sourceZoom:number;selectedLine:number|null;onSelect:(line:number)=>void;onDetail:(line:number)=>void;
+type Props={snapshot:ViewerSnapshot;mode:ViewerMode;zoom:number;sourceZoom:number;selectedLine:number|null;navigationSeq:number;onSelect:(line:number)=>void;onDetail:(line:number)=>void;
  comments:Record<string,string>;rungComments:Record<string,string>;showComments:boolean;
- onCommitComment:(address:string,value:string)=>void;onEditRung:(line:number,output:number)=>void;
+ onCommitComment:(address:string,value:string)=>boolean;onEditRung:(line:number,output:number)=>void;
  renderBlock:(block:ViewerBlock)=>ReactNode;};
 const rungKey=(line:number,output:number)=>"L"+line+":OUT"+output;
 const syntaxLabel:Record<ViewerLine["syntax_class"],string>={Recognized:"Синтаксис",TypedCandidate:"Типизировано",Unsupported:"Не поддерживается",Malformed:"Некорректная форма",Opaque:"Не классифицировано",PostEndData:"Данные после END",Structural:"Структура"};
@@ -40,7 +40,7 @@ export function LadderViewer(p:Props){
  previous.current={metrics,rows};setViewport({top:el.scrollTop,height:el.clientHeight});},[metrics,rows]);
  useEffect(()=>{const el=scroll.current;if(!el)return;const ro=new ResizeObserver(()=>setViewport({top:el.scrollTop,height:el.clientHeight}));ro.observe(el);return()=>ro.disconnect();},[]);
  const onMeasure=useCallback((i:number,height:number)=>{const el=scroll.current;if(!el)return;const above=metrics.offset(i+1)<=el.scrollTop;const delta=metrics.setSize(i,height);if(delta){if(above)el.scrollTop+=delta;redraw(n=>n+1);setViewport({top:el.scrollTop,height:el.clientHeight});}},[metrics]);
- useLayoutEffect(()=>{const el=scroll.current;if(!el||p.selectedLine===null)return;const i=rowAtLine(rows,p.selectedLine);if(i<0)return;const top=metrics.offset(i);if(top<el.scrollTop||top+Math.min(metrics.size(i),el.clientHeight)>el.scrollTop+el.clientHeight){el.scrollTop=top;setViewport({top:el.scrollTop,height:el.clientHeight});}},[p.selectedLine,rows,metrics]);
+ useLayoutEffect(()=>{const el=scroll.current;if(!el||p.selectedLine===null)return;const i=rowAtLine(rows,p.selectedLine);if(i<0)return;const top=metrics.offset(i);if(top<el.scrollTop||top+Math.min(metrics.size(i),el.clientHeight)>el.scrollTop+el.clientHeight){el.scrollTop=top;setViewport({top:el.scrollTop,height:el.clientHeight});}},[p.selectedLine,p.navigationSeq,rows]);
  const [start,end]=metrics.range(viewport.top,viewport.height);const indices=Array.from({length:end-start},(_,i)=>start+i);
  if(focused!==null&&focused>=0&&focused<rows.length&&!indices.includes(focused))indices.push(focused);
  indices.sort((a,b)=>a-b);
