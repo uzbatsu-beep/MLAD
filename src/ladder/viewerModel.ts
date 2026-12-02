@@ -1,5 +1,6 @@
 import type {SourceIdentity,SemanticNode,SemanticRung,ByteSpan} from "../engineering/types.ts";
-export type ViewerLine={line:number;syntax_class:"Recognized"|"TypedCandidate"|"Unsupported"|"Malformed"|"Opaque"|"PostEndData"|"Structural";body_span:ByteSpan;text:string;text_truncated:boolean;mnemonic:string|null;operands:string[]};
+export type ViewerOperandKind="RelayBit"|"RelayByte"|"RelayWord"|"MRegister"|"DecimalLiteral"|"PartNumber"|"Unrecognized";
+export type ViewerLine={line:number;syntax_class:"Recognized"|"TypedCandidate"|"Unsupported"|"Malformed"|"Opaque"|"PostEndData"|"Structural";body_span:ByteSpan;text:string;text_truncated:boolean;mnemonic:string|null;operands:string[];operand_kinds:ViewerOperandKind[]};
 export type ViewerBlock={kind:"Timer"|"Counter"|"GroupCopy";line:number;start_line:number;end_line:number;operands:string[];count_or_enable:string|null;reset:string|null;count_or_enable_inverted:boolean;reset_inverted:boolean;output:string|null;example_pattern_recognized:boolean};
 export type ViewerSnapshot={schema_version:1;identity:SourceIdentity;lines:ViewerLine[];nodes:SemanticNode[];rungs:SemanticRung[];blocks:ViewerBlock[];blocks_truncated:boolean;unsupported_segments:number;analysis_complete:boolean;native_write_allowed:false};
 export type ViewerRow={first:number;last:number;rung?:SemanticRung;block?:ViewerBlock};
@@ -11,7 +12,7 @@ export function assertViewerSnapshot(v:ViewerSnapshot,id:SourceIdentity,counts:{
  !Array.isArray(v.lines)||v.lines.length!==id.line_count||!Array.isArray(v.rungs)||v.rungs.length!==counts.rungs||
  !Array.isArray(v.nodes)||v.nodes.length!==counts.nodes||!Array.isArray(v.blocks))throw Error("Viewer: снимок или контракт не совпадает");
  let previousEnd=0;
- for(let i=0;i<v.lines.length;i++){const l=v.lines[i];if(l.line!==i+1||!l.body_span||!Number.isSafeInteger(l.body_span.start)||!Number.isSafeInteger(l.body_span.end)||l.body_span.start<previousEnd||l.body_span.end<l.body_span.start||l.body_span.end>id.byte_length||typeof l.text!=="string"||!Array.isArray(l.operands))throw Error("Viewer: неверные физические строки");previousEnd=l.body_span.end;}
+ for(let i=0;i<v.lines.length;i++){const l=v.lines[i];if(l.line!==i+1||!l.body_span||!Number.isSafeInteger(l.body_span.start)||!Number.isSafeInteger(l.body_span.end)||l.body_span.start<previousEnd||l.body_span.end<l.body_span.start||l.body_span.end>id.byte_length||typeof l.text!=="string"||!Array.isArray(l.operands)||!Array.isArray(l.operand_kinds)||l.operand_kinds.length!==l.operands.length)throw Error("Viewer: неверные физические строки");previousEnd=l.body_span.end;}
  const validLine=(n:number)=>Number.isSafeInteger(n)&&n>=1&&n<=id.line_count;
  for(let i=0;i<v.rungs.length;i++){const x=v.rungs[i];if(x.number!==i+1||!validLine(x.first_line)||!validLine(x.output_line)||x.first_line>x.output_line||!Number.isSafeInteger(x.expression_root)||x.expression_root<0||x.expression_root>=v.nodes.length)throw Error("Viewer: неверная цепь");}
  for(const b of v.blocks){if(!validLine(b.start_line)||!validLine(b.line)||!validLine(b.end_line)||b.start_line>b.line||b.end_line<b.line)throw Error("Viewer: неверный блок");}
@@ -89,8 +90,9 @@ export function findOperandHits(snapshot:ViewerSnapshot,query:string,coilOnly:bo
   if(l.mnemonic==="END")break;
   if(l.mnemonic==="PART"){section=l.operands[0]==="1"?"part1":l.operands[0]==="2"?"part2":"all";continue;}
   if(!l.mnemonic||(scope!=="all"&&scope!==section)||(coilOnly&&l.mnemonic!=="OUT"))continue;
-  // Do not equate immediate numeric constants with relay addresses.
-  if(l.operands.some(o=>o.startsWith("#")||o.startsWith("W#")||/^M[0-9]{3}$/i.test(o)?canonicalOperand(o)===address:false))
+  // Rust operand kind distinguishes bare relay bits from immediate decimal literals.
+  // Exact spelling/start address only: no group overlap or alias inference.
+  if(l.operands.some((o,i)=>["RelayBit","RelayByte","RelayWord","MRegister"].includes(l.operand_kinds[i])&&canonicalOperand(o)===address))
    hits.push({line:l.line,mnemonic:l.mnemonic,section});
  }
  return hits;

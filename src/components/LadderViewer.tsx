@@ -44,7 +44,7 @@ export function LadderViewer(p:Props){
   const index=rowAtLine(rows,p.selectedLine);if(index<0)return;
   const row=rows[index],copy=copyDisplayRange(p.snapshot,row.first,row.last);
   const notice=copy.truncated?" · есть сокращённые строки":"";
-  try{await navigator.clipboard.writeText(copy.text);setCopyStatus("Скопировано L"+row.first+"–"+row.last+notice);setCopyFallback(null);}
+  try{await navigator.clipboard.writeText(copy.text);setCopyStatus("Скопирован отображаемый текст L"+row.first+"–"+row.last+notice);setCopyFallback(null);}
   catch{setCopyStatus("Буфер недоступен · выделите текст и Ctrl+C"+notice);setCopyFallback(copy.text);}
  }
  const metrics=useMemo(()=>new VirtualMetrics(rows.map(row=>folded.has(row.first)&&p.mode!=="source"?Math.max(54,p.mode==="split"?(row.last-row.first+1)*Math.ceil(19*p.sourceZoom)+10:54):estimateRow(row,p.mode,p.zoom,p.sourceZoom))),[rows,p.mode,p.zoom,p.sourceZoom,folded,split]);
@@ -75,7 +75,7 @@ export function LadderViewer(p:Props){
   <div className="viewer-columns" data-mode={p.mode}>{p.mode!=="source"&&<strong>Ladder / инструкции · {p.snapshot.rungs.length} цепей · {p.snapshot.blocks.length} блоков</strong>}{p.mode!=="ladder"&&<strong>Исходный текст · {p.snapshot.lines.length} строк · {Math.round(p.sourceZoom*100)}%</strong>}</div>
   <div className="viewer-tools">
     {p.mode==="split"&&<label>Ширина Ladder <input type="range" min={25} max={80} value={split} aria-label="Ширина области Ladder" onChange={e=>setSplit(normalizeSplit(Number(e.target.value)))}/> {split}%</label>}
-    <button type="button" disabled={p.selectedLine===null} onClick={()=>void copySelected()}>Копировать диапазон</button>
+    <button type="button" disabled={p.selectedLine===null} onClick={()=>void copySelected()}>Копировать текст группы</button>
     {copyStatus&&<span role="status">{copyStatus}</span>}
   </div>
   {copyFallback!==null&&<div className="viewer-copy-fallback"><textarea readOnly aria-label="Копируемый текст исходника" value={copyFallback} onFocus={e=>e.target.select()}/><button type="button" onClick={()=>setCopyFallback(null)}>Закрыть</button></div>}

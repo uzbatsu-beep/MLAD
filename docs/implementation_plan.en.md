@@ -232,3 +232,18 @@ Remaining V5-06 scope: advanced saved named layouts, full shared selection conte
 Acceptance: open real and large synthetic source; verify jumps beyond R200, source beyond 4096 nodes, last Network and END; compare ranges, nested branches, TMR/CNT/GSTR, typed/unknown/post-END; scrolling, mode switching, zoom, local comments, repeated addresses, Enter/Esc and sidecar reopen. Verify stale SHA rejection and DOM bounds. Measure Windows DPI, memory, open time and responsiveness on real EXE. Do not equate static/model tests with manual acceptance.
 
 Remaining: precise graphical arithmetic/bitwise and complex stateful instructions, inline annotations for functional blocks, full text of very long lines (detail source), folding/minimap, independent OEM names (V5-03/04/08), full LAD-01–07 acceptance and G2. New projection loads compact lines/nodes in one IPC, not a persistent cache, memory measurement required. Long display text limited to 4096 characters with explicit indicator; original bytes unchanged. OFFLINE/read-only restrictions remain.
+
+### 6.9. V5-07.A — Viewer Stabilization & Navigation (2 December 2026)
+
+| ID | Implementation / boundary |
+| --- | --- |
+| LV-02/03 | Anchor mode/zoom/width changes to visible range, explicit jump to selected physical line. |
+| LV-04/05 | R/L, history up to 128 snapshot positions, exact operands and OUT, occurrence navigation; opened snapshot path rather than editable path field. |
+| LV-07 | Adjustable Ladder proportion 25–80%, persisted local setting. |
+| LV-08 | Fold individual graphs, source lines remain accessible; whole-section folding deferred. |
+| LV-09 | Copy displayed row group, CRLF, explicit truncated-line indication; not byte-exact export. Text available for Ctrl+C if clipboard denied. |
+| LV-11 | Identifiable Windows Preview: run/attempt name, BUILD_INFO.json with version, EXE SHA-256, commit/tree, unsigned and NOT RUN. |
+
+Search uses lossless AST operand kinds, not substring matches or numeric literals. OUT searches syntactically accepted coils including those without a graph. PART 1/2 is search scope by source markers, not proof of permission or OEM verification; search ends at END. Group operands searched by exact starting address, without inference of overlap or actual execution. Contact contextual jump (right button / Shift+F10) searches OUT of the same address. History is session-local and resets on opening a snapshot.
+
+Manual criteria: repeat jump to same line after scrolling, select line inside tall Network, jump R2100, repeat OUT search with multiple matches, previous/next with wrap, history branching, mode and width change, fold/unfold, copy. Verify SHA and BUILD_INFO. LV-01/06/10 require actual Windows UserSmoke and measurement; static tests do not prove WebView2 smoothness. Do not consider V5-07.A accepted before manual tests. V5-07.B: OEM Instruction Catalog and logical structures without OUT; V5-07.C/V5-08: names, DAT/NAM, Cross Reference. UX-034–047 are OEM research candidates; search/history functions implemented here do not automatically approve other proposals.

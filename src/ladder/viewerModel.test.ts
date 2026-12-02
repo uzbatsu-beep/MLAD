@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {VirtualMetrics,buildViewerRows,rowAtLine,assertViewerSnapshot,type ViewerSnapshot} from "./viewerModel.ts";
-const snapshot=(n:number):ViewerSnapshot=>({schema_version:1,identity:{controller:"YRC1000",source_sha256:"a".repeat(64),byte_length:n*5,line_count:n},lines:Array.from({length:n},(_,i)=>({line:i+1,syntax_class:"Structural",body_span:{start:i*5,end:i*5+4},text:"line",text_truncated:false,mnemonic:null,operands:[]})),nodes:[{op:{Contact:{relay:70010,inverted:false}},line:1,span:{start:0,end:4}}],rungs:[],blocks:[],blocks_truncated:false,unsupported_segments:0,analysis_complete:false,native_write_allowed:false});
+const snapshot=(n:number):ViewerSnapshot=>({schema_version:1,identity:{controller:"YRC1000",source_sha256:"a".repeat(64),byte_length:n*5,line_count:n},lines:Array.from({length:n},(_,i)=>({line:i+1,syntax_class:"Structural",body_span:{start:i*5,end:i*5+4},text:"line",text_truncated:false,mnemonic:null,operands:[],operand_kinds:[]})),nodes:[{op:{Contact:{relay:70010,inverted:false}},line:1,span:{start:0,end:4}}],rungs:[],blocks:[],blocks_truncated:false,unsupported_segments:0,analysis_complete:false,native_write_allowed:false});
 test("physical source coverage is exact even with overlapping and long ranges",()=>{const v=snapshot(150);
  v.rungs=[{number:1,first_line:3,output_line:100,output:70020,inputs:[70010],expression_preview:"",expression_root:0,section:"Unspecified"}];
  v.blocks=[{kind:"Timer",line:20,start_line:20,end_line:21,operands:[],count_or_enable:null,reset:null,count_or_enable_inverted:false,reset_inverted:false,output:null,example_pattern_recognized:false}];
@@ -21,8 +21,8 @@ test("navigation history deduplicates, branches and stays bounded",()=>{
 });
 test("exact operand and OUT search distinguish PART sections, literals, groups and post-END data",()=>{
  const v=snapshot(10);
- const line=(n:number,mnemonic:string,operands:string[],syntax_class:ViewerSnapshot["lines"][number]["syntax_class"]="Recognized")=>Object.assign(v.lines[n-1],{mnemonic,operands,syntax_class});
- line(1,"PART",["1"]);line(2,"STR",["#70025"]);line(3,"OUT",["#70025"]);line(4,"MOV",["70025","M005"],"TypedCandidate");
+ const line=(n:number,mnemonic:string,operands:string[],syntax_class:ViewerSnapshot["lines"][number]["syntax_class"]="Recognized",kinds:ViewerSnapshot["lines"][number]["operand_kinds"]=operands.map(o=>o.startsWith("W#")?"RelayWord":o.startsWith("#")?"RelayBit":o.startsWith("M")?"MRegister":"DecimalLiteral"))=>Object.assign(v.lines[n-1],{mnemonic,operands,operand_kinds:kinds,syntax_class});
+ line(1,"PART",["1"]);line(2,"STR",["70025"],"Recognized",["RelayBit"]);line(3,"OUT",["#70025"]);line(4,"MOV",["70025","M005"],"TypedCandidate");
  line(5,"PART",["2"]);line(6,"OUT",["#70025"]);line(7,"OUT",["#70025"],"Malformed");line(8,"GSTR",["W#70020"]);line(9,"END",[]);line(10,"OUT",["#70025"]);
  const hits=findOperandHits(v,"70025",false,"all");assert.deepEqual(hits.map(x=>x.line),[2,3,6]);
  assert.deepEqual(findOperandHits(v,"#70025",true,"part2").map(x=>x.line),[6]);

@@ -15,6 +15,7 @@ pub(crate) struct ViewerLine {
     text_truncated: bool,
     mnemonic: Option<String>,
     operands: Vec<String>,
+    operand_kinds: Vec<lossless::OperandKind>,
 }
 
 #[derive(Debug, Serialize)]
@@ -59,6 +60,8 @@ pub(crate) fn build(doc: &lossless::LosslessDocument, expected_sha256: &str) -> 
             // Avoid another copy of a potentially huge invalid operand.
             operands: inst.filter(|i|i.syntax_valid).map(|i|i.operands.iter()
                 .map(|o|o.spelling.chars().take(256).collect()).collect()).unwrap_or_default(),
+            operand_kinds: inst.filter(|i|i.syntax_valid).map(|i|i.operands.iter()
+                .map(|o|o.kind.clone()).collect()).unwrap_or_default(),
         }
     }).collect();
     Ok(ViewerSnapshot {
@@ -97,6 +100,7 @@ mod tests {
         assert_eq!(v.rungs.len(), 1);
         assert_eq!(v.lines.len(), 7);
         assert_eq!(v.lines[2].mnemonic.as_deref(), Some("ADD"));
+        assert_eq!(v.lines[2].operand_kinds, vec![lossless::OperandKind::MRegister; 3]);
         assert_eq!(v.lines[2].syntax_class, lossless::SyntaxClass::TypedCandidate);
         assert_eq!(v.lines[3].text, "BMOX M000,M010");
         for line in &v.lines {
