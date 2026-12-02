@@ -24,14 +24,15 @@ type Props={
   onEditComment?: (address:string)=>void;
   commentForAddress?: (address:string)=>string;
   onCommitComment?: (address:string,value:string)=>boolean;
+  onFindCoil?: (address:string)=>void;
 };
 const WIRE="var(--mlad-wire)";
 const TEXT="var(--mlad-text)";
 const SELECTED="var(--mlad-accent)";
 
-function ContactSymbol({ item, ox, oy, selected, onClick, onDoubleClick, readOnly, state, comment, inline }:{
+function ContactSymbol({ item, ox, oy, selected, onClick, onDoubleClick, readOnly, state, comment, inline, onFindCoil }:{
   item:ContactLocation;ox:number;oy:number;selected:boolean;
-  onClick?:()=>void;onDoubleClick?:()=>void;readOnly:boolean;state:LogicState|null;comment?:string;inline?:boolean;
+  onClick?:()=>void;onDoubleClick?:()=>void;readOnly:boolean;state:LogicState|null;comment?:string;inline?:boolean;onFindCoil?:()=>void;
 }) {
   const x=ox+item.x, y=oy+item.y+item.height/2;
   const stroke=state?STATE_COLORS[state]:WIRE;
@@ -42,7 +43,9 @@ function ContactSymbol({ item, ox, oy, selected, onClick, onDoubleClick, readOnl
     aria-label={`${item.normallyClosed?"NC":"NO"} ${item.relay}, ${stateText}`}
     onClick={onClick}
     onDoubleClick={onDoubleClick}
+    onContextMenu={onFindCoil?event=>{event.preventDefault();onFindCoil();}:undefined}
     onKeyDown={event=>{
+      if(onFindCoil&&event.shiftKey&&event.key==="F10"){event.preventDefault();onFindCoil();return;}
       if(readOnly&&!onDoubleClick) return;
       if(event.key==="F2"){event.preventDefault();onDoubleClick?.();return;}
       if(event.key==="Enter"||event.key===" ") {
@@ -50,7 +53,7 @@ function ContactSymbol({ item, ox, oy, selected, onClick, onDoubleClick, readOnl
       }
     }}
     style={{cursor:onDoubleClick?"text":readOnly?"default":"pointer",outline:"none"}}>
-    {!!comment&&<title>{item.relay}: {comment} · двойной щелчок для правки комментария</title>}
+    {(comment||onFindCoil)&&<title>{item.relay}{comment?": "+comment:""}{onFindCoil?" · правая кнопка / Shift+F10: найти OUT":""}{comment?" · двойной щелчок: комментарий":""}</title>}
     {inline&&comment&&<CommentLabel x={x+72} y={y-55} value={comment}/>}
     <rect x={x+3} y={y-37} width={item.width-6} height={75} rx={7}
       fill={fill} stroke={border} strokeWidth={selected?2.5:1.2}/>
@@ -88,7 +91,7 @@ function CommentInput({x,y,value,onCommit,onCancel}:{x:number;y:number;value:str
  */
 export function LadderCircuit({expression,output,zoom=1,selectedContactId=null,
   onSelectContact,onEditContactAddress,onEditOutputAddress,
-  readOnly=true,signalValues,fitToWidth=false,onEditComment,commentForAddress,onCommitComment}:Props) {
+  readOnly=true,signalValues,fitToWidth=false,onEditComment,commentForAddress,onCommitComment,onFindCoil}:Props) {
   const [editing,setEditing]=useState<{kind:"contact";id:string}|{kind:"output"}|null>(null);
   const [commentEdit,setCommentEdit]=useState<string|null>(null);
   const inline=readOnly&&!!onCommitComment;
@@ -139,7 +142,7 @@ export function LadderCircuit({expression,output,zoom=1,selectedContactId=null,
         onDoubleClick={!readOnly&&onEditContactAddress?
           ()=>{onSelectContact?.(contact.id);setEditing({kind:"contact",id:contact.id});}:
           inline?()=>setCommentEdit(contact.id):readOnly&&onEditComment?()=>onEditComment(contact.relay):undefined}
-        comment={commentForAddress?.(contact.relay)} inline={inline}
+        comment={commentForAddress?.(contact.relay)} inline={inline} onFindCoil={readOnly&&onFindCoil?()=>onFindCoil(contact.relay):undefined}
         readOnly={readOnly}/>)}
       <line x1={ox+layout.width} y1={cy} x2={outX-22} y2={cy}
         stroke={WIRE} strokeWidth={2}/>

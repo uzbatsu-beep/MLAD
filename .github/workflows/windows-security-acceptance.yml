@@ -108,7 +108,7 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $exe = "src-tauri/target/release/yaskawa-ladder-ide.exe"
-          $out = "pr28-acceptance-artifact"
+          $out = "mlad-windows-preview"
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Tauri executable missing" }
           New-Item -ItemType Directory -Path $out -Force | Out-Null
           Copy-Item -LiteralPath $exe -Destination $out
@@ -117,11 +117,16 @@ jobs:
           Copy-Item -LiteralPath "scripts/windows-acceptance.ps1" -Destination $out
           pwsh -NoProfile -File scripts/windows-acceptance.ps1 -Mode ValidateBinary -Executable $exe -EvidenceDir $out
           if ($LASTEXITCODE -ne 0) { throw "PE evidence verification failed" }
+          $commit = (git rev-parse HEAD).Trim()
+          $tree = (git rev-parse 'HEAD^{tree}').Trim()
+          $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $version = (Get-Content -Raw package.json | ConvertFrom-Json).version
+          [ordered]@{ product="MLAD Ladder Viewer v3"; version=$version; commit=$commit; tree=$tree; run=$env:GITHUB_RUN_ID; attempt=$env:GITHUB_RUN_ATTEMPT; executable="yaskawa-ladder-ide.exe"; sha256=$hash; signed=$false; manual_acceptance="NOT RUN" } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $out "BUILD_INFO.json")
 
       - name: Upload unsigned Windows acceptance candidate (NOT a release)
         uses: actions/upload-artifact@v4
         with:
-          name: MLAD-PR28-Windows-Unsigned-Acceptance-NonRelease
-          path: pr28-acceptance-artifact/*
+          name: MLAD-Ladder-Viewer-v3-Windows-Preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: mlad-windows-preview/*
           retention-days: 14
           if-no-files-found: error

@@ -12,3 +12,29 @@ test("physical source coverage is exact even with overlapping and long ranges",(
 test("200000 variable height rows mount only viewport plus overscan",()=>{const v=new VirtualMetrics(Array.from({length:200000},(_,i)=>i%2?21:180));const [a,b]=v.range(v.total-600,600);assert.ok(b-a<30);assert.equal(b,200000);assert.equal(v.indexAt(0),0);assert.equal(v.indexAt(v.total-1),199999);});
 test("prefix sums update and navigation honors measured heights",()=>{const v=new VirtualMetrics([20,200,60,30]);assert.equal(v.offset(2),220);assert.equal(v.indexAt(220),2);assert.equal(v.setSize(1,300),100);assert.equal(v.total,410);assert.equal(v.indexAt(319),1);assert.equal(v.indexAt(320),2);});
 test("stale, incomplete and out of range projections are rejected",()=>{const v=snapshot(3);assert.doesNotThrow(()=>assertViewerSnapshot(v,v.identity,{rungs:0,nodes:1}));assert.throws(()=>assertViewerSnapshot(v,{...v.identity,source_sha256:"b".repeat(64)},{rungs:0,nodes:1}));assert.throws(()=>assertViewerSnapshot(v,v.identity,{rungs:1,nodes:1}));v.lines[2].line=5;assert.throws(()=>assertViewerSnapshot(v,v.identity,{rungs:0,nodes:1}));});
+
+import {emptyHistory,visitLine,stepHistory,findOperandHits,occurrenceIndex,normalizeSplit,remapScroll,copyDisplayRange,canonicalOperand} from "./viewerModel.ts";
+test("navigation history deduplicates, branches and stays bounded",()=>{
+ let h=visitLine(emptyHistory(),3);h=visitLine(h,8);assert.equal(visitLine(h,8),h);
+ h=stepHistory(h,-1);assert.equal(h.lines[h.cursor],3);h=visitLine(h,11);assert.deepEqual(h.lines,[3,11]);
+ for(let i=12;i<250;i++)h=visitLine(h,i);assert.equal(h.lines.length,128);assert.equal(stepHistory(h,1),h);
+});
+test("exact operand and OUT search distinguish PART sections, literals, groups and post-END data",()=>{
+ const v=snapshot(10);
+ const line=(n:number,mnemonic:string,operands:string[],syntax_class:ViewerSnapshot["lines"][number]["syntax_class"]="Recognized")=>Object.assign(v.lines[n-1],{mnemonic,operands,syntax_class});
+ line(1,"PART",["1"]);line(2,"STR",["#70025"]);line(3,"OUT",["#70025"]);line(4,"MOV",["70025","M005"],"TypedCandidate");
+ line(5,"PART",["2"]);line(6,"OUT",["#70025"]);line(7,"OUT",["#70025"],"Malformed");line(8,"GSTR",["W#70020"]);line(9,"END",[]);line(10,"OUT",["#70025"]);
+ const hits=findOperandHits(v,"70025",false,"all");assert.deepEqual(hits.map(x=>x.line),[2,3,6]);
+ assert.deepEqual(findOperandHits(v,"#70025",true,"part2").map(x=>x.line),[6]);
+ assert.deepEqual(findOperandHits(v,"m005",false,"all").map(x=>x.line),[4]);
+ assert.equal(canonicalOperand("#70029"),null);assert.equal(occurrenceIndex(hits,6,1),0);assert.equal(occurrenceIndex(hits,2,-1),2);
+});
+test("mode and width changes retain fractional viewport anchor",()=>{
+ const old=new VirtualMetrics([100,200,70]),next=new VirtualMetrics([30,40,20]);
+ assert.equal(remapScroll(old,next,200),49.5);assert.equal(remapScroll(old,next,0),0);
+ assert.equal(normalizeSplit(99),80);assert.equal(normalizeSplit(-1),25);assert.equal(normalizeSplit(null),58);
+});
+test("copy uses display text only and reports truncated source",()=>{
+ const v=snapshot(3);v.lines[1].text="STR #70025";v.lines[1].text_truncated=true;
+ assert.deepEqual(copyDisplayRange(v,1,2),{text:"line\r\nSTR #70025",truncated:true});
+});

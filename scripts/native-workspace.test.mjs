@@ -393,3 +393,15 @@ test("Workbench keeps native file forms and editors mounted, with accessible pan
 });
 
 test("Ladder annotations remain local and synchronize to one address key",()=>{const circuit=readFileSync("src/components/LadderCircuit.tsx","utf8");assert.match(circuit,/CommentLabel/);assert.match(circuit,/CommentInput/);assert.match(circuit,/onCommitComment\?\.\(contact.relay,value\)/);assert.match(native,/persistAnnotations\(\{\.\.\.annotations,addresses:/);});
+
+test("viewer navigation is bound to the opened source, not the editable path",()=>{
+ const v=readFileSync("src/components/LadderViewer.tsx","utf8");
+ assert.match(native,/filePath:openedSourcePath,controller:report.controller/);
+ assert.doesNotMatch(native,/filePath:path.trim\(\),controller:report.controller/);
+ assert.match(native,/findOperandHits\(currentViewer/);
+ assert.match(native,/stepHistory\(history,direction\)/);
+ assert.match(v,/data-source-line=\{l.line\}/);
+ assert.match(v,/remapScroll\(old.metrics,metrics,el.scrollTop\)/);
+ assert.match(v,/copyDisplayRange/);
+ assert.match(v,/onFindCoil=\{p.onFindCoil\}/);
+});

@@ -3,7 +3,7 @@ import { PanelLeft, PanelRight, PanelBottom, Maximize2, FolderOpen, Minimize2 } 
 import { loadWorkspaceLayout, saveWorkspaceLayout, normalizeWorkspaceLayout, DEFAULT_WORKSPACE_LAYOUT } from "../ui/workspaceLayout.ts";
 import { ResizeHandle } from "./ResizeHandle.tsx";
 import { LadderViewer } from "./LadderViewer.tsx";
-import { assertViewerSnapshot, type ViewerSnapshot, type ViewerMode } from "../ladder/viewerModel.ts";
+import { assertViewerSnapshot, emptyHistory, visitLine, stepHistory, findOperandHits, occurrenceIndex, canonicalOperand, type SearchScope, type ViewerSnapshot, type ViewerMode } from "../ladder/viewerModel.ts";
 import { AdvancedBlockDiagram } from "./AdvancedBlockDiagram.tsx";
 import type { AdvancedBlock, Preset } from "../ladder/advancedModel.ts";
 import { relayText } from "../ladder/graphModel.ts";
@@ -374,6 +374,14 @@ export function NativeWorkspace() {
   const [viewerRetry,setViewerRetry]=useState(0);
   const [viewerMode,setViewerMode]=useState<ViewerMode>("split");
   const [navigationSeq,setNavigationSeq]=useState(0);
+  const [history,setHistory]=useState(emptyHistory);
+  const [operandQuery,setOperandQuery]=useState("");
+  const [coilOnly,setCoilOnly]=useState(false);
+  const [searchScope,setSearchScope]=useState<SearchScope>("all");
+  const [submittedQuery,setSubmittedQuery]=useState("");
+  const [goTarget,setGoTarget]=useState("");
+  const [navigationMessage,setNavigationMessage]=useState("");
+  useEffect(()=>{setHistory(emptyHistory());setSubmittedQuery("");setOperandQuery("");setGoTarget("");setNavigationMessage("");},[report,openedSourcePath]);
   const [sourceZoom,setSourceZoom]=useState(1);
   const [showComments,setShowComments]=useState(true);
   const [explorerPage,setExplorerPage]=useState(0);
@@ -396,12 +404,42 @@ export function NativeWorkspace() {
   },[report,openedSourcePath,viewerRetry]);
   const allRungs=currentViewer?.rungs??report?.semantic.rungs??[];
   const allBlocks=currentViewer?.blocks??report?.advanced.blocks??[];
-  function selectViewerLine(line:number){
+  const operandHits=useMemo(()=>currentViewer&&submittedQuery?findOperandHits(currentViewer,submittedQuery,coilOnly,searchScope):[],[currentViewer,submittedQuery,coilOnly,searchScope]);
+  function selectViewerLine(line:number,record=true){
+    if(!report||!Number.isSafeInteger(line)||line<1||line>report.line_count)return;
+    if(record)setHistory(h=>visitLine(h,line));
     setSelectedLine(line);setNavigationSeq(v=>v+1);
     const related=allRungs.find(x=>line>=x.first_line&&line<=x.output_line);
     if(related){setRung(related.number);setExplorerPage(Math.floor((related.number-1)/200));}
     const block=allBlocks.find(x=>line>=(("start_line" in x&&typeof x.start_line==="number")?x.start_line:x.line)&&line<=x.end_line);
     setSelectedBlockLine(block?.line??null);
+  }
+  function navigateViewer(line:number,record=true){
+    if(!currentViewer)return;
+    setTab("diagram");selectViewerLine(line,record);
+  }
+  function moveHistory(direction:-1|1){
+    const next=stepHistory(history,direction);if(next===history)return;
+    setHistory(next);navigateViewer(next.lines[next.cursor],false);
+  }
+  function gotoViewer(){
+    const match=goTarget.trim().match(/^([RL])?([0-9]+)$/i);
+    if(!match||!currentViewer){setNavigationMessage("Введите Rномер или Lномер физической строки");return;}
+    const number=Number(match[2]);
+    const line=match[1]?.toUpperCase()==="R"?currentViewer.rungs[number-1]?.first_line:number;
+    if(!line||!Number.isSafeInteger(line)||line>currentViewer.lines.length){setNavigationMessage("Позиция вне открытого снимка");return;}
+    setNavigationMessage("");navigateViewer(line);
+  }
+  function submitOperand(){
+    const value=canonicalOperand(operandQuery);
+    if(!value||!currentViewer){setSubmittedQuery("");setNavigationMessage("Введите точный адрес: #70025, W#70010 или M005");return;}
+    setSubmittedQuery(value);setNavigationMessage("");
+    const hits=findOperandHits(currentViewer,value,coilOnly,searchScope);
+    if(hits.length)navigateViewer(hits[0].line);
+  }
+  function moveOccurrence(direction:-1|1){
+    const i=occurrenceIndex(operandHits,selectedLine,direction);
+    if(i>=0)navigateViewer(operandHits[i].line);
   }
   useEffect(()=>{saveWorkspaceLayout(layout);},[layout]);
   const changeLayout=(patch:Partial<typeof layout>)=>setLayout(old=>normalizeWorkspaceLayout({...old,...patch}));
@@ -546,7 +584,7 @@ export function NativeWorkspace() {
 
   async function showLine(line:number,detail=false){
     if(!report||!Number.isInteger(line)||line<1||line>report.line_count)return;
-    if(tab==="diagram"&&currentViewer&&!detail){selectViewerLine(line);return;}
+    if(tab!=="source"&&currentViewer&&!detail){navigateViewer(line);return;}
     if(pageBusy)return;
     const start=Math.floor((line-1)/PAGE_SIZE)*PAGE_SIZE+1;
     const epoch=nativeRequestEpoch.current;
@@ -555,18 +593,18 @@ export function NativeWorkspace() {
     if(related)setRung(related.number);
     if(start+PAGE_SIZE-1<=report.lines.length){
       setPageLines(report.lines.slice(start-1,start-1+PAGE_SIZE));
-      setPageStart(start);setSelectedLine(line);return;
+      setPageStart(start);selectViewerLine(line);return;
     }
     setPageBusy(true);
     try{
       const value=await invoke<ReadPage>("cmd_read_cioprg_page",{
-        filePath:path.trim(),controller:report.controller,expectedSha256:report.source_sha256,startLine:start,
+        filePath:openedSourcePath,controller:report.controller,expectedSha256:report.source_sha256,startLine:start,
       });
       if(epoch!==nativeRequestEpoch.current)return;
       if(value.source_sha256!==report.source_sha256||value.line_count!==report.line_count||value.start_line!==start){
         throw Error("Контрольная сумма исходного файла изменилась");
       }
-      setPageLines(value.lines);setPageStart(start);setSelectedLine(line);
+      setPageLines(value.lines);setPageStart(start);selectViewerLine(line);
     }catch(error){if(epoch===nativeRequestEpoch.current)setIssue(String(error));}
     finally{if(epoch===nativeRequestEpoch.current)setPageBusy(false);}
   }
@@ -576,7 +614,7 @@ export function NativeWorkspace() {
     setSearchBusy(true);setIssue("");
     try{
       const value=await invoke<SearchResponse>("cmd_search_cioprg",{
-        filePath:path.trim(),controller:report.controller,expectedSha256:report.source_sha256,query:search,
+        filePath:openedSourcePath,controller:report.controller,expectedSha256:report.source_sha256,query:search,
       });
       if(epoch!==nativeRequestEpoch.current)return;
       if(value.source_sha256!==report.source_sha256)throw Error("Снимок файла изменился");
@@ -593,7 +631,7 @@ export function NativeWorkspace() {
     setIssue("");setSourceFilterBusy(true);
     try{
       const value=await invoke<NativeFilterPage>("cmd_filter_cioprg_lines",{
-        filePath:path.trim(),controller:report.controller,
+        filePath:openedSourcePath,controller:report.controller,
         expectedSha256:report.source_sha256,
         syntaxClass:sourceClass||null,opcode:sourceOpcode.trim()||null,
         address:sourceAddress.trim()||null,offset,
@@ -1178,7 +1216,7 @@ export function NativeWorkspace() {
           {allBlocks.slice(0,128).map(b=><button type="button"
             style={{...itemStyle,background:selectedBlockLine===b.line?"var(--mlad-selected)":"transparent"}}
             aria-current={selectedBlockLine===b.line?"true":undefined} key={b.line}
-            onClick={()=>{setSelectedBlockLine(b.line);setTab("blocks");setSelectedLine(b.line);}}>
+            onClick={()=>{selectViewerLine(b.line);setSelectedBlockLine(b.line);setTab("blocks");}}>
             {b.kind} · L{b.line}
           </button>)}
           {(allBlocks.length>128||report.advanced.blocks_truncated)&&<small style={{color:"var(--mlad-warning)"}}>
@@ -1213,6 +1251,19 @@ export function NativeWorkspace() {
                 <button type="button" style={btn} aria-label="Увеличить масштаб текста" onClick={()=>setSourceZoom(z=>Math.min(2,+(z+.1).toFixed(2)))}>+</button><button type="button" style={btn} onClick={()=>setSourceZoom(1)}>100%</button>
               </div>}
               <button type="button" style={btn} aria-pressed={showComments} onClick={()=>setShowComments(v=>!v)}>Комментарии</button>
+            </div>}
+            {tab==="diagram"&&currentViewer&&<div className="viewer-navigation" aria-label="Навигация Ladder">
+              <button type="button" style={btn} title="Предыдущая позиция" aria-label="Назад по истории" disabled={history.cursor<=0} onClick={()=>moveHistory(-1)}>←</button>
+              <button type="button" style={btn} title="Следующая позиция" aria-label="Вперёд по истории" disabled={history.cursor>=history.lines.length-1} onClick={()=>moveHistory(1)}>→</button>
+              <input aria-label="Перейти к цепи или строке" placeholder="R200 / L1000" value={goTarget} onChange={e=>setGoTarget(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")gotoViewer();}}/>
+              <button type="button" style={btn} onClick={gotoViewer}>Перейти</button>
+              <input aria-label="Точный адрес операнда" placeholder="#70025 / M005" value={operandQuery} onChange={e=>setOperandQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")submitOperand();}}/>
+              <select aria-label="Тип поиска" value={coilOnly?"coil":"operand"} onChange={e=>setCoilOnly(e.target.value==="coil")}><option value="operand">Операнд</option><option value="coil">Катушка OUT</option></select>
+              <select aria-label="Раздел поиска" value={searchScope} onChange={e=>setSearchScope(e.target.value as SearchScope)}><option value="all">Вся программа</option><option value="part1">PART 1</option><option value="part2">PART 2</option></select>
+              <button type="button" style={btn} onClick={submitOperand}>Найти</button>
+              <button type="button" style={btn} aria-label="Предыдущее вхождение" disabled={!operandHits.length} onClick={()=>moveOccurrence(-1)}>↑</button>
+              <button type="button" style={btn} aria-label="Следующее вхождение" disabled={!operandHits.length} onClick={()=>moveOccurrence(1)}>↓</button>
+              <span aria-live="polite">{submittedQuery?submittedQuery+" · "+(operandHits.findIndex(h=>h.line===selectedLine)+1)+"/"+operandHits.length:""} {navigationMessage}</span>
             </div>}
             {tab==="blocks"&&<div role="group" aria-label="Масштаб TMR CNT GSTR" className="native-context-actions">
               <strong>Все блоки ({report.advanced.blocks.length}) · выбран L{selectedBlockLine??"—"}</strong>
@@ -1257,7 +1308,7 @@ export function NativeWorkspace() {
               {pageLines.map(l=><button type="button" key={l.line}
                 ref={element=>{if(selectedLine===l.line)activeSourceLineRef.current=element;}}
                 aria-current={selectedLine===l.line?"true":undefined}
-                onClick={()=>{setSelectedLine(l.line);const related=allRungs.find(item=>l.line>=item.first_line&&l.line<=item.output_line);if(related)setRung(related.number);}}
+                onClick={()=>selectViewerLine(l.line)}
                 onKeyDown={event=>{
                   const next=event.key==="ArrowDown"?l.line+1:
                     event.key==="ArrowUp"?l.line-1:
@@ -1290,6 +1341,7 @@ export function NativeWorkspace() {
             {currentViewer?<LadderViewer key={currentViewer.identity.controller+":"+currentViewer.identity.source_sha256}
               snapshot={currentViewer} mode={viewerMode} zoom={zoom} sourceZoom={sourceZoom}
               selectedLine={selectedLine} navigationSeq={navigationSeq} onSelect={selectViewerLine} onDetail={line=>void showLine(line,true)}
+              onFindCoil={address=>{setOperandQuery(address);setCoilOnly(true);setSearchScope("all");setSubmittedQuery(address);setNavigationMessage("");const hits=findOperandHits(currentViewer,address,true,"all");if(hits.length)navigateViewer(hits[0].line);}}
               comments={annotations.addresses} rungComments={annotations.rungs} showComments={showComments}
               onCommitComment={(address,value)=>{
                 if(sidecarBusy||projectBusy||value.length>200){setIssue("Нельзя сохранить комментарий во время операции с проектом");return false;}

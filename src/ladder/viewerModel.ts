@@ -60,3 +60,58 @@ export function estimateRow(row:ViewerRow,mode:ViewerMode,zoom:number,sourceZoom
  const graph=row.rung?Math.ceil(210*zoom)+48:row.block?Math.ceil(240*zoom)+48:68;
  return mode==="source"?src:mode==="ladder"?graph:Math.max(src,graph);
 }
+
+export type NavigationHistory={lines:number[];cursor:number};
+export const emptyHistory=():NavigationHistory=>({lines:[],cursor:-1});
+export function visitLine(h:NavigationHistory,line:number):NavigationHistory{
+ if(!Number.isSafeInteger(line)||line<1||h.lines[h.cursor]===line)return h;
+ const lines=[...h.lines.slice(0,h.cursor+1),line].slice(-128);
+ return {lines,cursor:lines.length-1};
+}
+export function stepHistory(h:NavigationHistory,direction:-1|1):NavigationHistory{
+ const cursor=h.cursor+direction;return cursor<0||cursor>=h.lines.length?h:{...h,cursor};
+}
+export type SearchScope="all"|"part1"|"part2";
+export type OperandHit={line:number;mnemonic:string;section:SearchScope};
+export function canonicalOperand(value:string):string|null{
+ const text=value.trim().toUpperCase();
+ if(/^#?[0-9]{4}[0-7]$/.test(text))return text.startsWith("#")?text:"#"+text;
+ if(/^(?:W#[0-9]{4}0|M[0-9]{3})$/.test(text))return text;
+ return null;
+}
+/** Exact, syntactically accepted operand references, not effective reads/writes.
+ * PART markers are source claims only; END and post-END data are excluded. */
+export function findOperandHits(snapshot:ViewerSnapshot,query:string,coilOnly:boolean,scope:SearchScope):OperandHit[]{
+ const address=canonicalOperand(query);if(!address)return [];
+ let section:SearchScope="all";const hits:OperandHit[]=[];
+ for(const l of snapshot.lines){
+  if(l.syntax_class!=="Recognized"&&l.syntax_class!=="TypedCandidate")continue;
+  if(l.mnemonic==="END")break;
+  if(l.mnemonic==="PART"){section=l.operands[0]==="1"?"part1":l.operands[0]==="2"?"part2":"all";continue;}
+  if(!l.mnemonic||(scope!=="all"&&scope!==section)||(coilOnly&&l.mnemonic!=="OUT"))continue;
+  // Do not equate immediate numeric constants with relay addresses.
+  if(l.operands.some(o=>o.startsWith("#")||o.startsWith("W#")||/^M[0-9]{3}$/i.test(o)?canonicalOperand(o)===address:false))
+   hits.push({line:l.line,mnemonic:l.mnemonic,section});
+ }
+ return hits;
+}
+export function occurrenceIndex(hits:OperandHit[],line:number|null,direction:-1|1):number{
+ if(!hits.length)return -1;
+ if(direction===1){const i=hits.findIndex(h=>line===null||h.line>line);return i<0?0:i;}
+ if(line===null)return hits.length-1;
+ for(let i=hits.length-1;i>=0;i--)if(hits[i].line<line)return i;
+ return hits.length-1;
+}
+export function normalizeSplit(value:unknown):number{
+ return typeof value==="number"&&Number.isFinite(value)?Math.min(80,Math.max(25,Math.round(value))):58;
+}
+/** Preserve the actual logical viewport anchor, not a stale selected Network. */
+export function remapScroll(old:VirtualMetrics,next:VirtualMetrics,top:number):number{
+ const i=old.indexAt(Math.max(0,top));if(i<0||i>=next.count)return 0;
+ const fraction=Math.max(0,Math.min(1,(top-old.offset(i))/Math.max(1,old.size(i))));
+ return next.offset(i)+fraction*Math.max(0,next.size(i)-1);
+}
+export function copyDisplayRange(snapshot:ViewerSnapshot,first:number,last:number):{text:string;truncated:boolean}{
+ const lines=snapshot.lines.slice(Math.max(0,first-1),Math.min(last,snapshot.lines.length));
+ return {text:lines.map(l=>l.text).join("\r\n"),truncated:lines.some(l=>l.text_truncated)};
+}

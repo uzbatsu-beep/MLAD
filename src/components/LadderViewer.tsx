@@ -1,10 +1,10 @@
-import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from "react";
+import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from "react";
 import {LadderCircuit} from "./LadderCircuit.tsx";
 import {semanticToExpression,relayText} from "../ladder/graphModel.ts";
-import {buildViewerRows,rowAtLine,VirtualMetrics,estimateRow,type ViewerSnapshot,type ViewerRow,type ViewerBlock,type ViewerMode,type ViewerLine} from "../ladder/viewerModel.ts";
+import {buildViewerRows,rowAtLine,VirtualMetrics,estimateRow,normalizeSplit,remapScroll,copyDisplayRange,type ViewerSnapshot,type ViewerRow,type ViewerBlock,type ViewerMode,type ViewerLine} from "../ladder/viewerModel.ts";
 import "./ladder-viewer.css";
 
-type Props={snapshot:ViewerSnapshot;mode:ViewerMode;zoom:number;sourceZoom:number;selectedLine:number|null;navigationSeq:number;onSelect:(line:number)=>void;onDetail:(line:number)=>void;
+type Props={snapshot:ViewerSnapshot;mode:ViewerMode;zoom:number;sourceZoom:number;selectedLine:number|null;navigationSeq:number;onSelect:(line:number)=>void;onDetail:(line:number)=>void;onFindCoil:(address:string)=>void;
  comments:Record<string,string>;rungComments:Record<string,string>;showComments:boolean;
  onCommitComment:(address:string,value:string)=>boolean;onEditRung:(line:number,output:number)=>void;
  renderBlock:(block:ViewerBlock)=>ReactNode;};
@@ -19,13 +19,13 @@ function MeasuredRow({index,top,onMeasure,onFocus,onBlur,children}:{index:number
  useLayoutEffect(()=>{const el=ref.current;if(!el)return;const measure=()=>onMeasure(index,el.offsetHeight);measure();const o=new ResizeObserver(measure);o.observe(el);return()=>o.disconnect();},[index,onMeasure]);
  return <div ref={ref} className="viewer-virtual-row" style={{top}} onFocusCapture={onFocus} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))onBlur();}}>{children}</div>;
 }
-function GraphRow({row,p}:{row:ViewerRow;p:Props}){
+function GraphRow({row,p,folded,onFold}:{row:ViewerRow;p:Props;folded:boolean;onFold:()=>void}){
  const expr=useMemo(()=>{if(!row.rung)return null;try{return {value:semanticToExpression(p.snapshot.nodes,row.rung.expression_root),error:""};}catch(e){return {value:null,error:String(e)};}},[row.rung,p.snapshot.nodes]);
  if(row.rung){const r=row.rung;return <article className="viewer-network" data-network={r.number}>
-  <header><button type="button" onClick={()=>p.onSelect(r.first_line)} onDoubleClick={()=>p.onEditRung(r.output_line,r.output)}>R{r.number} · OUT {relayText(r.output)} {p.rungComments[rungKey(r.output_line,r.output)]&&" · "+p.rungComments[rungKey(r.output_line,r.output)]}</button><button type="button" onClick={()=>p.onDetail(r.first_line)}>L{r.first_line}–L{r.output_line} ↗</button></header>
-  {expr?.value?<LadderCircuit readOnly zoom={p.zoom} expression={expr.value} output={relayText(r.output)} commentForAddress={p.showComments?(a=>p.comments[a]??""):undefined} onCommitComment={p.onCommitComment}/>:<div className="viewer-warning">Граф недоступен: {expr?.error}. Исходные строки сохранены.</div>}
+  <header><button type="button" aria-expanded={!folded} title={folded?"Развернуть граф":"Свернуть граф"} onClick={onFold}>{folded?"▸":"▾"}</button><button type="button" onClick={()=>p.onSelect(r.first_line)} onDoubleClick={()=>p.onEditRung(r.output_line,r.output)}>R{r.number} · OUT {relayText(r.output)} {p.rungComments[rungKey(r.output_line,r.output)]&&" · "+p.rungComments[rungKey(r.output_line,r.output)]}</button><button type="button" onClick={()=>p.onDetail(r.first_line)}>L{r.first_line}–L{r.output_line} ↗</button></header>
+  {folded?<small className="viewer-folded">Граф свёрнут · L{r.first_line}–L{r.output_line}</small>:expr?.value?<LadderCircuit readOnly zoom={p.zoom} expression={expr.value} output={relayText(r.output)} commentForAddress={p.showComments?(a=>p.comments[a]??""):undefined} onCommitComment={p.onCommitComment} onFindCoil={p.onFindCoil}/>:<div className="viewer-warning">Граф недоступен: {expr?.error}. Исходные строки сохранены.</div>}
  </article>;}
- if(row.block){const b=row.block;return <article className="viewer-network"><header><button type="button" onClick={()=>p.onSelect(b.line)}>{b.kind} · L{b.line}</button><button type="button" onClick={()=>p.onDetail(b.line)}>Исходник ↗</button></header>{p.renderBlock(b)}{!b.example_pattern_recognized&&<div className="viewer-warning">Топология не подтверждена · {b.operands.join(", ")}</div>}</article>;}
+ if(row.block){const b=row.block;return <article className="viewer-network"><header><button type="button" aria-expanded={!folded} title="Свернуть / развернуть граф" onClick={onFold}>{folded?"▸":"▾"}</button><button type="button" onClick={()=>p.onSelect(b.line)}>{b.kind} · L{b.line}</button><button type="button" onClick={()=>p.onDetail(b.line)}>Исходник ↗</button></header>{folded?<small className="viewer-folded">Граф свёрнут</small>:p.renderBlock(b)}{!b.example_pattern_recognized&&<div className="viewer-warning">Топология не подтверждена · {b.operands.join(", ")}</div>}</article>;}
  const l=p.snapshot.lines[row.first-1];return <article className="viewer-raw" data-syntax={l.syntax_class}>
   <button type="button" className="viewer-line-label" onClick={()=>p.onSelect(l.line)}>L{l.line} · {syntaxLabel[l.syntax_class]}</button>
   {l.syntax_class==="TypedCandidate"?<div className="viewer-typed"><strong>{l.mnemonic??"?"}</strong><span>Форма инструкции · семантика не подтверждена</span><div>{l.operands.map((a,i)=><span key={i} className="viewer-operand">{a}{p.showComments&&p.comments[a]&&<small>{p.comments[a]}</small>}</span>)}</div></div>:<code>{l.text||" "}{l.text_truncated?" …":""}</code>}
@@ -33,27 +33,60 @@ function GraphRow({row,p}:{row:ViewerRow;p:Props}){
 }
 export function LadderViewer(p:Props){
  const rows=useMemo(()=>buildViewerRows(p.snapshot),[p.snapshot]);
- const metrics=useMemo(()=>new VirtualMetrics(rows.map(row=>estimateRow(row,p.mode,p.zoom,p.sourceZoom))),[rows,p.mode,p.zoom,p.sourceZoom]);
+ const [split,setSplit]=useState(()=>{try{return normalizeSplit(JSON.parse(localStorage.getItem("mlad.viewer.split")??"null"));}catch{return 58;}});
+ const [folded,setFolded]=useState<Set<number>>(()=>new Set());
+ const [copyStatus,setCopyStatus]=useState("");
+ const [copyFallback,setCopyFallback]=useState<string|null>(null);
+ useEffect(()=>{try{localStorage.setItem("mlad.viewer.split",JSON.stringify(split));}catch{/* layout remains usable */}},[split]);
+ function toggleFold(first:number){setFolded(old=>{const next=new Set(old);if(next.has(first))next.delete(first);else next.add(first);return next;});}
+ async function copySelected(){
+  if(p.selectedLine===null)return;
+  const index=rowAtLine(rows,p.selectedLine);if(index<0)return;
+  const row=rows[index],copy=copyDisplayRange(p.snapshot,row.first,row.last);
+  const notice=copy.truncated?" · есть сокращённые строки":"";
+  try{await navigator.clipboard.writeText(copy.text);setCopyStatus("Скопировано L"+row.first+"–"+row.last+notice);setCopyFallback(null);}
+  catch{setCopyStatus("Буфер недоступен · выделите текст и Ctrl+C"+notice);setCopyFallback(copy.text);}
+ }
+ const metrics=useMemo(()=>new VirtualMetrics(rows.map(row=>folded.has(row.first)&&p.mode!=="source"?Math.max(54,p.mode==="split"?(row.last-row.first+1)*Math.ceil(19*p.sourceZoom)+10:54):estimateRow(row,p.mode,p.zoom,p.sourceZoom))),[rows,p.mode,p.zoom,p.sourceZoom,folded,split]);
+ const pendingLine=useRef<number|null>(null);
  const scroll=useRef<HTMLDivElement>(null),previous=useRef<{metrics:VirtualMetrics;rows:ViewerRow[]}|null>(null);
  const [viewport,setViewport]=useState({top:0,height:600});const [,redraw]=useState(0);const [focused,setFocused]=useState<number|null>(null);
- useLayoutEffect(()=>{const el=scroll.current;if(!el)return;const old=previous.current;if(old&&old.rows===rows){const anchor=old.metrics.indexAt(el.scrollTop);if(anchor>=0)el.scrollTop=metrics.offset(anchor)+Math.min(el.scrollTop-old.metrics.offset(anchor),metrics.size(anchor)-1);}
+ useLayoutEffect(()=>{const el=scroll.current;if(!el)return;const old=previous.current;if(old&&old.rows===rows){el.scrollTop=remapScroll(old.metrics,metrics,el.scrollTop);}
  previous.current={metrics,rows};setViewport({top:el.scrollTop,height:el.clientHeight});},[metrics,rows]);
  useEffect(()=>{const el=scroll.current;if(!el)return;const ro=new ResizeObserver(()=>setViewport({top:el.scrollTop,height:el.clientHeight}));ro.observe(el);return()=>ro.disconnect();},[]);
  const onMeasure=useCallback((i:number,height:number)=>{const el=scroll.current;if(!el)return;const above=metrics.offset(i+1)<=el.scrollTop;const delta=metrics.setSize(i,height);if(delta){if(above)el.scrollTop+=delta;redraw(n=>n+1);setViewport({top:el.scrollTop,height:el.clientHeight});}},[metrics]);
- useLayoutEffect(()=>{const el=scroll.current;if(!el||p.selectedLine===null)return;const i=rowAtLine(rows,p.selectedLine);if(i<0)return;const top=metrics.offset(i);if(top<el.scrollTop||top+Math.min(metrics.size(i),el.clientHeight)>el.scrollTop+el.clientHeight){el.scrollTop=top;setViewport({top:el.scrollTop,height:el.clientHeight});}},[p.selectedLine,p.navigationSeq,rows]);
+ useLayoutEffect(()=>{const el=scroll.current;if(!el||p.selectedLine===null)return;const i=rowAtLine(rows,p.selectedLine);if(i<0)return;const top=metrics.offset(i);pendingLine.current=p.selectedLine;if(top<el.scrollTop||top+Math.min(metrics.size(i),el.clientHeight)>el.scrollTop+el.clientHeight){el.scrollTop=top;setViewport({top:el.scrollTop,height:el.clientHeight});}},[p.selectedLine,p.navigationSeq,rows]);
+ // A long Network may contain the selected physical line below the viewport.
+ // Locate that exact source line only on explicit navigation, never on ordinary scroll.
+ useLayoutEffect(()=>{
+  const el=scroll.current,line=pendingLine.current;if(!el||line===null)return;
+  const target=el.querySelector<HTMLElement>(`[data-source-line="${line}"]`);
+  if(!target){if(p.mode==="ladder")pendingLine.current=null;return;}
+  const a=target.getBoundingClientRect(),b=el.getBoundingClientRect();
+  if(a.top<b.top)el.scrollTop+=a.top-b.top;
+  else if(a.bottom>b.bottom)el.scrollTop+=a.bottom-b.bottom;
+  pendingLine.current=null;
+  setViewport({top:el.scrollTop,height:el.clientHeight});
+ });
  const [start,end]=metrics.range(viewport.top,viewport.height);const indices=Array.from({length:end-start},(_,i)=>start+i);
  if(focused!==null&&focused>=0&&focused<rows.length&&!indices.includes(focused))indices.push(focused);
  indices.sort((a,b)=>a-b);
- return <div className="viewer-root">
+ return <div className="viewer-root" style={{"--viewer-ladder":split+"%","--viewer-source":(100-split)+"%"} as CSSProperties}>
   <div className="viewer-columns" data-mode={p.mode}>{p.mode!=="source"&&<strong>Ladder / инструкции · {p.snapshot.rungs.length} цепей · {p.snapshot.blocks.length} блоков</strong>}{p.mode!=="ladder"&&<strong>Исходный текст · {p.snapshot.lines.length} строк · {Math.round(p.sourceZoom*100)}%</strong>}</div>
+  <div className="viewer-tools">
+    {p.mode==="split"&&<label>Ширина Ladder <input type="range" min={25} max={80} value={split} aria-label="Ширина области Ladder" onChange={e=>setSplit(normalizeSplit(Number(e.target.value)))}/> {split}%</label>}
+    <button type="button" disabled={p.selectedLine===null} onClick={()=>void copySelected()}>Копировать диапазон</button>
+    {copyStatus&&<span role="status">{copyStatus}</span>}
+  </div>
+  {copyFallback!==null&&<div className="viewer-copy-fallback"><textarea readOnly aria-label="Копируемый текст исходника" value={copyFallback} onFocus={e=>e.target.select()}/><button type="button" onClick={()=>setCopyFallback(null)}>Закрыть</button></div>}
   <div className="viewer-notice">Офлайн · только чтение · ограничения семантики: {p.snapshot.unsupported_segments}. {p.snapshot.blocks_truncated?"Список блоков ограничен. ":""}{p.mode==="split"?"Синхронная прокрутка по общим диапазонам строк.":""}</div>
   <div ref={scroll} className="viewer-scroll" aria-label="Непрерывное рабочее поле" onScroll={e=>setViewport({top:e.currentTarget.scrollTop,height:e.currentTarget.clientHeight})}>
    <div className="viewer-spacer" style={{height:metrics.total}}>
     {indices.map(i=>{const row=rows[i];const selected=p.selectedLine!==null&&p.selectedLine>=row.first&&p.selectedLine<=row.last;return <MeasuredRow key={row.first} index={i} top={metrics.offset(i)} onMeasure={onMeasure} onFocus={()=>setFocused(i)} onBlur={()=>setFocused(v=>v===i?null:v)}>
      <div className="viewer-row" data-mode={p.mode} data-selected={selected}>
-       {p.mode!=="source"&&<div className="viewer-graph-cell"><GraphRow row={row} p={p}/></div>}
+       {p.mode!=="source"&&<div className="viewer-graph-cell"><GraphRow row={row} p={p} folded={folded.has(row.first)} onFold={()=>toggleFold(row.first)}/></div>}
        {p.mode!=="ladder"&&<div className="viewer-source-cell" style={{fontSize:12*p.sourceZoom,lineHeight:Math.ceil(19*p.sourceZoom)+"px"}}>
-        {p.snapshot.lines.slice(row.first-1,row.last).map(l=><button type="button" key={l.line} className="viewer-source-line" data-syntax={l.syntax_class} aria-current={p.selectedLine===l.line?"true":undefined} title={syntaxLabel[l.syntax_class]+" · байты "+l.body_span.start+"–"+l.body_span.end} onClick={()=>p.onSelect(l.line)} onDoubleClick={()=>p.onDetail(l.line)}><span className="viewer-line-number">{l.line}</span><code><SourceText line={l}/></code></button>)}
+        {p.snapshot.lines.slice(row.first-1,row.last).map(l=><button type="button" key={l.line} data-source-line={l.line} className="viewer-source-line" data-syntax={l.syntax_class} aria-current={p.selectedLine===l.line?"true":undefined} title={syntaxLabel[l.syntax_class]+" · байты "+l.body_span.start+"–"+l.body_span.end} onClick={()=>p.onSelect(l.line)} onDoubleClick={()=>p.onDetail(l.line)}><span className="viewer-line-number">{l.line}</span><code><SourceText line={l}/></code></button>)}
        </div>}
      </div>
     </MeasuredRow>})}
