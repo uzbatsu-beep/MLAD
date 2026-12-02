@@ -37,3 +37,7 @@ PR #62 merged; owner screenshot confirms light theme launch, opened CIOPRG/IONAM
 ## V5-07 Ladder Viewer v3 — functional integration (30 November 2026)
 
 PR #63 merged after CI 5/5; Windows UserSmoke not performed. New PR implements separate full Viewer snapshot, continuous virtualized view and shared scrolling, compact Boolean diagrams and inline contact/coil comments. Syntactically recognized instructions with unverified semantics displayed as cards/source. Full CI, Windows Preview, manual tests, memory/performance and G2 require verification. Not OEM semantic verification or removal of all resource limits. V5-03/04/08 remain open.
+
+## V5-07.A — Viewer Stabilization & Navigation (2 December 2026)
+
+PR #64 merged, automated Windows Preview available. Manual results not received. Next functional package adds navigation, exact search, history, adjustable split, individual graph folding, display text copy and Windows Preview provenance. Requests bound to opened source path. Full CI of latest change, Windows UserSmoke and performance measurements require confirmation. OFFLINE/read-only unchanged; V5-07.B/C and G2 not closed.

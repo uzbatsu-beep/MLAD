@@ -1,5 +1,6 @@
 import type {SourceIdentity,SemanticNode,SemanticRung,ByteSpan} from "../engineering/types.ts";
-export type ViewerLine={line:number;syntax_class:"Recognized"|"TypedCandidate"|"Unsupported"|"Malformed"|"Opaque"|"PostEndData"|"Structural";body_span:ByteSpan;text:string;text_truncated:boolean;mnemonic:string|null;operands:string[]};
+export type ViewerOperandKind="RelayBit"|"RelayByte"|"RelayWord"|"MRegister"|"DecimalLiteral"|"PartNumber"|"Unrecognized";
+export type ViewerLine={line:number;syntax_class:"Recognized"|"TypedCandidate"|"Unsupported"|"Malformed"|"Opaque"|"PostEndData"|"Structural";body_span:ByteSpan;text:string;text_truncated:boolean;mnemonic:string|null;operands:string[];operand_kinds:ViewerOperandKind[]};
 export type ViewerBlock={kind:"Timer"|"Counter"|"GroupCopy";line:number;start_line:number;end_line:number;operands:string[];count_or_enable:string|null;reset:string|null;count_or_enable_inverted:boolean;reset_inverted:boolean;output:string|null;example_pattern_recognized:boolean};
 export type ViewerSnapshot={schema_version:1;identity:SourceIdentity;lines:ViewerLine[];nodes:SemanticNode[];rungs:SemanticRung[];blocks:ViewerBlock[];blocks_truncated:boolean;unsupported_segments:number;analysis_complete:boolean;native_write_allowed:false};
 export type ViewerRow={first:number;last:number;rung?:SemanticRung;block?:ViewerBlock};
@@ -11,7 +12,7 @@ export function assertViewerSnapshot(v:ViewerSnapshot,id:SourceIdentity,counts:{
  !Array.isArray(v.lines)||v.lines.length!==id.line_count||!Array.isArray(v.rungs)||v.rungs.length!==counts.rungs||
  !Array.isArray(v.nodes)||v.nodes.length!==counts.nodes||!Array.isArray(v.blocks))throw Error("Viewer: снимок или контракт не совпадает");
  let previousEnd=0;
- for(let i=0;i<v.lines.length;i++){const l=v.lines[i];if(l.line!==i+1||!l.body_span||!Number.isSafeInteger(l.body_span.start)||!Number.isSafeInteger(l.body_span.end)||l.body_span.start<previousEnd||l.body_span.end<l.body_span.start||l.body_span.end>id.byte_length||typeof l.text!=="string"||!Array.isArray(l.operands))throw Error("Viewer: неверные физические строки");previousEnd=l.body_span.end;}
+ for(let i=0;i<v.lines.length;i++){const l=v.lines[i];if(l.line!==i+1||!l.body_span||!Number.isSafeInteger(l.body_span.start)||!Number.isSafeInteger(l.body_span.end)||l.body_span.start<previousEnd||l.body_span.end<l.body_span.start||l.body_span.end>id.byte_length||typeof l.text!=="string"||!Array.isArray(l.operands)||!Array.isArray(l.operand_kinds)||l.operand_kinds.length!==l.operands.length)throw Error("Viewer: неверные физические строки");previousEnd=l.body_span.end;}
  const validLine=(n:number)=>Number.isSafeInteger(n)&&n>=1&&n<=id.line_count;
  for(let i=0;i<v.rungs.length;i++){const x=v.rungs[i];if(x.number!==i+1||!validLine(x.first_line)||!validLine(x.output_line)||x.first_line>x.output_line||!Number.isSafeInteger(x.expression_root)||x.expression_root<0||x.expression_root>=v.nodes.length)throw Error("Viewer: неверная цепь");}
  for(const b of v.blocks){if(!validLine(b.start_line)||!validLine(b.line)||!validLine(b.end_line)||b.start_line>b.line||b.end_line<b.line)throw Error("Viewer: неверный блок");}
@@ -59,4 +60,60 @@ export function estimateRow(row:ViewerRow,mode:ViewerMode,zoom:number,sourceZoom
  const src=(row.last-row.first+1)*Math.ceil(19*sourceZoom)+10;
  const graph=row.rung?Math.ceil(210*zoom)+48:row.block?Math.ceil(240*zoom)+48:68;
  return mode==="source"?src:mode==="ladder"?graph:Math.max(src,graph);
+}
+
+export type NavigationHistory={lines:number[];cursor:number};
+export const emptyHistory=():NavigationHistory=>({lines:[],cursor:-1});
+export function visitLine(h:NavigationHistory,line:number):NavigationHistory{
+ if(!Number.isSafeInteger(line)||line<1||h.lines[h.cursor]===line)return h;
+ const lines=[...h.lines.slice(0,h.cursor+1),line].slice(-128);
+ return {lines,cursor:lines.length-1};
+}
+export function stepHistory(h:NavigationHistory,direction:-1|1):NavigationHistory{
+ const cursor=h.cursor+direction;return cursor<0||cursor>=h.lines.length?h:{...h,cursor};
+}
+export type SearchScope="all"|"part1"|"part2";
+export type OperandHit={line:number;mnemonic:string;section:SearchScope};
+export function canonicalOperand(value:string):string|null{
+ const text=value.trim().toUpperCase();
+ if(/^#?[0-9]{4}[0-7]$/.test(text))return text.startsWith("#")?text:"#"+text;
+ if(/^(?:W#[0-9]{4}0|M[0-9]{3})$/.test(text))return text;
+ return null;
+}
+/** Exact, syntactically accepted operand references, not effective reads/writes.
+ * PART markers are source claims only; END and post-END data are excluded. */
+export function findOperandHits(snapshot:ViewerSnapshot,query:string,coilOnly:boolean,scope:SearchScope):OperandHit[]{
+ const address=canonicalOperand(query);if(!address)return [];
+ let section:SearchScope="all";const hits:OperandHit[]=[];
+ for(const l of snapshot.lines){
+  if(l.syntax_class!=="Recognized"&&l.syntax_class!=="TypedCandidate")continue;
+  if(l.mnemonic==="END")break;
+  if(l.mnemonic==="PART"){section=l.operands[0]==="1"?"part1":l.operands[0]==="2"?"part2":"all";continue;}
+  if(!l.mnemonic||(scope!=="all"&&scope!==section)||(coilOnly&&l.mnemonic!=="OUT"))continue;
+  // Rust operand kind distinguishes bare relay bits from immediate decimal literals.
+  // Exact spelling/start address only: no group overlap or alias inference.
+  if(l.operands.some((o,i)=>["RelayBit","RelayByte","RelayWord","MRegister"].includes(l.operand_kinds[i])&&canonicalOperand(o)===address))
+   hits.push({line:l.line,mnemonic:l.mnemonic,section});
+ }
+ return hits;
+}
+export function occurrenceIndex(hits:OperandHit[],line:number|null,direction:-1|1):number{
+ if(!hits.length)return -1;
+ if(direction===1){const i=hits.findIndex(h=>line===null||h.line>line);return i<0?0:i;}
+ if(line===null)return hits.length-1;
+ for(let i=hits.length-1;i>=0;i--)if(hits[i].line<line)return i;
+ return hits.length-1;
+}
+export function normalizeSplit(value:unknown):number{
+ return typeof value==="number"&&Number.isFinite(value)?Math.min(80,Math.max(25,Math.round(value))):58;
+}
+/** Preserve the actual logical viewport anchor, not a stale selected Network. */
+export function remapScroll(old:VirtualMetrics,next:VirtualMetrics,top:number):number{
+ const i=old.indexAt(Math.max(0,top));if(i<0||i>=next.count)return 0;
+ const fraction=Math.max(0,Math.min(1,(top-old.offset(i))/Math.max(1,old.size(i))));
+ return next.offset(i)+fraction*Math.max(0,next.size(i)-1);
+}
+export function copyDisplayRange(snapshot:ViewerSnapshot,first:number,last:number):{text:string;truncated:boolean}{
+ const lines=snapshot.lines.slice(Math.max(0,first-1),Math.min(last,snapshot.lines.length));
+ return {text:lines.map(l=>l.text).join("\r\n"),truncated:lines.some(l=>l.text_truncated)};
 }
