@@ -3,7 +3,7 @@ import { PanelLeft, PanelRight, PanelBottom, Maximize2, FolderOpen, Minimize2 } 
 import { loadWorkspaceLayout, saveWorkspaceLayout, normalizeWorkspaceLayout, DEFAULT_WORKSPACE_LAYOUT } from "../ui/workspaceLayout.ts";
 import { ResizeHandle } from "./ResizeHandle.tsx";
 import { LadderViewer } from "./LadderViewer.tsx";
-import { assertViewerSnapshot, emptyHistory, visitLine, stepHistory, findOperandHits, occurrenceIndex, canonicalOperand, type SearchScope, type ViewerSnapshot, type ViewerMode } from "../ladder/viewerModel.ts";
+import { networkIndex, assertViewerSnapshot, emptyHistory, visitLine, stepHistory, findOperandHits, occurrenceIndex, canonicalOperand, type SearchScope, type ViewerSnapshot, type ViewerMode } from "../ladder/viewerModel.ts";
 import { AdvancedBlockDiagram } from "./AdvancedBlockDiagram.tsx";
 import type { AdvancedBlock, Preset } from "../ladder/advancedModel.ts";
 import { relayText } from "../ladder/graphModel.ts";
@@ -402,6 +402,7 @@ export function NativeWorkspace() {
     }).catch(error=>{if(active&&epoch===nativeRequestEpoch.current)setViewerError(String(error));});
     return()=>{active=false;};
   },[report,openedSourcePath,viewerRetry]);
+  const networks=useMemo(()=>currentViewer?networkIndex(currentViewer):[],[currentViewer]);
   const allRungs=currentViewer?.rungs??report?.semantic.rungs??[];
   const allBlocks=currentViewer?.blocks??report?.advanced.blocks??[];
   const operandHits=useMemo(()=>currentViewer&&submittedQuery?findOperandHits(currentViewer,submittedQuery,coilOnly,searchScope):[],[currentViewer,submittedQuery,coilOnly,searchScope]);
@@ -423,10 +424,11 @@ export function NativeWorkspace() {
     setHistory(next);navigateViewer(next.lines[next.cursor],false);
   }
   function gotoViewer(){
-    const match=goTarget.trim().match(/^([RL])?([0-9]+)$/i);
-    if(!match||!currentViewer){setNavigationMessage("Введите Rномер или Lномер физической строки");return;}
+    const match=goTarget.trim().match(/^([NRL])?([0-9]+)$/i);
+    if(!match||!currentViewer){setNavigationMessage("Введите Nномер Network, Rномер OUT или Lномер физической строки");return;}
     const number=Number(match[2]);
-    const line=match[1]?.toUpperCase()==="R"?currentViewer.rungs[number-1]?.first_line:number;
+    const kind=match[1]?.toUpperCase();
+    const line=kind==="N"?networks[number-1]?.first:kind==="R"?currentViewer.rungs[number-1]?.first_line:number;
     if(!line||!Number.isSafeInteger(line)||line>currentViewer.lines.length){setNavigationMessage("Позиция вне открытого снимка");return;}
     setNavigationMessage("");navigateViewer(line);
   }
@@ -1198,7 +1200,9 @@ export function NativeWorkspace() {
             Показано 160 меток из {report.sections.length}; полный исходник доступен по номеру строки.
           </small>}
           <hr style={{borderColor:"var(--mlad-border)"}}/>
-          <strong>Логические цепи ({report.semantic.rung_count})</strong>
+          {currentViewer?<><strong>Networks ({networks.length})</strong>
+           {networks.slice(explorerPage*200,explorerPage*200+200).map(n=><button type="button" key={n.number} aria-current={selectedLine!==null&&selectedLine>=n.first&&selectedLine<=n.last?"true":undefined} style={{...itemStyle,background:selectedLine!==null&&selectedLine>=n.first&&selectedLine<=n.last?"var(--mlad-selected)":"transparent"}} onClick={()=>{selectViewerLine(n.first);setTab("diagram");}}>N{n.number} · {n.mnemonic} {n.label} · L{n.first}</button>)}
+           {networks.length>200&&<div style={{display:"flex",gap:3,alignItems:"center",flexWrap:"wrap"}}><button type="button" style={btn} disabled={!explorerPage} onClick={()=>setExplorerPage(v=>v-1)}>←</button><small>{explorerPage*200+1}–{Math.min(networks.length,(explorerPage+1)*200)} / {networks.length}</small><button type="button" style={btn} disabled={(explorerPage+1)*200>=networks.length} onClick={()=>setExplorerPage(v=>v+1)}>→</button></div>}</>:<><strong>Логические цепи ({report.semantic.rung_count})</strong>
           {allRungs.slice(explorerPage*200,explorerPage*200+200).map(r=><button type="button" key={r.number}
             style={{...itemStyle,background:rung===r.number&&(selectedLine===null||selectedRung?.number===r.number)?"var(--mlad-selected)":"transparent"}}
             aria-current={rung===r.number&&(selectedLine===null||selectedRung?.number===r.number)?"true":undefined}
@@ -1210,7 +1214,7 @@ export function NativeWorkspace() {
             <small>{explorerPage*200+1}–{Math.min(allRungs.length,(explorerPage+1)*200)} / {allRungs.length}</small>
             <button type="button" style={btn} disabled={(explorerPage+1)*200>=allRungs.length} onClick={()=>setExplorerPage(v=>v+1)}>→</button>
           </div>}
-          {!currentViewer&&report.semantic.rungs_truncated&&<small>Индекс цепей загружается / недоступен</small>}
+          {!currentViewer&&report.semantic.rungs_truncated&&<small>Индекс цепей загружается / недоступен</small>}</>}
           <hr style={{borderColor:"var(--mlad-border)"}}/>
           <strong>Функциональные блоки</strong>
           {allBlocks.slice(0,128).map(b=><button type="button"
@@ -1255,7 +1259,7 @@ export function NativeWorkspace() {
             {tab==="diagram"&&currentViewer&&<div className="viewer-navigation" aria-label="Навигация Ladder">
               <button type="button" style={btn} title="Предыдущая позиция" aria-label="Назад по истории" disabled={history.cursor<=0} onClick={()=>moveHistory(-1)}>←</button>
               <button type="button" style={btn} title="Следующая позиция" aria-label="Вперёд по истории" disabled={history.cursor>=history.lines.length-1} onClick={()=>moveHistory(1)}>→</button>
-              <input aria-label="Перейти к цепи или строке" placeholder="R200 / L1000" value={goTarget} onChange={e=>setGoTarget(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")gotoViewer();}}/>
+              <input aria-label="Перейти к цепи или строке" placeholder="N200 / R50 / L1000" value={goTarget} onChange={e=>setGoTarget(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")gotoViewer();}}/>
               <button type="button" style={btn} onClick={gotoViewer}>Перейти</button>
               <input aria-label="Точный адрес операнда" placeholder="#70025 / M005" value={operandQuery} onChange={e=>setOperandQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")submitOperand();}}/>
               <select aria-label="Тип поиска" value={coilOnly?"coil":"operand"} onChange={e=>setCoilOnly(e.target.value==="coil")}><option value="operand">Операнд</option><option value="coil">Катушка OUT</option></select>

@@ -411,3 +411,8 @@ test("viewer navigation is bound to the opened source, not the editable path",()
  assert.match(v,/copyDisplayRange/);
  assert.match(v,/onFindCoil=\{p.onFindCoil\}/);
 });
+
+test("functional source networks reuse neutral LadderCircuit and have unified navigation",()=>{
+ const viewer=readFileSync("src/components/LadderViewer.tsx","utf8");const circuit=readFileSync("src/components/LadderCircuit.tsx","utf8");
+ assert.match(viewer,/expression=\{functional\} terminal=\{terminal\}/);assert.match(circuit,/FunctionTerminal terminal=\{terminal\}/);assert.match(circuit,/!terminal&&signalValues/);assert.match(native,/networks\[number-1\]\?\.first/);assert.match(native,/networks\.slice\(explorerPage\*200/);
+});
