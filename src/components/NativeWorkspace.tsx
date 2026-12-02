@@ -12,7 +12,7 @@ import { assertEngineeringContract } from "../engineering/contracts.ts";
 import { EngineeringSummary } from "./EngineeringSummary.tsx";
 import { invoke } from "@tauri-apps/api/core";
 import {groupDiagnostics} from "../ladder/diagnosticsModel.ts";
-import {oemManualEntry} from "../ladder/oemReference.ts";
+import {InstructionHelp} from "./InstructionCard.tsx";
 import "./native-workspace.css";
 
 type Encoding = "Utf8" | "Utf8Bom" | "OpaqueBytes";
@@ -1633,30 +1633,7 @@ export function NativeWorkspace() {
               <div style={{fontSize:11,color:"var(--mlad-warning)",marginTop:7}}>
                 Не участвует в реконструкции Ladder. Изменение файла запрещено.
               </div>
-              {oemManualEntry(selectedTyped.instruction.mnemonic)&&<details
-                style={{marginTop:9,padding:"6px 7px",border:"1px solid var(--mlad-border)",borderRadius:5}}>
-                <summary style={{cursor:"pointer",color:"var(--mlad-success)"}}>
-                  Справка OEM · {oemManualEntry(selectedTyped.instruction.mnemonic)?.section}
-                  {" · не результат выполнения"}
-                </summary>
-                {(()=>{
-                  const rule=oemManualEntry(selectedTyped.instruction.mnemonic);
-                  if(!rule)return null;
-                  return <div style={{display:"grid",gap:5,marginTop:7,fontSize:11}}>
-                    <b>{rule.format}</b>
-                    <span>{rule.whenOn}</span>
-                    <span>Carry: {rule.carry}</span>
-                    <span>Zero: {rule.zero}</span>
-                    <span>Error: {rule.error}</span>
-                    <span>Операнды: {rule.limits}</span>
-                    <span style={{color:"var(--mlad-warning)"}}>Не подтверждено: {rule.unresolved}</span>
-                    <span style={{color:"var(--mlad-warning)"}}>
-                      EN, выходные данные и переходы флагов между командами не моделируются.
-                      Испытания на конкретном контроллере отсутствуют.
-                    </span>
-                  </div>;
-                })()}
-              </details>}
+              <InstructionHelp mnemonic={selectedTyped.instruction.mnemonic} controller={controller}/>
             </div>}
             {!selectedTyped&&<p style={{fontSize:11,color:"var(--mlad-muted)"}}>
               Выберите типизированную строку в исходном тексте, чтобы увидеть операнды.

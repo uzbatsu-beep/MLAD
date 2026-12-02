@@ -158,10 +158,16 @@ test("dataflow evidence is source-order-only and always unverified",()=>{
 });
 
 test("OEM manual source panel never claims runtime verification",()=>{
-  assert.match(native,/oemManualEntry\(selectedTyped\.instruction\.mnemonic\)/);
-  assert.match(native,/Справка OEM/);
-  assert.match(native,/не результат выполнения/);
-  assert.match(native,/EN, выходные данные и переходы флагов между командами не моделируются/);
+  const help=readFileSync("src/components/InstructionCard.tsx","utf8");
+  const catalog=readFileSync("src/ladder/instructionCatalog.ts","utf8");
+  const viewer=readFileSync("src/components/LadderViewer.tsx","utf8");
+  assert.match(native,/InstructionHelp mnemonic=\{selectedTyped\.instruction\.mnemonic\}/);
+  assert.match(viewer,/InstructionCard line=\{l\}/);
+  assert.match(catalog,/oemManualEntry\(mnemonic\)/);
+  assert.match(help,/YRC1000 R12/);
+  assert.match(help,/Не результат выполнения/);
+  assert.match(help,/EN, результат и флаги не вычисляются/);
+  assert.match(help,/Не переносить сведения YRC1000/);
   assert.match(native,/Для выбранного семейства форма отдельно не подтверждена документацией/);
   const rust=readFileSync("src-tauri/src/compiler/reference_semantics.rs","utf8");
   assert.match(rust,/fn evaluate_reference/);

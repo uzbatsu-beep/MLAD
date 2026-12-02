@@ -1,9 +1,10 @@
+import {isConditionLine,isTypedTerminal} from "./instructionCatalog.ts";
 import type {SourceIdentity,SemanticNode,SemanticRung,ByteSpan} from "../engineering/types.ts";
 export type ViewerOperandKind="RelayBit"|"RelayByte"|"RelayWord"|"MRegister"|"DecimalLiteral"|"PartNumber"|"Unrecognized";
 export type ViewerLine={line:number;syntax_class:"Recognized"|"TypedCandidate"|"Unsupported"|"Malformed"|"Opaque"|"PostEndData"|"Structural";body_span:ByteSpan;text:string;text_truncated:boolean;mnemonic:string|null;operands:string[];operand_kinds:ViewerOperandKind[]};
 export type ViewerBlock={kind:"Timer"|"Counter"|"GroupCopy";line:number;start_line:number;end_line:number;operands:string[];count_or_enable:string|null;reset:string|null;count_or_enable_inverted:boolean;reset_inverted:boolean;output:string|null;example_pattern_recognized:boolean};
 export type ViewerSnapshot={schema_version:1;identity:SourceIdentity;lines:ViewerLine[];nodes:SemanticNode[];rungs:SemanticRung[];blocks:ViewerBlock[];blocks_truncated:boolean;unsupported_segments:number;analysis_complete:boolean;native_write_allowed:false};
-export type ViewerRow={first:number;last:number;rung?:SemanticRung;block?:ViewerBlock};
+export type ViewerRow={first:number;last:number;rung?:SemanticRung;block?:ViewerBlock;instructionLine?:number};
 export type ViewerMode="ladder"|"split"|"source";
 export function assertViewerSnapshot(v:ViewerSnapshot,id:SourceIdentity,counts:{rungs:number;nodes:number}){
  if(!v||v.schema_version!==1||v.native_write_allowed!==false||!v.identity||
@@ -33,7 +34,23 @@ export function buildViewerRows(v:ViewerSnapshot):ViewerRow[]{
   while(line<=item.last)rows.push({first:line,last:line++});
  }
  while(line<=v.lines.length)rows.push({first:line,last:line++});
- return rows;
+ // Associate only contiguous, otherwise unclaimed source conditions with a typed terminal.
+ // This is source grouping, never an executable EN relationship or a fabricated OUT.
+ const grouped:ViewerRow[]=[];
+ for(const row of rows){
+  const terminal=v.lines[row.first-1];
+  if(!row.rung&&!row.block&&row.first===row.last&&isTypedTerminal(terminal)){
+   let start=grouped.length;
+   while(start>0&&grouped.length-start<63){const prev=grouped[start-1];if(prev.rung||prev.block||prev.instructionLine||prev.first!==prev.last||prev.last!==row.first-(grouped.length-start)-1||!isConditionLine(v.lines[prev.first-1]))break;start--;}
+   // A complete local prefix must start with STR/STR-NOT; otherwise keep raw rows.
+   const first=start<grouped.length?grouped[start].first:row.first;
+   const initial=v.lines[first-1].mnemonic;
+   if(first!==row.first&&(initial==="STR"||initial==="STR-NOT")){grouped.splice(start);grouped.push({first,last:row.last,instructionLine:row.first});continue;}
+   grouped.push({...row,instructionLine:row.first});continue;
+  }
+  grouped.push(row);
+ }
+ return grouped;
 }
 export function rowAtLine(rows:ViewerRow[],line:number):number{
  let low=0,high=rows.length-1;
@@ -58,7 +75,7 @@ export class VirtualMetrics{
 }
 export function estimateRow(row:ViewerRow,mode:ViewerMode,zoom:number,sourceZoom:number){
  const src=(row.last-row.first+1)*Math.ceil(19*sourceZoom)+10;
- const graph=row.rung?Math.ceil(210*zoom)+48:row.block?Math.ceil(240*zoom)+48:68;
+ const graph=row.rung?Math.ceil(210*zoom)+48:row.block?Math.ceil(240*zoom)+48:row.instructionLine?Math.ceil(175*zoom)+48:68;
  return mode==="source"?src:mode==="ladder"?graph:Math.max(src,graph);
 }
 

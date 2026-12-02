@@ -2,6 +2,8 @@ import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSPr
 import {LadderCircuit} from "./LadderCircuit.tsx";
 import {semanticToExpression,relayText} from "../ladder/graphModel.ts";
 import {buildViewerRows,rowAtLine,VirtualMetrics,estimateRow,normalizeSplit,remapScroll,copyDisplayRange,type ViewerSnapshot,type ViewerRow,type ViewerBlock,type ViewerMode,type ViewerLine} from "../ladder/viewerModel.ts";
+import {InstructionCard,InstructionCatalog} from "./InstructionCard.tsx";
+import {instructionView} from "../ladder/instructionCatalog.ts";
 import "./ladder-viewer.css";
 
 type Props={snapshot:ViewerSnapshot;mode:ViewerMode;zoom:number;sourceZoom:number;selectedLine:number|null;navigationSeq:number;onSelect:(line:number)=>void;onDetail:(line:number)=>void;onFindCoil:(address:string)=>void;
@@ -11,7 +13,7 @@ type Props={snapshot:ViewerSnapshot;mode:ViewerMode;zoom:number;sourceZoom:numbe
 const rungKey=(line:number,output:number)=>"L"+line+":OUT"+output;
 const syntaxLabel:Record<ViewerLine["syntax_class"],string>={Recognized:"Синтаксис",TypedCandidate:"Типизировано",Unsupported:"Не поддерживается",Malformed:"Некорректная форма",Opaque:"Не классифицировано",PostEndData:"Данные после END",Structural:"Структура"};
 function SourceText({line}:{line:ViewerLine}){
- const tokens=line.text.split(/(#[0-9]{5}\b|\bW?M[0-9]{3}\b|\b(?:STR-NOT|AND-NOT|OR-NOT|STR|AND|OR|OUT|TMR|CNT|GSTR|GOUT|MOV|ADD|SUB|SHL|SHR|END|PART)\b)/g);
+ const tokens=line.text.split(/(#[0-9]{5}\b|\bW?M[0-9]{3}\b|\b(?:STR-NOT|AND-NOT|OR-NOT|AND-STR|OR-STR|STR|AND|OR|OUT|TMR|CNT|GSTR|GOUT|MOV|ADD|SUB|MUL|DIV|MOD|BIN|BCD|WAND|WOR|WXOR|WNOT|SHL|SHR|ROL|ROR|BMOV|CMP|PLS|PLF|END|PART)\b)/g);
  return <>{tokens.map((t,i)=><span key={i} className={i%2?(t.startsWith("#")||/^W?M[0-9]{3}$/.test(t)?"source-operand":"source-opcode"):undefined}>{t}</span>)}{line.text_truncated&&<span className="source-limit"> … [строка сокращена; полный текст в детальном исходнике]</span>}</>;
 }
 function MeasuredRow({index,top,onMeasure,onFocus,onBlur,children}:{index:number;top:number;onMeasure:(i:number,h:number)=>void;onFocus:()=>void;onBlur:()=>void;children:ReactNode}){
@@ -26,9 +28,11 @@ function GraphRow({row,p,folded,onFold}:{row:ViewerRow;p:Props;folded:boolean;on
   {folded?<small className="viewer-folded">Граф свёрнут · L{r.first_line}–L{r.output_line}</small>:expr?.value?<LadderCircuit readOnly zoom={p.zoom} expression={expr.value} output={relayText(r.output)} commentForAddress={p.showComments?(a=>p.comments[a]??""):undefined} onCommitComment={p.onCommitComment} onFindCoil={p.onFindCoil}/>:<div className="viewer-warning">Граф недоступен: {expr?.error}. Исходные строки сохранены.</div>}
  </article>;}
  if(row.block){const b=row.block;return <article className="viewer-network"><header><button type="button" aria-expanded={!folded} title="Свернуть / развернуть граф" onClick={onFold}>{folded?"▸":"▾"}</button><button type="button" onClick={()=>p.onSelect(b.line)}>{b.kind} · L{b.line}</button><button type="button" onClick={()=>p.onDetail(b.line)}>Исходник ↗</button></header>{folded?<small className="viewer-folded">Граф свёрнут</small>:p.renderBlock(b)}{!b.example_pattern_recognized&&<div className="viewer-warning">Топология не подтверждена · {b.operands.join(", ")}</div>}</article>;}
- const l=p.snapshot.lines[row.first-1];return <article className="viewer-raw" data-syntax={l.syntax_class}>
+ const l=p.snapshot.lines[(row.instructionLine??row.first)-1];
+ if(instructionView(l))return <article className="viewer-network"><header><button type="button" aria-expanded={!folded} onClick={onFold}>{folded?"▸":"▾"}</button><button type="button" onClick={()=>p.onSelect(l.line)}>{l.mnemonic} · L{row.first}–L{row.last}</button><button type="button" onClick={()=>p.onDetail(l.line)}>Исходник ↗</button></header>{folded?<small className="viewer-folded">Инструкция свёрнута</small>:<InstructionCard line={l} conditions={row.instructionLine?p.snapshot.lines.slice(row.first-1,l.line-1):[]} controller={p.snapshot.identity.controller} zoom={p.zoom} comments={p.comments} showComments={p.showComments} onCommit={p.onCommitComment} onSelect={p.onSelect}/>}</article>;
+ return <article className="viewer-raw" data-syntax={l.syntax_class}>
   <button type="button" className="viewer-line-label" onClick={()=>p.onSelect(l.line)}>L{l.line} · {syntaxLabel[l.syntax_class]}</button>
-  {l.syntax_class==="TypedCandidate"?<div className="viewer-typed"><strong>{l.mnemonic??"?"}</strong><span>Форма инструкции · семантика не подтверждена</span><div>{l.operands.map((a,i)=><span key={i} className="viewer-operand">{a}{p.showComments&&p.comments[a]&&<small>{p.comments[a]}</small>}</span>)}</div></div>:<code>{l.text||" "}{l.text_truncated?" …":""}</code>}
+  <code>{l.text||" "}{l.text_truncated?" …":""}</code>
  </article>;
 }
 export function LadderViewer(p:Props){
@@ -77,6 +81,7 @@ export function LadderViewer(p:Props){
     {p.mode==="split"&&<label>Ширина Ladder <input type="range" min={25} max={80} value={split} aria-label="Ширина области Ladder" onChange={e=>setSplit(normalizeSplit(Number(e.target.value)))}/> {split}%</label>}
     <button type="button" disabled={p.selectedLine===null} onClick={()=>void copySelected()}>Копировать текст группы</button>
     {copyStatus&&<span role="status">{copyStatus}</span>}
+    <InstructionCatalog controller={p.snapshot.identity.controller}/>
   </div>
   {copyFallback!==null&&<div className="viewer-copy-fallback"><textarea readOnly aria-label="Копируемый текст исходника" value={copyFallback} onFocus={e=>e.target.select()}/><button type="button" onClick={()=>setCopyFallback(null)}>Закрыть</button></div>}
   <div className="viewer-notice">Офлайн · только чтение · ограничения семантики: {p.snapshot.unsupported_segments}. {p.snapshot.blocks_truncated?"Список блоков ограничен. ":""}{p.mode==="split"?"Синхронная прокрутка по общим диапазонам строк.":""}</div>
