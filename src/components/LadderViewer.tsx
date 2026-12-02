@@ -4,6 +4,9 @@ import {semanticToExpression,relayText} from "../ladder/graphModel.ts";
 import {buildViewerRows,rowAtLine,VirtualMetrics,estimateRow,normalizeSplit,remapScroll,copyDisplayRange,type ViewerSnapshot,type ViewerRow,type ViewerBlock,type ViewerMode,type ViewerLine} from "../ladder/viewerModel.ts";
 import {InstructionCard,InstructionCatalog} from "./InstructionCard.tsx";
 import {instructionView} from "../ladder/instructionCatalog.ts";
+import {sourceCondition} from "../ladder/sourceNetwork.ts";
+import {InstructionHelp} from "./InstructionCard.tsx";
+import {networkIndex} from "../ladder/viewerModel.ts";
 import "./ladder-viewer.css";
 
 type Props={snapshot:ViewerSnapshot;mode:ViewerMode;zoom:number;sourceZoom:number;selectedLine:number|null;navigationSeq:number;onSelect:(line:number)=>void;onDetail:(line:number)=>void;onFindCoil:(address:string)=>void;
@@ -21,15 +24,17 @@ function MeasuredRow({index,top,onMeasure,onFocus,onBlur,children}:{index:number
  useLayoutEffect(()=>{const el=ref.current;if(!el)return;const measure=()=>onMeasure(index,el.offsetHeight);measure();const o=new ResizeObserver(measure);o.observe(el);return()=>o.disconnect();},[index,onMeasure]);
  return <div ref={ref} className="viewer-virtual-row" style={{top}} onFocusCapture={onFocus} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))onBlur();}}>{children}</div>;
 }
-function GraphRow({row,p,folded,onFold}:{row:ViewerRow;p:Props;folded:boolean;onFold:()=>void}){
+function GraphRow({row,p,folded,onFold,networkNumber}:{row:ViewerRow;p:Props;folded:boolean;onFold:()=>void;networkNumber?:number}){
+ const functional=useMemo(()=>row.instructionLine&&row.first<row.instructionLine?sourceCondition(p.snapshot.lines.slice(row.first-1,row.instructionLine-1)):null,[row,p.snapshot.lines]);
  const expr=useMemo(()=>{if(!row.rung)return null;try{return {value:semanticToExpression(p.snapshot.nodes,row.rung.expression_root),error:""};}catch(e){return {value:null,error:String(e)};}},[row.rung,p.snapshot.nodes]);
  if(row.rung){const r=row.rung;return <article className="viewer-network" data-network={r.number}>
-  <header><button type="button" aria-expanded={!folded} title={folded?"Развернуть граф":"Свернуть граф"} onClick={onFold}>{folded?"▸":"▾"}</button><button type="button" onClick={()=>p.onSelect(r.first_line)} onDoubleClick={()=>p.onEditRung(r.output_line,r.output)}>R{r.number} · OUT {relayText(r.output)} {p.rungComments[rungKey(r.output_line,r.output)]&&" · "+p.rungComments[rungKey(r.output_line,r.output)]}</button><button type="button" onClick={()=>p.onDetail(r.first_line)}>L{r.first_line}–L{r.output_line} ↗</button></header>
+  <header><button type="button" aria-expanded={!folded} title={folded?"Развернуть граф":"Свернуть граф"} onClick={onFold}>{folded?"▸":"▾"}</button><button type="button" onClick={()=>p.onSelect(r.first_line)} onDoubleClick={()=>p.onEditRung(r.output_line,r.output)}>N{networkNumber} · R{r.number} · OUT {relayText(r.output)} {p.rungComments[rungKey(r.output_line,r.output)]&&" · "+p.rungComments[rungKey(r.output_line,r.output)]}</button><button type="button" onClick={()=>p.onDetail(r.first_line)}>L{r.first_line}–L{r.output_line} ↗</button></header>
   {folded?<small className="viewer-folded">Граф свёрнут · L{r.first_line}–L{r.output_line}</small>:expr?.value?<LadderCircuit readOnly zoom={p.zoom} expression={expr.value} output={relayText(r.output)} commentForAddress={p.showComments?(a=>p.comments[a]??""):undefined} onCommitComment={p.onCommitComment} onFindCoil={p.onFindCoil}/>:<div className="viewer-warning">Граф недоступен: {expr?.error}. Исходные строки сохранены.</div>}
  </article>;}
- if(row.block){const b=row.block;return <article className="viewer-network"><header><button type="button" aria-expanded={!folded} title="Свернуть / развернуть граф" onClick={onFold}>{folded?"▸":"▾"}</button><button type="button" onClick={()=>p.onSelect(b.line)}>{b.kind} · L{b.line}</button><button type="button" onClick={()=>p.onDetail(b.line)}>Исходник ↗</button></header>{folded?<small className="viewer-folded">Граф свёрнут</small>:p.renderBlock(b)}{!b.example_pattern_recognized&&<div className="viewer-warning">Топология не подтверждена · {b.operands.join(", ")}</div>}</article>;}
+ if(row.block){const b=row.block;return <article className="viewer-network"><header><button type="button" aria-expanded={!folded} title="Свернуть / развернуть граф" onClick={onFold}>{folded?"▸":"▾"}</button><button type="button" onClick={()=>p.onSelect(b.line)}>N{networkNumber} · {b.kind} · L{b.line}</button><button type="button" onClick={()=>p.onDetail(b.line)}>Исходник ↗</button></header>{folded?<small className="viewer-folded">Граф свёрнут</small>:p.renderBlock(b)}{!b.example_pattern_recognized&&<div className="viewer-warning">Топология не подтверждена · {b.operands.join(", ")}</div>}</article>;}
  const l=p.snapshot.lines[(row.instructionLine??row.first)-1];
- if(instructionView(l))return <article className="viewer-network"><header><button type="button" aria-expanded={!folded} onClick={onFold}>{folded?"▸":"▾"}</button><button type="button" onClick={()=>p.onSelect(l.line)}>{l.mnemonic} · L{row.first}–L{row.last}</button><button type="button" onClick={()=>p.onDetail(l.line)}>Исходник ↗</button></header>{folded?<small className="viewer-folded">Инструкция свёрнута</small>:<InstructionCard line={l} conditions={row.instructionLine?p.snapshot.lines.slice(row.first-1,l.line-1):[]} controller={p.snapshot.identity.controller} zoom={p.zoom} comments={p.comments} showComments={p.showComments} onCommit={p.onCommitComment} onSelect={p.onSelect}/>}</article>;
+ const terminal=instructionView(l);
+ if(terminal)return <article className="viewer-network"><header><button type="button" aria-expanded={!folded} onClick={onFold}>{folded?"▸":"▾"}</button><button type="button" onClick={()=>p.onSelect(l.line)}>{networkNumber!==undefined?"N"+networkNumber+" · ":""}{l.mnemonic} · L{row.first}–L{row.last}</button><button type="button" onClick={()=>p.onDetail(l.line)}>Исходник ↗</button></header>{folded?<small className="viewer-folded">Инструкция свёрнута</small>:functional?<><LadderCircuit readOnly zoom={p.zoom} expression={functional} terminal={terminal} onSelectTerminal={()=>p.onSelect(l.line)} onSelectContact={id=>p.onSelect(Number(id.replace("contact-L","")))} commentForAddress={p.showComments?(a=>p.comments[a]??""):undefined} onCommitComment={p.showComments?p.onCommitComment:undefined} onFindCoil={p.onFindCoil}/><small className="viewer-warning">Графика исходной структуры · EN, результат и флаги не вычисляются</small><InstructionHelp mnemonic={terminal.mnemonic} controller={p.snapshot.identity.controller}/></>:<InstructionCard line={l} conditions={row.instructionLine?p.snapshot.lines.slice(row.first-1,l.line-1):[]} controller={p.snapshot.identity.controller} zoom={p.zoom} comments={p.comments} showComments={p.showComments} onCommit={p.onCommitComment} onSelect={p.onSelect}/>}</article>;
  return <article className="viewer-raw" data-syntax={l.syntax_class}>
   <button type="button" className="viewer-line-label" onClick={()=>p.onSelect(l.line)}>L{l.line} · {syntaxLabel[l.syntax_class]}</button>
   <code>{l.text||" "}{l.text_truncated?" …":""}</code>
@@ -37,6 +42,8 @@ function GraphRow({row,p,folded,onFold}:{row:ViewerRow;p:Props;folded:boolean;on
 }
 export function LadderViewer(p:Props){
  const rows=useMemo(()=>buildViewerRows(p.snapshot),[p.snapshot]);
+ const networks=useMemo(()=>networkIndex(p.snapshot,rows),[p.snapshot,rows]);
+ const networkNumbers=useMemo(()=>new Map(networks.map(n=>[n.first,n.number])),[networks]);
  const [split,setSplit]=useState(()=>{try{return normalizeSplit(JSON.parse(localStorage.getItem("mlad.viewer.split")??"null"));}catch{return 58;}});
  const [folded,setFolded]=useState<Set<number>>(()=>new Set());
  const [copyStatus,setCopyStatus]=useState("");
@@ -76,7 +83,7 @@ export function LadderViewer(p:Props){
  if(focused!==null&&focused>=0&&focused<rows.length&&!indices.includes(focused))indices.push(focused);
  indices.sort((a,b)=>a-b);
  return <div className="viewer-root" style={{"--viewer-ladder":split+"%","--viewer-source":(100-split)+"%"} as CSSProperties}>
-  <div className="viewer-columns" data-mode={p.mode}>{p.mode!=="source"&&<strong>Ladder / инструкции · {p.snapshot.rungs.length} цепей · {p.snapshot.blocks.length} блоков</strong>}{p.mode!=="ladder"&&<strong>Исходный текст · {p.snapshot.lines.length} строк · {Math.round(p.sourceZoom*100)}%</strong>}</div>
+  <div className="viewer-columns" data-mode={p.mode}>{p.mode!=="source"&&<strong>Ladder / инструкции · {networks.length} Networks · {p.snapshot.rungs.length} OUT</strong>}{p.mode!=="ladder"&&<strong>Исходный текст · {p.snapshot.lines.length} строк · {Math.round(p.sourceZoom*100)}%</strong>}</div>
   <div className="viewer-tools">
     {p.mode==="split"&&<label>Ширина Ladder <input type="range" min={25} max={80} value={split} aria-label="Ширина области Ladder" onChange={e=>setSplit(normalizeSplit(Number(e.target.value)))}/> {split}%</label>}
     <button type="button" disabled={p.selectedLine===null} onClick={()=>void copySelected()}>Копировать текст группы</button>
@@ -89,7 +96,7 @@ export function LadderViewer(p:Props){
    <div className="viewer-spacer" style={{height:metrics.total}}>
     {indices.map(i=>{const row=rows[i];const selected=p.selectedLine!==null&&p.selectedLine>=row.first&&p.selectedLine<=row.last;return <MeasuredRow key={row.first} index={i} top={metrics.offset(i)} onMeasure={onMeasure} onFocus={()=>setFocused(i)} onBlur={()=>setFocused(v=>v===i?null:v)}>
      <div className="viewer-row" data-mode={p.mode} data-selected={selected}>
-       {p.mode!=="source"&&<div className="viewer-graph-cell"><GraphRow row={row} p={p} folded={folded.has(row.first)} onFold={()=>toggleFold(row.first)}/></div>}
+       {p.mode!=="source"&&<div className="viewer-graph-cell"><GraphRow row={row} p={p} networkNumber={networkNumbers.get(row.first)} folded={folded.has(row.first)} onFold={()=>toggleFold(row.first)}/></div>}
        {p.mode!=="ladder"&&<div className="viewer-source-cell" style={{fontSize:12*p.sourceZoom,lineHeight:Math.ceil(19*p.sourceZoom)+"px"}}>
         {p.snapshot.lines.slice(row.first-1,row.last).map(l=><button type="button" key={l.line} data-source-line={l.line} className="viewer-source-line" data-syntax={l.syntax_class} aria-current={p.selectedLine===l.line?"true":undefined} title={syntaxLabel[l.syntax_class]+" · байты "+l.body_span.start+"–"+l.body_span.end} onClick={()=>p.onSelect(l.line)} onDoubleClick={()=>p.onDetail(l.line)}><span className="viewer-line-number">{l.line}</span><code><SourceText line={l}/></code></button>)}
        </div>}

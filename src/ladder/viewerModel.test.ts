@@ -45,3 +45,20 @@ test("typed terminals group only unclaimed contiguous condition source; no fake 
  set(1,"STR",["#70010"],"Recognized",["RelayBit"]);set(2,"AND-NOT",["#70011"],"Recognized",["RelayBit"]);set(3,"ADD",["M001","1","M002"],"TypedCandidate",["MRegister","DecimalLiteral","MRegister"]);set(4,"STR",["#70012"],"Recognized",["RelayBit"]);set(5,"PART",["2"],"Recognized",["PartNumber"]);set(6,"CMP",["M001","M002"],"TypedCandidate",["MRegister","MRegister"]);set(7,"END",[],"Recognized",[]);set(8,"PLS",["#70020"],"PostEndData",["RelayBit"]);
  const rows=buildViewerRows(v);assert.deepEqual(rows[0],{first:1,last:3,instructionLine:3});assert.deepEqual(rows.find(r=>r.first===6),{first:6,last:6,instructionLine:6});assert.equal(rows.find(r=>r.first===8)?.instructionLine,undefined);assert.equal(rows.some(r=>r.rung),false);assert.deepEqual(rows.flatMap(r=>Array.from({length:r.last-r.first+1},(_,i)=>r.first+i)),[1,2,3,4,5,6,7,8,9]);
 });
+
+import {sourceCondition} from "./sourceNetwork.ts";
+import {layoutCircuit} from "./graphModel.ts";
+import {networkIndex} from "./viewerModel.ts";
+function condition(n:number,m:string,address?:string):ViewerSnapshot["lines"][number]{return {...snapshot(1).lines[0],line:n,mnemonic:m,syntax_class:"Recognized",operands:address?[address]:[],operand_kinds:address?["RelayBit"]:[]};}
+test("source-only series NC and nested branch joins reuse circuit layout",()=>{
+ const expr=sourceCondition([condition(1,"STR","#70010"),condition(2,"AND-NOT","#70011"),condition(3,"STR","#70012"),condition(4,"STR-NOT","#70013"),condition(5,"AND-STR"),condition(6,"OR-STR")]);
+ assert.ok(expr);assert.equal(expr.kind,"or");const layout=layoutCircuit(expr,true);assert.equal(layout.contacts.length,4);assert.equal(layout.contacts.filter(c=>c.normallyClosed).length,2);assert.ok(layout.wires.length>4);
+});
+test("unbalanced branches, missing STR, malformed and gaps fail closed",()=>{
+ assert.equal(sourceCondition([condition(1,"AND","#70010")]),null);assert.equal(sourceCondition([condition(1,"STR","#70010"),condition(2,"STR","#70011")]),null);assert.equal(sourceCondition([condition(1,"STR","#70010"),condition(2,"OR-STR")]),null);assert.equal(sourceCondition([condition(1,"STR","#70010"),condition(3,"AND","#70011")]),null);
+ assert.equal(sourceCondition([{...condition(1,"STR","#70010"),syntax_class:"Malformed"}]),null);
+});
+test("all terminal networks retain source order and no inferred conditions after a terminal",()=>{
+ const v=snapshot(7);v.lines[0]=condition(1,"STR","#70010");v.lines[1]={...v.lines[1],syntax_class:"TypedCandidate",mnemonic:"MOV",operands:["M001","M002"],operand_kinds:["MRegister","MRegister"]};v.lines[2]={...v.lines[1],line:3,mnemonic:"MOV"};v.lines[3]=condition(4,"STR","#70011");v.lines[4]=condition(5,"OUT","#70020");v.rungs=[{number:1,first_line:4,output_line:5,output:70020,inputs:[70011],expression_preview:"",expression_root:0,section:"Unspecified"}];
+ const rows=buildViewerRows(v);assert.deepEqual(networkIndex(v,rows).map(n=>[n.number,n.first,n.mnemonic]),[[1,1,"MOV"],[2,3,"MOV"],[3,4,"OUT"]]);assert.equal(rows[1].first,3);assert.equal(rows[1].last,3);
+});
