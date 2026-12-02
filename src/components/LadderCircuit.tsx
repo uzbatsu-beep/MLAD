@@ -226,9 +226,9 @@ function FunctionTerminal({terminal,x,y,width,height,onSelect,commentForAddress,
    <line x1={x} y1={top} x2={x+width} y2={top} stroke="var(--mlad-border)"/>
    <g role={canEdit?"button":"img"} tabIndex={canEdit?0:undefined} aria-label={o.label+" "+o.value+" "+o.kind} onDoubleClick={canEdit?edit:undefined} onKeyDown={e=>{if(canEdit&&e.key==="F2"){e.preventDefault();edit();}}}>
     <title>{o.label+" · "+o.kind+(comment?" · "+comment:"")}</title><rect x={x+1} y={top+1} width={width-2} height={46} fill="transparent"/>
-    <text x={x+10} y={top+17} fill="var(--mlad-muted)" fontSize={11}>{o.label} · {o.direction==="output"?"D":o.direction==="input"?"S":"P"}</text>
+    <text x={x+10} y={top+17} fill="var(--mlad-muted)" fontSize={11}>{o.label} · {o.kind}</text>
     <text x={x+width-10} y={top+35} textAnchor="end" fill={TEXT} fontFamily="monospace" fontSize={14}>{o.value}</text>
-    {comment&&<text x={x+10} y={top+34} fontSize={10} fill={TEXT}>{Array.from(comment).slice(0,15).join("")}{comment.length>15?"…":""}</text>}
+    {comment&&<text x={x+10} y={top+34} fontSize={10} fill={TEXT}>{Array.from(comment).slice(0,12).join("")}{Array.from(comment).length>12?"…":""}</text>}
    </g>
    {editing===i&&<foreignObject x={x+3} y={top+3} width={width-6} height={40}><input className="viewer-inline-input" aria-label={"Локальный комментарий "+o.value} autoFocus maxLength={200} value={draft} onChange={e=>setDraft(e.target.value)} onBlur={()=>setEditing(null)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();if(onCommitComment?.(o.value,draft))setEditing(null);}else if(e.key==="Escape"){e.preventDefault();setEditing(null);}}}/></foreignObject>}
   </g>;})}

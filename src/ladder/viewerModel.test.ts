@@ -62,3 +62,13 @@ test("all terminal networks retain source order and no inferred conditions after
  const v=snapshot(7);v.lines[0]=condition(1,"STR","#70010");v.lines[1]={...v.lines[1],syntax_class:"TypedCandidate",mnemonic:"MOV",operands:["M001","M002"],operand_kinds:["MRegister","MRegister"]};v.lines[2]={...v.lines[1],line:3,mnemonic:"MOV"};v.lines[3]=condition(4,"STR","#70011");v.lines[4]=condition(5,"OUT","#70020");v.rungs=[{number:1,first_line:4,output_line:5,output:70020,inputs:[70011],expression_preview:"",expression_root:0,section:"Unspecified"}];
  const rows=buildViewerRows(v);assert.deepEqual(networkIndex(v,rows).map(n=>[n.number,n.first,n.mnemonic]),[[1,1,"MOV"],[2,3,"MOV"],[3,4,"OUT"]]);assert.equal(rows[1].first,3);assert.equal(rows[1].last,3);
 });
+
+test("four source patterns reconstruct MOV SUB SHL and serial NC terminals",()=>{
+ for(const [mnemonic,operands,kinds] of [["MOV",["M241","M011"],["MRegister","MRegister"]],["SUB",["65535","M015","M015"],["DecimalLiteral","MRegister","MRegister"]],["SHL",["M015","1","M016"],["MRegister","DecimalLiteral","MRegister"]],["MOV",["65535","M007"],["DecimalLiteral","MRegister"]]] as const){
+  const v=snapshot(4);v.lines[0]=condition(1,"STR","#70010");v.lines[1]=condition(2,"AND-NOT","#70011");v.lines[2]=condition(3,"AND-NOT","#70012");v.lines[3]={...v.lines[3],mnemonic,syntax_class:"TypedCandidate",operands:[...operands],operand_kinds:[...kinds]};
+  const rows=buildViewerRows(v);assert.equal(rows.length,1);assert.equal(rows[0].instructionLine,4);const graph=sourceCondition(v.lines.slice(0,3));assert.ok(graph);assert.equal(layoutCircuit(graph,true).contacts.filter(c=>c.normallyClosed).length,2);
+ }
+});
+test("a branch crossing resource limit or structural barrier does not create a partial graphic",()=>{
+ const v=snapshot(66);for(let i=0;i<65;i++)v.lines[i]=condition(i+1,i===0||i===3?"STR":"AND","#70010");v.lines[65]={...v.lines[65],syntax_class:"TypedCandidate",mnemonic:"MOV",operands:["M001","M002"],operand_kinds:["MRegister","MRegister"]};const rows=buildViewerRows(v);assert.equal(rows.at(-1)?.first,66);
+});

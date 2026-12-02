@@ -61,7 +61,7 @@ export function networkIndex(v:ViewerSnapshot,rows=buildViewerRows(v)):NetworkEn
   const terminal=row.rung?.output_line??row.block?.line??row.instructionLine;
   if(terminal===undefined)continue;
   const l=v.lines[terminal-1];
-  out.push({number:out.length+1,first:row.first,last:row.rung?.output_line??row.block?.end_line??row.last,mnemonic:l.mnemonic??row.block?.kind??"OUT",label:l.operands.join(", ")});
+  out.push({number:out.length+1,first:row.first,last:row.rung?.output_line??(row.block?.example_pattern_recognized?row.block.end_line:row.last),mnemonic:l.mnemonic??row.block?.kind??"OUT",label:l.operands.join(", ")});
  }
  return out;
 }
