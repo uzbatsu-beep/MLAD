@@ -40,3 +40,17 @@ test("YRC1000 R12 expanded grammar has evidence for 15 new shapes, not runtime p
   assert.match(oemManualEntry("BMOV")!.limits,/1–999 байт/);
   assert.match(oemManualEntry("CMP")!.format,/S1,S2$/);
 });
+
+import {catalogMnemonics,instructionDefinition,instructionView,isAddressKind} from "./instructionCatalog.ts";
+import type {ViewerLine} from "./viewerModel.ts";
+test("catalog covers all 35 current grammar mnemonics with distinct evidence and roles",()=>{
+ assert.equal(new Set(catalogMnemonics).size,35);assert.equal(instructionDefinition("constructor"),null);
+ assert.equal(instructionDefinition("CMP")?.ports.some(p=>p.direction==="output"),false);
+ assert.equal(instructionDefinition("BMOV")?.ports[1].label,"n (byte)");assert.equal(instructionDefinition("MUL")?.ports[2].label,"Dn");
+ assert.equal(instructionDefinition("TMR")?.evidence,"ProjectGrammar");assert.equal(instructionDefinition("ADD")?.evidence,"ManualDerived");
+ assert.equal(isAddressKind("DecimalLiteral"),false);
+});
+test("instruction view refuses invalid, truncated and post-END rows",()=>{
+ const l:ViewerLine={line:1,syntax_class:"TypedCandidate",body_span:{start:0,end:12},text:"ADD 2,M001,M002",text_truncated:false,mnemonic:"ADD",operands:["2","M001","M002"],operand_kinds:["DecimalLiteral","MRegister","MRegister"]};
+ assert.equal(instructionView(l)?.operands[2].direction,"output");assert.equal(instructionView({...l,operands:[],operand_kinds:[]}),null);assert.equal(instructionView({...l,text_truncated:true}),null);assert.equal(instructionView({...l,syntax_class:"PostEndData"}),null);assert.equal(instructionView({...l,syntax_class:"Malformed"}),null);
+});

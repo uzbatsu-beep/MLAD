@@ -38,3 +38,10 @@ test("copy uses display text only and reports truncated source",()=>{
  const v=snapshot(3);v.lines[1].text="STR #70025";v.lines[1].text_truncated=true;
  assert.deepEqual(copyDisplayRange(v,1,2),{text:"line\r\nSTR #70025",truncated:true});
 });
+
+test("typed terminals group only unclaimed contiguous condition source; no fake OUT",()=>{
+ const v=snapshot(9);
+ const set=(n:number,mnemonic:string,operands:string[],syntax_class:ViewerSnapshot["lines"][number]["syntax_class"],operand_kinds:ViewerSnapshot["lines"][number]["operand_kinds"])=>Object.assign(v.lines[n-1],{mnemonic,operands,syntax_class,operand_kinds});
+ set(1,"STR",["#70010"],"Recognized",["RelayBit"]);set(2,"AND-NOT",["#70011"],"Recognized",["RelayBit"]);set(3,"ADD",["M001","1","M002"],"TypedCandidate",["MRegister","DecimalLiteral","MRegister"]);set(4,"STR",["#70012"],"Recognized",["RelayBit"]);set(5,"PART",["2"],"Recognized",["PartNumber"]);set(6,"CMP",["M001","M002"],"TypedCandidate",["MRegister","MRegister"]);set(7,"END",[],"Recognized",[]);set(8,"PLS",["#70020"],"PostEndData",["RelayBit"]);
+ const rows=buildViewerRows(v);assert.deepEqual(rows[0],{first:1,last:3,instructionLine:3});assert.deepEqual(rows.find(r=>r.first===6),{first:6,last:6,instructionLine:6});assert.equal(rows.find(r=>r.first===8)?.instructionLine,undefined);assert.equal(rows.some(r=>r.rung),false);assert.deepEqual(rows.flatMap(r=>Array.from({length:r.last-r.first+1},(_,i)=>r.first+i)),[1,2,3,4,5,6,7,8,9]);
+});
