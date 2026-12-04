@@ -42,6 +42,38 @@ pub struct AnalysisSnapshot {
 }
 #[derive(Debug,Clone,Serialize,Deserialize,PartialEq,Eq)]
 #[serde(deny_unknown_fields)]
+pub struct NameBinding {
+    pub address:String,pub kind:String,pub sha:String,pub line:usize,pub slot:usize,
+}
+#[derive(Debug,Clone,Serialize,Deserialize,PartialEq,Eq,Default)]
+#[serde(deny_unknown_fields)]
+pub struct NameConfig {
+    pub iomname_sha256:Option<String>,pub exioname_sha256:Option<String>,
+    pub profile:bool,pub bindings:Vec<NameBinding>,
+}
+impl NameConfig {
+    pub fn validate(&self,controller:ControllerFamily,ioname_sha:Option<&str>)->Result<(),String>{
+        for sha in [&self.iomname_sha256,&self.exioname_sha256].into_iter().flatten(){
+            if !is_sha256(sha){return Err("Некорректный SHA DAT".into())}
+        }
+        if self.profile&&(controller!=ControllerFamily::YRC1000||self.iomname_sha256.is_none()){return Err("Профиль IOMNAME не применим".into())}
+        if self.bindings.len()>1000{return Err("Слишком много привязок имён".into())}
+        let mut addresses=std::collections::BTreeSet::new();
+        for b in &self.bindings{
+            let expected=match b.kind.as_str(){
+                "IONAME.DAT"=>ioname_sha,"IOMNAME.DAT"=>self.iomname_sha256.as_deref(),
+                "EXIONAME.DAT"=>self.exioname_sha256.as_deref(),_=>None,
+            };
+            let a=b.address.as_bytes();
+            let valid=(a.len()==6&&a[0]==b'#'&&a[1..].iter().all(u8::is_ascii_digit)&&a[5]<=b'7'&&crate::compiler::memory::parse_relay(controller,&b.address).is_ok())||
+                (a.len()==4&&a[0]==b'M'&&a[1..].iter().all(u8::is_ascii_digit)&&crate::compiler::memory::parse_register(&b.address).is_ok());
+            if !valid||expected!=Some(b.sha.as_str())||!is_sha256(&b.sha)||b.line==0||b.line>200_000||!(1..=4).contains(&b.slot)||!addresses.insert(&b.address){return Err("Некорректная или дублированная привязка DAT".into())}
+        }
+        Ok(())
+    }
+}
+#[derive(Debug,Clone,Serialize,Deserialize,PartialEq,Eq)]
+#[serde(deny_unknown_fields)]
 pub struct OfflineProject {
     pub format:String,
     pub schema_version:u32,
@@ -49,6 +81,8 @@ pub struct OfflineProject {
     pub ioname:Option<AttachedFile>,
     pub sidecar:Option<AttachedFile>,
     pub analysis:AnalysisSnapshot,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub signal_names:Option<NameConfig>,
 }
 pub fn sha256(bytes:&[u8])->String {hex::encode(Sha256::digest(bytes))}
 fn is_sha256(value:&str)->bool {
@@ -114,11 +148,11 @@ impl OfflineProject {
                 byte_length:doc.original_bytes().len(),line_count:doc.lines.len(),
                 controller:doc.controller,
             },
-            ioname,sidecar,analysis,
+            ioname,sidecar,analysis,signal_names:None,
         }
     }
     pub fn validate(&self,doc:&LosslessDocument)->Result<(),String>{
-        if self.format!=PROJECT_FORMAT || self.schema_version!=PROJECT_VERSION {
+        if self.format!=PROJECT_FORMAT || !(self.schema_version==PROJECT_VERSION&&self.signal_names.is_none()||self.schema_version==2&&self.signal_names.is_some()) {
             return Err("Неподдерживаемая версия offline-проекта; не выполнять автоматическую миграцию".into());
         }
         checked_relative(&self.source.relative_path)?;
@@ -151,6 +185,7 @@ impl OfflineProject {
                 }
             }
         }
+        if let Some(config)=&self.signal_names{config.validate(doc.controller,self.ioname.as_ref().map(|a|a.sha256.as_str()))?;}
         Ok(())
     }
 }
@@ -245,4 +280,10 @@ mod tests{
         m.sidecar=Some(attachment("notes.mlad.json".into(),b"{}"));
         assert!(m.validate(&doc).is_ok());
     }
+}
+
+#[cfg(test)]
+mod name_config_tests{
+ use super::*;
+ #[test] fn profile_and_manual_bindings_validate_exact_hash(){let sha="a".repeat(64);let mut c=NameConfig{profile:true,iomname_sha256:Some(sha.clone()),..Default::default()};assert!(c.validate(ControllerFamily::YRC1000,None).is_ok());assert!(c.validate(ControllerFamily::DX200,None).is_err());c.bindings.push(NameBinding{address:"M001".into(),kind:"IOMNAME.DAT".into(),sha:sha.clone(),line:4,slot:1});assert!(c.validate(ControllerFamily::YRC1000,None).is_ok());c.bindings[0].sha="b".repeat(64);assert!(c.validate(ControllerFamily::YRC1000,None).is_err());}
 }

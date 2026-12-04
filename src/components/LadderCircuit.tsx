@@ -36,9 +36,9 @@ const WIRE="var(--mlad-wire)";
 const TEXT="var(--mlad-text)";
 const SELECTED="var(--mlad-accent)";
 
-function ContactSymbol({ item, ox, oy, selected, onClick, onDoubleClick, readOnly, state, comment, inline, onFindCoil }:{
+function ContactSymbol({ item, ox, oy, selected, onClick, onDoubleClick, readOnly, state, comment, name, inline, onFindCoil }:{
   item:ContactLocation;ox:number;oy:number;selected:boolean;
-  onClick?:()=>void;onDoubleClick?:()=>void;readOnly:boolean;state:LogicState|null;comment?:string;inline?:boolean;onFindCoil?:()=>void;
+  onClick?:()=>void;onDoubleClick?:()=>void;readOnly:boolean;state:LogicState|null;comment?:string;name?:string;inline?:boolean;onFindCoil?:()=>void;
 }) {
   const x=ox+item.x, y=oy+item.y+item.height/2;
   const stroke=state?STATE_COLORS[state]:WIRE;
@@ -60,6 +60,7 @@ function ContactSymbol({ item, ox, oy, selected, onClick, onDoubleClick, readOnl
     }}
     style={{cursor:onDoubleClick?"text":readOnly?"default":"pointer",outline:"none"}}>
     {(comment||onFindCoil)&&<title>{item.relay}{comment?": "+comment:""}{onFindCoil?" · правая кнопка / Shift+F10: найти OUT":""}{comment?" · двойной щелчок: комментарий":""}</title>}
+    {name&&<NameLabel x={x+72} y={y-68} value={name}/>}
     {inline&&comment&&<CommentLabel x={x+72} y={y-55} value={comment}/>}
     <rect x={x+3} y={y-37} width={item.width-6} height={75} rx={7}
       fill={fill} stroke={border} strokeWidth={selected?2.5:1.2}/>
@@ -77,6 +78,9 @@ function ContactSymbol({ item, ox, oy, selected, onClick, onDoubleClick, readOnl
   </g>;
 }
 
+function NameLabel({x,y,value}:{x:number;y:number;value:string}){
+ const chars=Array.from(value);return <text x={x} y={y} fill="var(--mlad-info)" textAnchor="middle" fontSize={10}><title>{value}</title>{chars.slice(0,20).join("")}{chars.length>20?"…":""}</text>;
+}
 function CommentLabel({x,y,value}:{x:number;y:number;value:string}){
   const chars=Array.from(value);const first=chars.slice(0,18).join("");
   const rest=chars.slice(18,36).join("")+(chars.length>36?"…":"");
@@ -101,17 +105,18 @@ export function LadderCircuit({expression,output="",terminal,onSelectTerminal,zo
   const [editing,setEditing]=useState<{kind:"contact";id:string}|{kind:"output"}|null>(null);
   const [commentEdit,setCommentEdit]=useState<string|null>(null);
   const inline=readOnly&&!!onCommitComment;
+  const expanded=inline||!!nameForAddress;
   const result=useMemo(()=>{
-    try{return {layout:layoutCircuit(expression,inline),error:""};}
+    try{return {layout:layoutCircuit(expression,expanded),error:""};}
     catch(e){return {layout:null,error:String(e)};}
-  },[expression,inline]);
+  },[expression,expanded]);
   if (!result.layout) return <div role="alert" style={{color:"var(--mlad-danger)"}}>
     Невозможно построить граф: {result.error}. Исходные данные не изменены.
   </div>;
   const {layout}=result;
   const portHeight=nameForAddress?72:48;
   const terminalHeight=terminal?36+terminal.operands.length*portHeight:0;
-  const ox=55,oy=Math.max(inline?76:43,terminal?(terminalHeight-layout.height)/2+24:0);
+  const ox=55,oy=Math.max(expanded?88:43,terminal?(terminalHeight-layout.height)/2+24:0);
   const cy=oy+layout.height/2;
   const outX=ox+layout.width+(inline?70:86);
   const terminalWidth=240;
@@ -151,7 +156,7 @@ export function LadderCircuit({expression,output="",terminal,onSelectTerminal,zo
         onDoubleClick={!readOnly&&onEditContactAddress?
           ()=>{onSelectContact?.(contact.id);setEditing({kind:"contact",id:contact.id});}:
           inline?()=>setCommentEdit(contact.id):readOnly&&onEditComment?()=>onEditComment(contact.relay):undefined}
-        comment={commentForAddress?.(contact.relay)} inline={inline} onFindCoil={readOnly&&onFindCoil?()=>onFindCoil(contact.relay):undefined}
+        comment={commentForAddress?.(contact.relay)} name={nameForAddress?.(contact.relay)} inline={inline} onFindCoil={readOnly&&onFindCoil?()=>onFindCoil(contact.relay):undefined}
         readOnly={readOnly}/>)}
       {terminal?<>
         <line x1={ox+layout.width} y1={cy} x2={outX} y2={cy} stroke={WIRE} strokeWidth={2}/>
@@ -173,6 +178,7 @@ export function LadderCircuit({expression,output="",terminal,onSelectTerminal,zo
           else if(readOnly&&onEditComment){e.preventDefault();onEditComment(output);}
         }}}>
         {!!commentForAddress?.(output)&&<title>{output}: {commentForAddress(output)}</title>}
+      {nameForAddress?.(output)&&<NameLabel x={outX} y={cy-74} value={nameForAddress(output)??""}/>}
       {inline&&commentForAddress?.(output)&&<CommentLabel x={outX} y={cy-58} value={commentForAddress(output)}/> }
       <rect x={outX-35} y={cy-41} width={70} height={84}
         rx={8} fill={coilFill} stroke={coilState?coilStroke:"transparent"} strokeWidth={1.5}/>
@@ -228,10 +234,10 @@ function FunctionTerminal({terminal,x,y,width,height,portHeight,onSelect,comment
   {terminal.operands.map((o,i)=>{const top=y+36+i*portHeight, address=isAddressKind(o.kind),comment=address?commentForAddress?.(o.value)??"":"",name=address?nameForAddress?.(o.value):undefined;const canEdit=address&&!!commentForAddress&&!!onCommitComment;const edit=()=>{setDraft(comment);setEditing(i);};return <g key={i} data-direction={o.direction}>
    <line x1={x} y1={top} x2={x+width} y2={top} stroke="var(--mlad-border)"/>
    <g role={canEdit?"button":"img"} tabIndex={canEdit?0:undefined} aria-label={o.label+" "+o.value+" "+o.kind} onDoubleClick={canEdit?edit:undefined} onKeyDown={e=>{if(canEdit&&e.key==="F2"){e.preventDefault();edit();}}}>
-    <title>{o.label+" · "+o.kind+(name?" · OEM candidate: "+name:"")+(comment?" · "+comment:"")}</title><rect x={x+1} y={top+1} width={width-2} height={portHeight-2} fill="transparent"/>
+    <title>{o.label+" · "+o.kind+(name?" · DAT name: "+name:"")+(comment?" · "+comment:"")}</title><rect x={x+1} y={top+1} width={width-2} height={portHeight-2} fill="transparent"/>
     <text x={x+10} y={top+17} fill="var(--mlad-muted)" fontSize={11}>{o.label} · {o.kind}</text>
     <text x={x+width-10} y={top+35} textAnchor="end" fill={TEXT} fontFamily="monospace" fontSize={14}>{o.value}</text>
-    {name&&<text x={x+10} y={top+49} fill="var(--mlad-info)" fontSize={12}>{Array.from(name).slice(0,24).join("")}{Array.from(name).length>24?"…":""} *</text>}
+    {name&&<text x={x+10} y={top+49} fill="var(--mlad-info)" fontSize={12}>{Array.from(name).slice(0,24).join("")}{Array.from(name).length>24?"…":""}</text>}
     {comment&&<text x={x+10} y={top+(portHeight===72?64:34)} fontSize={10} fill={TEXT}>{Array.from(comment).slice(0,12).join("")}{Array.from(comment).length>12?"…":""}</text>}
    </g>
    {editing===i&&<foreignObject x={x+3} y={top+3} width={width-6} height={40}><input className="viewer-inline-input" aria-label={"Локальный комментарий "+o.value} autoFocus maxLength={200} value={draft} onChange={e=>setDraft(e.target.value)} onBlur={()=>setEditing(null)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();if(onCommitComment?.(o.value,draft))setEditing(null);}else if(e.key==="Escape"){e.preventDefault();setEditing(null);}}}/></foreignObject>}
