@@ -28,6 +28,7 @@ type Props={
   /** Local annotations only: editing never modifies native CIO addresses. */
   onEditComment?: (address:string)=>void;
   commentForAddress?: (address:string)=>string;
+  nameForAddress?: (address:string)=>string|undefined;
   onCommitComment?: (address:string,value:string)=>boolean;
   onFindCoil?: (address:string)=>void;
 };
@@ -96,7 +97,7 @@ function CommentInput({x,y,value,onCommit,onCancel}:{x:number;y:number;value:str
  */
 export function LadderCircuit({expression,output="",terminal,onSelectTerminal,zoom=1,selectedContactId=null,
   onSelectContact,onEditContactAddress,onEditOutputAddress,
-  readOnly=true,signalValues,fitToWidth=false,onEditComment,commentForAddress,onCommitComment,onFindCoil}:Props) {
+  readOnly=true,signalValues,fitToWidth=false,onEditComment,commentForAddress,nameForAddress,onCommitComment,onFindCoil}:Props) {
   const [editing,setEditing]=useState<{kind:"contact";id:string}|{kind:"output"}|null>(null);
   const [commentEdit,setCommentEdit]=useState<string|null>(null);
   const inline=readOnly&&!!onCommitComment;
@@ -108,7 +109,8 @@ export function LadderCircuit({expression,output="",terminal,onSelectTerminal,zo
     Невозможно построить граф: {result.error}. Исходные данные не изменены.
   </div>;
   const {layout}=result;
-  const terminalHeight=terminal?36+terminal.operands.length*48:0;
+  const portHeight=nameForAddress?72:48;
+  const terminalHeight=terminal?36+terminal.operands.length*portHeight:0;
   const ox=55,oy=Math.max(inline?76:43,terminal?(terminalHeight-layout.height)/2+24:0);
   const cy=oy+layout.height/2;
   const outX=ox+layout.width+(inline?70:86);
@@ -153,7 +155,7 @@ export function LadderCircuit({expression,output="",terminal,onSelectTerminal,zo
         readOnly={readOnly}/>)}
       {terminal?<>
         <line x1={ox+layout.width} y1={cy} x2={outX} y2={cy} stroke={WIRE} strokeWidth={2}/>
-        <FunctionTerminal terminal={terminal} x={outX} y={cy-terminalHeight/2} width={terminalWidth} height={terminalHeight} onSelect={onSelectTerminal} commentForAddress={commentForAddress} onCommitComment={onCommitComment}/>
+        <FunctionTerminal terminal={terminal} x={outX} y={cy-terminalHeight/2} width={terminalWidth} height={terminalHeight} portHeight={portHeight} onSelect={onSelectTerminal} commentForAddress={commentForAddress} nameForAddress={nameForAddress} onCommitComment={onCommitComment}/>
         <line x1={outX+terminalWidth} y1={cy} x2={totalWidth-25} y2={cy} stroke={WIRE} strokeWidth={2}/>
       </>:<>
       <line x1={ox+layout.width} y1={cy} x2={outX-22} y2={cy}
@@ -215,7 +217,7 @@ export function LadderCircuit({expression,output="",terminal,onSelectTerminal,zo
 }
 
 /** Static SVG terminal with typed ports; no runtime EN/ENO or flags. */
-function FunctionTerminal({terminal,x,y,width,height,onSelect,commentForAddress,onCommitComment}:{terminal:SourceTerminal;x:number;y:number;width:number;height:number;onSelect?:()=>void;commentForAddress?:(a:string)=>string;onCommitComment?:(a:string,v:string)=>boolean}){
+function FunctionTerminal({terminal,x,y,width,height,portHeight,onSelect,commentForAddress,nameForAddress,onCommitComment}:{terminal:SourceTerminal;x:number;y:number;width:number;height:number;portHeight:number;onSelect?:()=>void;commentForAddress?:(a:string)=>string;nameForAddress?:(a:string)=>string|undefined;onCommitComment?:(a:string,v:string)=>boolean}){
  const [editing,setEditing]=useState<number|null>(null);
  const [draft,setDraft]=useState("");
  return <g data-terminal={terminal.mnemonic}>
@@ -223,13 +225,14 @@ function FunctionTerminal({terminal,x,y,width,height,onSelect,commentForAddress,
   <g role="button" tabIndex={0} aria-label={terminal.mnemonic+" · исходная инструкция"} onClick={onSelect} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onSelect?.();}}}>
    <rect x={x+1} y={y+1} width={width-2} height={34} fill="transparent"/><text x={x+width/2} y={y+23} textAnchor="middle" fill={TEXT} fontSize={15} fontWeight={600}>{terminal.mnemonic}</text>
   </g>
-  {terminal.operands.map((o,i)=>{const top=y+36+i*48, address=isAddressKind(o.kind),comment=address?commentForAddress?.(o.value)??"":"";const canEdit=address&&!!commentForAddress&&!!onCommitComment;const edit=()=>{setDraft(comment);setEditing(i);};return <g key={i} data-direction={o.direction}>
+  {terminal.operands.map((o,i)=>{const top=y+36+i*portHeight, address=isAddressKind(o.kind),comment=address?commentForAddress?.(o.value)??"":"",name=address?nameForAddress?.(o.value):undefined;const canEdit=address&&!!commentForAddress&&!!onCommitComment;const edit=()=>{setDraft(comment);setEditing(i);};return <g key={i} data-direction={o.direction}>
    <line x1={x} y1={top} x2={x+width} y2={top} stroke="var(--mlad-border)"/>
    <g role={canEdit?"button":"img"} tabIndex={canEdit?0:undefined} aria-label={o.label+" "+o.value+" "+o.kind} onDoubleClick={canEdit?edit:undefined} onKeyDown={e=>{if(canEdit&&e.key==="F2"){e.preventDefault();edit();}}}>
-    <title>{o.label+" · "+o.kind+(comment?" · "+comment:"")}</title><rect x={x+1} y={top+1} width={width-2} height={46} fill="transparent"/>
+    <title>{o.label+" · "+o.kind+(name?" · OEM candidate: "+name:"")+(comment?" · "+comment:"")}</title><rect x={x+1} y={top+1} width={width-2} height={portHeight-2} fill="transparent"/>
     <text x={x+10} y={top+17} fill="var(--mlad-muted)" fontSize={11}>{o.label} · {o.kind}</text>
     <text x={x+width-10} y={top+35} textAnchor="end" fill={TEXT} fontFamily="monospace" fontSize={14}>{o.value}</text>
-    {comment&&<text x={x+10} y={top+34} fontSize={10} fill={TEXT}>{Array.from(comment).slice(0,12).join("")}{Array.from(comment).length>12?"…":""}</text>}
+    {name&&<text x={x+10} y={top+49} fill="var(--mlad-info)" fontSize={12}>{Array.from(name).slice(0,24).join("")}{Array.from(name).length>24?"…":""} *</text>}
+    {comment&&<text x={x+10} y={top+(portHeight===72?64:34)} fontSize={10} fill={TEXT}>{Array.from(comment).slice(0,12).join("")}{Array.from(comment).length>12?"…":""}</text>}
    </g>
    {editing===i&&<foreignObject x={x+3} y={top+3} width={width-6} height={40}><input className="viewer-inline-input" aria-label={"Локальный комментарий "+o.value} autoFocus maxLength={200} value={draft} onChange={e=>setDraft(e.target.value)} onBlur={()=>setEditing(null)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();if(onCommitComment?.(o.value,draft))setEditing(null);}else if(e.key==="Escape"){e.preventDefault();setEditing(null);}}}/></foreignObject>}
   </g>;})}
