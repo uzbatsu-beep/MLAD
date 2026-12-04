@@ -72,3 +72,17 @@ test("four source patterns reconstruct MOV SUB SHL and serial NC terminals",()=>
 test("a branch crossing resource limit or structural barrier does not create a partial graphic",()=>{
  const v=snapshot(66);for(let i=0;i<65;i++)v.lines[i]=condition(i+1,i===0||i===3?"STR":"AND","#70010");v.lines[65]={...v.lines[65],syntax_class:"TypedCandidate",mnemonic:"MOV",operands:["M001","M002"],operand_kinds:["MRegister","MRegister"]};const rows=buildViewerRows(v);assert.equal(rows.at(-1)?.first,66);
 });
+
+// Synthetic source-only regression: typed instruction taints semantic analysis,
+// but the following explicit STR/OUT fragment remains visible as local topology.
+test("recover missing OUT graph after typed terminal without modifying semantic rungs",()=>{
+ const v=snapshot(7);v.lines[0]=condition(1,"STR","#70010");v.lines[1]={...v.lines[1],syntax_class:"TypedCandidate",mnemonic:"SHL",operands:["M001","1","M002"],operand_kinds:["MRegister","DecimalLiteral","MRegister"]};v.lines[2]=condition(3,"STR","#70011");v.lines[3]=condition(4,"OUT","#70020");v.lines[4]=condition(5,"STR-NOT","#70012");v.lines[5]=condition(6,"OUT","#70021");v.rungs=[{number:1,first_line:5,output_line:6,output:70021,inputs:[70012],expression_preview:"",expression_root:0,section:"Unspecified"}];
+ const rows=buildViewerRows(v);assert.deepEqual(rows[1],{first:3,last:4,instructionLine:4,sourceOnlyOut:true});assert.equal(rows[2].rung,v.rungs[0]);assert.equal(v.rungs.length,1);assert.equal(rowAtLine(rows,3),rowAtLine(rows,4));assert.deepEqual(networkIndex(v,rows).map(n=>[n.number,n.first,n.mnemonic]),[[1,1,"SHL"],[2,3,"OUT"],[3,5,"OUT"]]);assert.deepEqual(rows.flatMap(r=>Array.from({length:r.last-r.first+1},(_,i)=>r.first+i)),[1,2,3,4,5,6,7]);
+});
+test("source-only OUT rejects invalid, unbalanced, orphan and post-END prefixes",()=>{
+ const v=snapshot(13);v.lines[0]=condition(1,"STR","#70010");v.lines[1]=condition(2,"STR","#70011");v.lines[2]=condition(3,"OUT","#70020");v.lines[3]=condition(4,"STR","#70012");v.lines[4]={...condition(5,"OUT","#70021"),syntax_class:"Malformed"};v.lines[5]=condition(6,"OUT","#70022");v.lines[6]=condition(7,"STR-NOT","#70013");v.lines[7]=condition(8,"OR","#70014");v.lines[8]=condition(9,"OUT","#70023");v.lines[9]=condition(10,"END");v.lines[10]={...condition(11,"STR","#70015"),syntax_class:"PostEndData"};v.lines[11]={...condition(12,"OUT","#70024"),syntax_class:"PostEndData"};
+ const rows=buildViewerRows(v);assert.deepEqual(rows.filter(r=>r.sourceOnlyOut),[{first:7,last:9,instructionLine:9,sourceOnlyOut:true}]);assert.equal(v.rungs.length,0);
+});
+test("source-only reconstruction does not reuse continuation rows of an existing long graph",()=>{
+ const v=snapshot(70);v.rungs=[{number:1,first_line:1,output_line:66,output:70020,inputs:[70010],expression_preview:"",expression_root:0,section:"Unspecified"}];v.lines[64]=condition(65,"STR","#70010");v.lines[65]=condition(66,"OUT","#70020");v.lines[66]=condition(67,"OUT","#70021");v.lines[67]=condition(68,"STR","#70011");v.lines[68]=condition(69,"OUT","#70022");const rows=buildViewerRows(v);assert.deepEqual(rows.filter(r=>r.sourceOnlyOut),[{first:68,last:69,instructionLine:69,sourceOnlyOut:true}]);assert.equal(rows.filter(r=>r.rung).length,1);
+});
