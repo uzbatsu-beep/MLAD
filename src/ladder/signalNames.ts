@@ -15,8 +15,8 @@ export type NameConfig={iomname_sha256:string|null;exioname_sha256:string|null;p
 export function bindingRecord(records:NameRecord[],b:NameBinding){return records.find(r=>r.kind===b.kind&&r.sha===b.sha&&r.position.line===b.line&&r.position.slot===b.slot&&r.position.label.trim()!=="");}
 export function validBindingAddress(address:string){return /^#[0-9]{4}[0-7]$/.test(address)||/^M[0-9]{3}$/.test(address);}
 export function resolvedNames(records:NameRecord[],bindings:NameBinding[]):Map<string,string>{
- const names=new Map<string,string>();for(const r of records)if(r.address&&r.position.label)names.set(r.address,r.position.label+" [P]");
- for(const b of bindings){const r=bindingRecord(records,b);if(r&&validBindingAddress(b.address))names.set(b.address,r.position.label+" [M]");}
+ const names=new Map<string,string>();for(const r of records)if(r.address&&r.position.label)names.set(r.address,"[P] "+r.position.label);
+ for(const b of bindings){const r=bindingRecord(records,b);if(r&&validBindingAddress(b.address))names.set(b.address,"[M] "+r.position.label);}
  return names;
 }
 export function nameConfig(files:NameFile[],profile:boolean,bindings:NameBinding[]):NameConfig|null{

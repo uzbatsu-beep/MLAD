@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from "react";
 import {filterNames,type NameRecord,type NameKind,type NameBinding} from "../ladder/signalNames.ts";
-export function SignalNamesPanel({records,available,busy,profile,canProfile,onProfile,onDiscover,onLoad,bindings,onBind,onRemove}:{records:NameRecord[];available:NameKind[];busy:boolean;profile:boolean;canProfile:boolean;onProfile:(v:boolean)=>void;onDiscover:()=>void;onLoad:(kind:NameKind)=>void;bindings:NameBinding[];onBind:(record:NameRecord,address:string)=>void;onRemove:(address:string)=>void}){
+export function SignalNamesPanel({records,available,busy,profile,canProfile,onProfile,onDiscover,onLoad,bindings,onBind,onRemove,onDetach}:{records:NameRecord[];available:NameKind[];busy:boolean;profile:boolean;canProfile:boolean;onProfile:(v:boolean)=>void;onDiscover:()=>void;onLoad:(kind:NameKind)=>void;bindings:NameBinding[];onBind:(record:NameRecord,address:string)=>void;onRemove:(address:string)=>void;onDetach:(kind:NameKind)=>void}){
  const [query,setQuery]=useState("");const [hideEmpty,setHideEmpty]=useState(true);const [kind,setKind]=useState<NameKind|"all">("all");
  const [selected,setSelected]=useState<NameRecord|null>(null);const [address,setAddress]=useState("");
  const [top,setTop]=useState(0);const [height,setHeight]=useState(280);const viewport=useRef<HTMLDivElement>(null);
@@ -11,6 +11,7 @@ export function SignalNamesPanel({records,available,busy,profile,canProfile,onPr
  return <section aria-label="Единый каталог имён" style={{display:"grid",gap:8,marginBottom:16}}>
  <h3 style={{margin:0}}>Имена сигналов и регистров · DAT</h3>
  <div style={{display:"flex",gap:6,flexWrap:"wrap"}}><button type="button" disabled={busy} onClick={onDiscover}>Найти DAT рядом с CIOPRG</button>{available.map(k=><button type="button" key={k} disabled={busy} onClick={()=>onLoad(k)}>Подключить {k}</button>)}</div>
+ <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{Array.from(new Set(records.map(r=>r.kind))).map(k=><button type="button" key={k} disabled={busy} onClick={()=>{setSelected(null);onDetach(k);}}>Отключить {k}</button>)}</div>
  <small>Обнаружение не импортирует файлы без подтверждения. Сохраните offline-проект для переноса DAT и ручных привязок. [P] — профиль-кандидат; [M] — ручное назначение, не OEM-верификация.</small>
  <label><input type="checkbox" checked={profile} disabled={!canProfile||busy} onChange={e=>onProfile(e.target.checked)}/> Применить наблюдавшийся профиль IOMNAME YRC1000 (позиционная карта-кандидат, сверено 30/30 позиций)</label>
  <small>Для IONAME и EXIONAME автоматическая карта реле не подтверждена. Пустая позиция не означает отсутствие сигнала. * — профиль-кандидат, не OEM-верификация.</small>

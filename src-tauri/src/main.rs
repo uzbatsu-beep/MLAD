@@ -912,6 +912,33 @@ mod unified_offline_project_ipc_tests {
     }
 
     #[tokio::test]
+    async fn project_v2_roundtrip_revalidates_dat_positions_and_digests(){
+        let root=temporary();
+        let source=root.join("CIOPRG.LST");
+        let iomname=root.join("IOMNAME.DAT");
+        let exioname=root.join("EXIONAME.DAT");
+        let manifest=root.join("cell.mladproj.json");
+        let raw=b"STR #70010\nOUT #70020\nEND\n";
+        let mut rows=vec!["";1000];rows[1]="Synthetic register";
+        let iom=format!("/IOMMAME\n//NAME\n{}\n",rows.join("\n"));
+        let ex=format!("/EXIONAME\n//EXIN\n{}//EXOUT\n{}","Synthetic input,,,\n".to_owned()+&",,,\n".repeat(1023),",,,\n".repeat(1024));
+        std::fs::write(&source,raw).unwrap();std::fs::write(&iomname,&iom).unwrap();std::fs::write(&exioname,&ex).unwrap();
+        let src=source.to_string_lossy().into_owned();let path=manifest.to_string_lossy().into_owned();
+        let family=compiler::memory::ControllerFamily::YRC1000;
+        let config=offline_project::NameConfig{profile:true,iomname_sha256:Some(offline_project::sha256(iom.as_bytes())),exioname_sha256:Some(offline_project::sha256(ex.as_bytes())),bindings:vec![offline_project::NameBinding{address:"#70010".into(),kind:"EXIONAME.DAT".into(),sha:offline_project::sha256(ex.as_bytes()),line:3,slot:1}]};
+        let saved=cmd_save_offline_project(path.clone(),src.clone(),family,offline_project::sha256(raw),None,None,None,None,None,Some(config.clone())).await.unwrap();
+        assert_eq!(saved.project.schema_version,2);
+        let loaded=cmd_open_offline_project(path.clone()).await.unwrap();
+        assert_eq!(loaded.project.signal_names,Some(config.clone()));assert_eq!(loaded.name_files.len(),2);
+        let mut bad=config;bad.bindings[0].slot=2;
+        assert!(cmd_save_offline_project(path.clone(),src,family,offline_project::sha256(raw),None,None,None,None,Some(saved.revision),Some(bad)).await.is_err());
+        std::fs::write(&exioname,ex.replacen("Synthetic input","Changed",1)).unwrap();
+        assert!(cmd_open_offline_project(path).await.is_err());
+        assert_eq!(std::fs::read(&source).unwrap(),raw);assert_eq!(std::fs::read(&iomname).unwrap(),iom.as_bytes());
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[tokio::test]
     async fn project_refuses_renamed_components_unknown_fields_and_changed_digests(){
         let root=temporary();
         let source=root.join("CIOPRG.LST");

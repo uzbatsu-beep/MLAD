@@ -958,7 +958,7 @@ export function NativeWorkspace() {
   }
   async function importIoname(selectedPath:string=ionamePath){
     if(!selectedPath.trim()||ionameBusy||sidecarBusy||projectBusy||busy||nameBusy)return;
-    setIonameBusy(true);setIssue("");setIoname(null);setLinkEntry(null);
+    setIonameBusy(true);setIssue("");setLinkEntry(null);
     try{
       const value=await invoke<IonameReport>("cmd_inspect_ioname",{filePath:selectedPath.trim()});
       setIonamePath(selectedPath);
@@ -976,6 +976,12 @@ export function NativeWorkspace() {
     if(projectRevision)setProjectDirty(true);
   }
   function removeNameBinding(address:string){setNameBindings(old=>old.filter(b=>b.address!==address));if(projectRevision)setProjectDirty(true);}
+  function detachNameFile(kind:NameKind){
+    if(nameBusy||ionameBusy||projectBusy||busy)return;
+    if(kind==="IONAME.DAT"){setIoname(null);setIonamePath("");setLinkEntry(null);}
+    else setNameSession(old=>({...old,files:old.files.filter(f=>f.kind!==kind),profile:kind==="IOMNAME.DAT"?false:old.profile}));
+    setNameBindings(old=>old.filter(b=>b.kind!==kind));if(projectRevision)setProjectDirty(true);
+  }
   function bindIonameLabel(){
     if(!linkEntry||!ioname||!report||sidecarBusy)return;
     const addr=linkAddress.trim().toUpperCase();
@@ -1388,7 +1394,7 @@ export function NativeWorkspace() {
               snapshot={currentViewer} mode={viewerMode} zoom={zoom} sourceZoom={sourceZoom}
               selectedLine={selectedLine} navigationSeq={navigationSeq} onSelect={selectViewerLine} onDetail={line=>void showLine(line,true)}
               onFindCoil={address=>{setOperandQuery(address);setCoilOnly(true);setSearchScope("all");setSubmittedQuery(address);setNavigationMessage("");const hits=findOperandHits(currentViewer,address,true,"all");if(hits.length)navigateViewer(hits[0].line);}}
-              comments={annotations.addresses} rungComments={annotations.rungs} showComments={showComments} oemNames={showOemNames?oemNames:undefined}
+              comments={annotations.addresses} rungComments={annotations.rungs} showComments={showComments} oemNames={showOemNames&&oemNames.size?oemNames:undefined}
               onCommitComment={(address,value)=>{
                 if(sidecarBusy||projectBusy||value.length>200){setIssue("Нельзя сохранить комментарий во время операции с проектом");return false;}
                 persistAnnotations({...annotations,addresses:{...annotations.addresses,[address]:value.trim()}});return true;
@@ -1425,7 +1431,7 @@ export function NativeWorkspace() {
             {!currentViewer&&report.advanced.blocks_truncated&&<p>Предпросмотр блоков ограничен.</p>}
           </div>}
           {tab==="ioname"&&<div style={{flex:1,overflow:"auto",padding:15}}>
-            <SignalNamesPanel key={nameKey} records={records} available={activeNames?.available??[]} busy={nameBusy||ionameBusy||busy||projectBusy} profile={activeNames?.profile??false} canProfile={report.controller==="YRC1000"&&!!activeNames?.files.some(f=>f.kind==="IOMNAME.DAT")} bindings={nameBindings.filter(b=>!!bindingRecord(records,b))} onBind={bindName} onRemove={removeNameBinding} onProfile={profile=>{setNameSession(old=>old.key===nameKey?{...old,profile}:old);if(projectRevision)setProjectDirty(true);}} onDiscover={()=>void discoverNames()} onLoad={kind=>void loadNameCompanion(kind)}/>
+            <SignalNamesPanel key={nameKey} records={records} available={activeNames?.available??[]} busy={nameBusy||ionameBusy||busy||projectBusy} profile={activeNames?.profile??false} canProfile={report.controller==="YRC1000"&&!!activeNames?.files.some(f=>f.kind==="IOMNAME.DAT")} bindings={nameBindings.filter(b=>!!bindingRecord(records,b))} onBind={bindName} onRemove={removeNameBinding} onDetach={detachNameFile} onProfile={profile=>{setNameSession(old=>old.key===nameKey?{...old,profile}:old);if(projectRevision)setProjectDirty(true);}} onDiscover={()=>void discoverNames()} onLoad={kind=>void loadNameCompanion(kind)}/>
             <h3 style={{margin:"0 0 8px"}}>IONAME.DAT · локальные комментарии</h3>
             <p style={{fontSize:12,color:"var(--mlad-warning)"}}>
               IONAME хранит имена I/O по секциям и порядковым позициям. Соответствие

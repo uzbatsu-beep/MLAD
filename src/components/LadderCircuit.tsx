@@ -114,7 +114,7 @@ export function LadderCircuit({expression,output="",terminal,onSelectTerminal,zo
     Невозможно построить граф: {result.error}. Исходные данные не изменены.
   </div>;
   const {layout}=result;
-  const portHeight=nameForAddress?72:48;
+  const portHeight=terminal?.operands.some(o=>isAddressKind(o.kind)&&!!nameForAddress?.(o.value))?72:48;
   const terminalHeight=terminal?36+terminal.operands.length*portHeight:0;
   const ox=55,oy=Math.max(expanded?88:43,terminal?(terminalHeight-layout.height)/2+24:0);
   const cy=oy+layout.height/2;
