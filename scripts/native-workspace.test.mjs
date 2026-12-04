@@ -416,3 +416,7 @@ test("functional source networks reuse neutral LadderCircuit and have unified na
  const viewer=readFileSync("src/components/LadderViewer.tsx","utf8");const circuit=readFileSync("src/components/LadderCircuit.tsx","utf8");
  assert.match(viewer,/expression=\{functional\} terminal=\{terminal\}/);assert.match(circuit,/FunctionTerminal terminal=\{terminal\}/);assert.match(circuit,/!terminal&&signalValues/);assert.match(native,/networks\[number-1\]\?\.first/);assert.match(native,/networks\.slice\(explorerPage\*200/);
 });
+
+test("unclaimed OUT source topology stays distinct from semantic OUT rungs",()=>{
+ const model=readFileSync("src/ladder/viewerModel.ts","utf8");const viewer=readFileSync("src/components/LadderViewer.tsx","utf8");assert.match(model,/sourceOnlyOut/);assert.match(model,/!row\.continuation/);assert.match(viewer,/data-source-only-out="true"/);assert.match(viewer,/expression=\{functional\} output=\{output\}/);assert.match(viewer,/не включена в семантический анализ/);
+});

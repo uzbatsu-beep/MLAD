@@ -158,13 +158,14 @@ export function LadderCircuit({expression,output="",terminal,onSelectTerminal,zo
       </>:<>
       <line x1={ox+layout.width} y1={cy} x2={outX-22} y2={cy}
         stroke={WIRE} strokeWidth={2}/>
-      <g role={(!readOnly&&onEditOutputAddress)||(readOnly&&(onEditComment||inline))?"button":"img"}
-        tabIndex={(!readOnly&&onEditOutputAddress)||(readOnly&&(onEditComment||inline))?0:undefined}
-        aria-label={`OUT ${output}. Двойной щелчок или F2 для изменения адреса`}
+      <g role={onSelectTerminal||(!readOnly&&onEditOutputAddress)||(readOnly&&(onEditComment||inline))?"button":"img"}
+        tabIndex={onSelectTerminal||(!readOnly&&onEditOutputAddress)||(readOnly&&(onEditComment||inline))?0:undefined}
+        onClick={onSelectTerminal}
+        aria-label={`OUT ${output}${readOnly?" · исходная катушка":" · редактируемая катушка"}`}
         style={{cursor:(!readOnly&&onEditOutputAddress)||(readOnly&&(onEditComment||inline))?"text":"default"}}
         onDoubleClick={!readOnly&&onEditOutputAddress?()=>setEditing({kind:"output"}):
           inline?()=>setCommentEdit("output"):readOnly&&onEditComment?()=>onEditComment(output):undefined}
-        onKeyDown={e=>{if(e.key==="F2"){
+        onKeyDown={e=>{if(onSelectTerminal&&(e.key==="Enter"||e.key===" ")){e.preventDefault();onSelectTerminal();return;}if(e.key==="F2"){
           if(!readOnly&&onEditOutputAddress){e.preventDefault();setEditing({kind:"output"});}
           else if(inline){e.preventDefault();setCommentEdit("output");}
           else if(readOnly&&onEditComment){e.preventDefault();onEditComment(output);}

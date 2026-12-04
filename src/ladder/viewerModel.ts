@@ -5,7 +5,7 @@ export type ViewerOperandKind="RelayBit"|"RelayByte"|"RelayWord"|"MRegister"|"De
 export type ViewerLine={line:number;syntax_class:"Recognized"|"TypedCandidate"|"Unsupported"|"Malformed"|"Opaque"|"PostEndData"|"Structural";body_span:ByteSpan;text:string;text_truncated:boolean;mnemonic:string|null;operands:string[];operand_kinds:ViewerOperandKind[]};
 export type ViewerBlock={kind:"Timer"|"Counter"|"GroupCopy";line:number;start_line:number;end_line:number;operands:string[];count_or_enable:string|null;reset:string|null;count_or_enable_inverted:boolean;reset_inverted:boolean;output:string|null;example_pattern_recognized:boolean};
 export type ViewerSnapshot={schema_version:1;identity:SourceIdentity;lines:ViewerLine[];nodes:SemanticNode[];rungs:SemanticRung[];blocks:ViewerBlock[];blocks_truncated:boolean;unsupported_segments:number;analysis_complete:boolean;native_write_allowed:false};
-export type ViewerRow={first:number;last:number;rung?:SemanticRung;block?:ViewerBlock;instructionLine?:number;continuation?:true};
+export type ViewerRow={first:number;last:number;rung?:SemanticRung;block?:ViewerBlock;instructionLine?:number;sourceOnlyOut?:true;continuation?:true};
 export type ViewerMode="ladder"|"split"|"source";
 export function assertViewerSnapshot(v:ViewerSnapshot,id:SourceIdentity,counts:{rungs:number;nodes:number}){
  if(!v||v.schema_version!==1||v.native_write_allowed!==false||!v.identity||
@@ -35,19 +35,23 @@ export function buildViewerRows(v:ViewerSnapshot):ViewerRow[]{
   while(line<=item.last)rows.push({first:line,last:line++,continuation:true});
  }
  while(line<=v.lines.length)rows.push({first:line,last:line++});
- // Associate only contiguous, otherwise unclaimed source conditions with a typed terminal.
- // This is source grouping, never an executable EN relationship or a fabricated OUT.
+ // Recover local source topology for typed terminals and OUT omitted by the
+ // semantic subset. Never promote it to a semantic rung or change analysis.
  const grouped:ViewerRow[]=[];
  for(const row of rows){
   const terminal=v.lines[row.first-1];
-  if(!row.rung&&!row.block&&row.first===row.last&&isTypedTerminal(terminal)){
+  const sourceOut=terminal.syntax_class==="Recognized"&&!terminal.text_truncated&&terminal.mnemonic==="OUT"&&terminal.operands.length===1&&terminal.operand_kinds[0]==="RelayBit"&&/^#?[0-9]{4}[0-7]$/.test(terminal.operands[0]);
+  if(!row.rung&&!row.block&&!row.continuation&&row.first===row.last&&(sourceOut||isTypedTerminal(terminal))){
    let start=grouped.length;
    while(start>0&&grouped.length-start<63){const prev=grouped[start-1];if(prev.rung||prev.block||prev.instructionLine||prev.continuation||prev.first!==prev.last||prev.last!==row.first-(grouped.length-start)-1||!isConditionLine(v.lines[prev.first-1]))break;start--;}
    // A complete local prefix must start with STR/STR-NOT; otherwise keep raw rows.
    const first=start<grouped.length?grouped[start].first:row.first;
    const initial=v.lines[first-1].mnemonic;
-   if(first!==row.first&&(initial==="STR"||initial==="STR-NOT")&&!(start>0&&grouped.length-start===63&&isConditionLine(v.lines[grouped[start-1].last-1]))&&sourceCondition(v.lines.slice(first-1,row.first-1))){grouped.splice(start);grouped.push({first,last:row.last,instructionLine:row.first});continue;}
-   grouped.push({...row,instructionLine:row.first});continue;
+   const preceding=grouped[start-1];
+   const partialPrefix=preceding&&isConditionLine(v.lines[preceding.last-1])&&(grouped.length-start===63||preceding.continuation===true);
+   if(first!==row.first&&(initial==="STR"||initial==="STR-NOT")&&!partialPrefix&&sourceCondition(v.lines.slice(first-1,row.first-1))){grouped.splice(start);grouped.push({first,last:row.last,instructionLine:row.first,...(sourceOut?{sourceOnlyOut:true as const}:{})});continue;}
+   // An orphan OUT without a complete prefix stays a source card, not a coil network.
+   grouped.push(sourceOut?row:{...row,instructionLine:row.first});continue;
   }
   grouped.push(row);
  }
