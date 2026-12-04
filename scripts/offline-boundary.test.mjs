@@ -113,7 +113,26 @@ test("PR26 native and JSON reads use one handle with filesystem identity checks"
   const safe=readFileSync("src-tauri/src/guarded_read.rs","utf8");
   const drafts=readFileSync("src-tauri/src/draft_io.rs","utf8");
   assert.match(rust,/mod guarded_read;/);
-  assert.equal((rust.match(/guarded_read::read_regular\(&selected,/g)||[]).length,2);
+  // Every native reader must use the protected single-handle path. Keep the
+  // inventory explicit; adding a reader requires a deliberate contract review.
+  const readers=[
+    ["read_cioprg_bytes",/guarded_read::read_regular\(&selected,MAX_CIO_FILE_BYTES as usize\)/],
+    ["read_ioname_bytes",/guarded_read::read_regular\(&selected,MAX_IONAME_BYTES as usize\)/],
+    ["cmd_inspect_name_companion",/guarded_read::read_regular\(&selected,4\s*\*\s*1024\s*\*\s*1024\)/],
+  ];
+  for(const [name,guard] of readers){
+    const start=rust.indexOf("async fn "+name+"(");
+    assert.ok(start>=0,"Missing native reader: "+name);
+    const end=rust.indexOf("\n}",start);
+    assert.ok(end>start,"Missing native reader body: "+name);
+    assert.match(rust.slice(start,end),guard,name+" must use guarded read");
+  }
+  assert.equal((rust.match(/guarded_read::read_regular\s*\(/g)||[]).length,readers.length,
+    "Native read inventory changed: review and enumerate every guarded reader");
+  const companion=rust.slice(rust.indexOf("async fn cmd_inspect_name_companion("),rust.indexOf("\n}",rust.indexOf("async fn cmd_inspect_name_companion(")));
+  assert.match(companion,/companion_directory\(&source_path,&expected_sha256\)\.await\?/);
+  assert.match(companion,/matches!\(kind\.as_str\(\),"IOMNAME\.DAT"\|"EXIONAME\.DAT"\)/);
+  assert.match(companion,/dir\.join\(&kind\)/);
   assert.match(drafts,/guarded_read::read_regular_with_identity\(path,MAX_JSON_BYTES\)/);
   assert.match(safe,/GetFileInformationByHandle/);
   assert.match(safe,/FILE_FLAG_OPEN_REPARSE_POINT/);
