@@ -10,7 +10,7 @@ pub fn inspect(kind:&str,bytes:&[u8])->Result<NameFile,String>{
     let text=std::str::from_utf8(bytes).map_err(|_|"Неподтверждённая кодировка DAT; импорт отклонён")?;
     let text=text.strip_prefix('\u{feff}').unwrap_or(text);
     // split_terminator preserves empty physical data lines and discards only the final EOL.
-    let lines:Vec<_>=text.split_terminator('\n').map(|x|x.strip_suffix('\r').unwrap_or(x)).collect();
+    let lines:Vec<_>=text.split_terminator('\n').take(2052).map(|x|x.strip_suffix('\r').unwrap_or(x)).collect();
     let mut entries=Vec::new();
     match kind {
       "IOMNAME.DAT"=>{

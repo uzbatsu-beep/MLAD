@@ -519,7 +519,7 @@ export function NativeWorkspace() {
 
   async function openSource(selectedPath:string=path){
     if(projectRevision){setIssue("Сначала отвяжите проект, чтобы открыть другой CIOPRG.");return;}
-    if(projectBusy){setIssue("Завершите операцию с offline-проектом.");return;}
+    if(projectBusy||nameBusy||ionameBusy){setIssue("Завершите чтение файлов или операцию с offline-проектом.");return;}
     if(projectDirty){setIssue("Проект изменён: сначала сохраните манифест или отвяжите его.");return;}
     if(sidecarBusy) {
       setIssue("Сначала дождитесь завершения чтения/записи sidecar.");
@@ -570,7 +570,7 @@ export function NativeWorkspace() {
       const cached=loadLocalAnnotations(value.source_sha256);
       setAnnotations(cached);
       setSavedSidecarNotes({annotations:cached,bookmarks:[]});
-      setIoname(null);setLinkEntry(null);
+      setIoname(null);setLinkEntry(null);setNameSession({key:"",available:[],files:[],profile:false});
     }catch(error){if(epoch===nativeRequestEpoch.current)setIssue(String(error));}
     finally{if(epoch===nativeRequestEpoch.current)setBusy(false);}
   }
@@ -701,7 +701,7 @@ export function NativeWorkspace() {
   /** Unified open is atomic from UI perspective. Backend verifies all
    *  referenced source/sidecar SHA values before returning the new session. */
   async function openUnifiedProject(){
-    if(projectBusy||busy||sidecarBusy||ionameBusy||!projectPath.trim())return;
+    if(projectBusy||busy||sidecarBusy||ionameBusy||nameBusy||!projectPath.trim())return;
     if(sidecarDirty||projectDirty||editing){
       setIssue("Есть несохранённые изменения проекта или sidecar. Сохраните их либо отмените до открытия другого проекта.");
       return;
@@ -740,7 +740,7 @@ export function NativeWorkspace() {
       setTab("diagram");setJson("");setHits([]);setEditing(null);
       setSourceFilterResult(null);setSourceFilterBusy(false);setSearchBusy(false);
       setAccessResult(null);setAccessBusy(false);setAccessKind("");setAccessSymbol("");
-      setIonamePath(loaded.ioname_path??"");setIoname(loaded.ioname);
+      setIonamePath(loaded.ioname_path??"");setIoname(loaded.ioname);setNameSession({key:"",available:[],files:[],profile:false});
       setLinkEntry(null);setLinkAddress("");
       setSidecarPath(loaded.sidecar_path??loaded.source_path.replace(/\.lst$/i,".mlad.json"));
       setSidecarRevision(loaded.sidecar_revision);
@@ -953,7 +953,7 @@ export function NativeWorkspace() {
     }catch(error){if(nameKeyRef.current===key)setIssue(String(error));}finally{setNameBusy(false);}
   }
   async function importIoname(selectedPath:string=ionamePath){
-    if(!selectedPath.trim()||ionameBusy||sidecarBusy||projectBusy)return;
+    if(!selectedPath.trim()||ionameBusy||sidecarBusy||projectBusy||busy||nameBusy)return;
     setIonameBusy(true);setIssue("");setIoname(null);setLinkEntry(null);
     try{
       const value=await invoke<IonameReport>("cmd_inspect_ioname",{filePath:selectedPath.trim()});
@@ -1401,7 +1401,7 @@ export function NativeWorkspace() {
                   <strong>{b.kind} · L{b.line}–{b.end_line} · {b.operands.join(", ")}</strong>
                   <button type="button" style={btn} onClick={()=>void showLine(b.line)}>К исходнику ↗</button>
                 </div>
-                {overlay?<AdvancedBlockDiagram block={overlay} zoom={blockZoom}
+                {overlay?<AdvancedBlockDiagram block={overlay} zoom={blockZoom} nameForAddress={showOemNames?(a=>oemNames.get(a)):undefined}
                   onEditComment={address=>beginEdit("addresses",address,
                     "Комментарий адреса "+address,annotations.addresses[address]??"")}
                   commentForAddress={address=>annotations.addresses[address]??""}/>:
