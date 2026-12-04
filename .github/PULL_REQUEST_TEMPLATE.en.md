@@ -62,3 +62,19 @@
 - [ ] Documentation updates include RU/EN companions and pass `docs:check`, `i18n_verify.py`, `i18n_semantic_guard.py`. A `MachineDraft` is not automatically reviewed.
 - [ ] For runtime changes, confirm `frontend-build`, Rust, Windows and aggregate `ci-gate` at the exact SHA. The `main` Ruleset currently requires only `frontend-build`.
 - [ ] Preserve `UserSmoke=NOT RUN` and `OEMBench=NOT RUN` without independent evidence. `HSES`/`FTP`, native writer and deployment remain `BLOCKED`.
+
+## Mandatory DEV-01–DEV-06 checks (4 December 2026)
+
+- [ ] DEV-01: feature and regression tests in one focused PR.
+- [ ] DEV-02: existing test contracts reviewed; changes justified, checks not weakened.
+- [ ] DEV-03: executed local Preflight or LOCAL NOT RUN with reason and CI via Draft PR.
+- [ ] DEV-04: failures fixed on the same branch and latest head SHA checked.
+- [ ] DEV-05: all applicable jobs and ci-gate PASS at exact SHA; expected docs-only skips explained. Keep Draft until PASS.
+- [ ] DEV-05: only after Quality Gate mark Ready for review and seek separate owner merge approval.
+- [ ] DEV-06: Windows Preview link, SHA/build ID, checklist and user acceptance result or N/A for docs-only.
+
+Preflight (command / mode / result / NOT RUN reason):
+
+Head SHA and CI links:
+
+Windows Preview and functional acceptance (independent of UserSmoke/OEMBench):

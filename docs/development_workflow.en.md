@@ -158,3 +158,16 @@ Windows baseline: run 46265747526, job 141355207473, Windows Server 2022, 4 CPU,
 | EXE, bytes | 5428736 | 5426688 |
 
 One paired measurement, not a statistical distribution baseline. Cargo cache and build ordering affect EXE build; Windows RSS not measured. Cross-volume access not verified. UserSmoke=NOT RUN, OEMBench=NOT RUN. Do not claim new UI functionality implemented; no release without separate approval.
+
+## Mandatory MLAD development order (4 December 2026)
+
+Owner decision after PR #69: standing rules for all subsequent functional changes and fixes, not a separate roadmap stage. Reuse existing checks instead of creating infrastructure for its own sake.
+
+1. **DEV-01 — Feature implementation.** Product code and positive/negative regression tests in one focused PR.
+2. **DEV-02 — Existing test contract audit.** Before submitting changes, review all affected prior obligations including IPC, file boundaries, docs, UI and security. Never weaken tests to obtain PASS; justify contract changes.
+3. **DEV-03 — Developer Preflight.** When a local environment is available, run the existing `npm run check:ci` for runtime changes or the applicable documented docs-only suite. Otherwise record LOCAL NOT RUN with the reason; never report a plan or static inspection as executed tests. Use working-branch CI via a Draft PR: current validation triggers on pull_request to main and push to main, so opening a Draft PR starts Preflight in this case, without duplicating workflows.
+4. **DEV-04 — GitHub Draft PR.** Work remains in progress until checks finish; fix all observed failures on the same branch. Recheck the new head SHA after each change. Do not present a Draft PR as merge-ready.
+5. **DEV-05 — Quality Gate — PASS.** Runtime changes require successful scope, frontend-build, rust-tests, windows-security and ci-gate on the current head SHA. Docs-only changes may skip heavy jobs only as expected by scope and with successful ci-gate. Failure, cancellation, unexpected skip, missing result or stale SHA blocks Ready for review and merge recommendation. Record SHA, CI links, Preflight mode and limitations, then request explicit owner approval. CI PASS is not merge authorization. Do not change Ruleset or weaken security checks without separate approval.
+6. **DEV-06 — Windows Preview.** For functional runtime PRs provide the available Windows x64 artifact from successful CI with commit SHA/build ID, acceptance checklist and user acceptance result. Docs-only: N/A with reason. WindowsCI does not replace manual UserSmoke or OEMBench; without independent evidence these remain NOT RUN. Reopen any discovered defect and record fix acceptance results.
+
+Distinguish code committed, CI PASS / ready for approval, and functionally accepted. Do not claim completion without evidence. Existing CIOPRG.LST/IONAME.DAT read-only boundaries, native writer, HSES/FTP and deployment BLOCKED remain unchanged.

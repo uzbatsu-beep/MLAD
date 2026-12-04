@@ -61,3 +61,19 @@
 - [ ] Изменения документации выполнены вместе с RU/EN companions и проверены `docs:check`, `i18n_verify.py`, `i18n_semantic_guard.py`. `MachineDraft` не повышен до Reviewed без редакционной проверки.
 - [ ] Для затрагивающего runtime PR проверены `frontend-build`, Rust, Windows и `ci-gate` на точном SHA, а не только обязательный status `frontend-build` Ruleset `main`.
 - [ ] `UserSmoke=NOT RUN` и `OEMBench=NOT RUN` сохранены, если отсутствует независимая запись испытаний. `HSES`/`FTP` и native writer/deployment `BLOCKED`.
+
+## Обязательный контроль DEV-01–DEV-06 (04.12.2026)
+
+- [ ] DEV-01: функционал и регрессионные тесты в одном целевом PR.
+- [ ] DEV-02: аудит существующих тестовых контрактов; изменения обоснованы, проверки не ослаблены.
+- [ ] DEV-03: фактический локальный Preflight или LOCAL NOT RUN с причиной и CI через Draft PR.
+- [ ] DEV-04: ошибки исправлены на текущей ветке, проверен последний head SHA.
+- [ ] DEV-05: все применимые jobs и ci-gate PASS на точном SHA; ожидаемые docs-only skips обоснованы. До PASS PR остаётся Draft.
+- [ ] DEV-05: только после Quality Gate — Ready for review и отдельное согласование владельца на merge.
+- [ ] DEV-06: ссылка Windows Preview, SHA/build ID, чек-лист и результат пользовательской приёмки либо N/A для docs-only.
+
+Preflight (команда / режим / результат / причина NOT RUN):
+
+Head SHA и ссылки на CI:
+
+Windows Preview и функциональная приёмка (отдельно от UserSmoke/OEMBench):
