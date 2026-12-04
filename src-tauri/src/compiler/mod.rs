@@ -2,6 +2,7 @@ pub mod parser;
 pub mod lossless;
 pub mod native_sections;
 pub mod ioname;
+pub mod signal_names;
 pub mod semantic;
 pub mod typed_dataflow;
 pub mod static_access;

@@ -86,3 +86,9 @@ test("source-only OUT rejects invalid, unbalanced, orphan and post-END prefixes"
 test("source-only reconstruction does not reuse continuation rows of an existing long graph",()=>{
  const v=snapshot(70);v.rungs=[{number:1,first_line:1,output_line:66,output:70020,inputs:[70010],expression_preview:"",expression_root:0,section:"Unspecified"}];v.lines[64]=condition(65,"STR","#70010");v.lines[65]=condition(66,"OUT","#70020");v.lines[66]=condition(67,"OUT","#70021");v.lines[67]=condition(68,"STR","#70011");v.lines[68]=condition(69,"OUT","#70022");const rows=buildViewerRows(v);assert.deepEqual(rows.filter(r=>r.sourceOnlyOut),[{first:68,last:69,instructionLine:69,sourceOnlyOut:true}]);assert.equal(rows.filter(r=>r.rung).length,1);
 });
+
+import {nameRecords,filterNames,registerNames} from "./signalNames.ts";
+test("observed IOMNAME profile is explicit, preserves empty slots, never infers I/O addresses",()=>{
+ const entries=Array.from({length:1000},(_,i)=>({section:"//NAME",ordinal:i+1,line:i+3,slot:1,label:i===150||i===999?"SYNTHETIC":""}));
+ const names=nameRecords("IOMNAME.DAT","a".repeat(64),entries,"YRC1000",true);assert.equal(names[150].address,"M150");assert.equal(names[999].address,"M999");assert.equal(filterNames(names,"synthetic",true).length,2);assert.equal(registerNames(names).size,2);assert.equal(registerNames(nameRecords("IOMNAME.DAT","a",entries,"DX200",true)).size,0);assert.equal(registerNames(nameRecords("IOMNAME.DAT","a",entries,"YRC1000",false)).size,0);assert.equal(registerNames(nameRecords("EXIONAME.DAT","a",entries,"YRC1000",true)).size,0);assert.equal(registerNames(nameRecords("IONAME.DAT","a",entries,"YRC1000",true)).size,0);assert.equal(registerNames(nameRecords("IOMNAME.DAT","a",entries.slice(1),"YRC1000",true)).size,0);
+});

@@ -22,6 +22,7 @@ type Props={
   /** Comment-only annotation of a native source operand (not native editing). */
   onEditComment?:(address:string)=>void;
   commentForAddress?:(address:string)=>string;
+  nameForAddress?:(address:string)=>string|undefined;
   /** Display-only zoom; no changes to block data. */
   zoom?:number;
 };
@@ -43,7 +44,7 @@ function stateMarker(state:LogicState,x:number,y:number,name:string){
  */
 export function AdvancedBlockDiagram({block,outputState="UNKNOWN",inputState="UNKNOWN",
   resetState="UNKNOWN",currentValue=null,groupByte=null,onEditField,
-  onEditComment,commentForAddress,zoom=1}:Props) {
+  onEditComment,commentForAddress,nameForAddress,zoom=1}:Props) {
   const [editing,setEditing]=useState<null|"current"|"output"|"source"|"destination"|
     "preset"|"enable"|"count"|"reset">(null);
   const canEdit=!!onEditField;
@@ -192,6 +193,7 @@ export function AdvancedBlockDiagram({block,outputState="UNKNOWN",inputState="UN
           onCancel={()=>setEditing(null)}/>;
       })()}
     </svg>
+    {nameForAddress&&<div style={{display:"flex",flexWrap:"wrap",gap:8,padding:"3px 10px",fontSize:11,color:"var(--mlad-info)"}}>{Array.from(new Set([current,source,output,reset,second])).filter(a=>/^M[0-9]{3}$/.test(a)&&nameForAddress(a)).map(a=><span key={a} title="OEM · профиль-кандидат">{a}: {nameForAddress(a)} *</span>)}</div>}
     {commentForAddress&&<div style={{display:"flex",gap:8,flexWrap:"wrap",padding:"4px 10px",fontSize:11}}>
       {Array.from(new Set([current,source,output,reset].filter(Boolean)))
         .filter(addr=>Boolean(commentForAddress(addr))).map(addr=>

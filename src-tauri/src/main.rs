@@ -424,6 +424,34 @@ async fn read_ioname_bytes(file_path:&str)->Result<Vec<u8>,String>{
     Ok(bytes)
 }
 
+/// Companion names are restricted to the directory of the opened, SHA-bound LST.
+async fn companion_directory(source_path:&str,expected_sha256:&str)->Result<std::path::PathBuf,String>{
+    let path=std::path::Path::new(source_path);
+    if !path.is_absolute(){return Err("Требуется абсолютный путь открытого CIOPRG".into())}
+    let bytes=read_cioprg_bytes(source_path).await?;
+    if offline_project::sha256(&bytes)!=expected_sha256{return Err("CIOPRG изменился; откройте повторно".into())}
+    Ok(path.parent().ok_or("Нет каталога CIOPRG")?.to_path_buf())
+}
+#[tauri::command]
+async fn cmd_discover_name_files(source_path:String,expected_sha256:String)->Result<Vec<String>,String>{
+    let dir=companion_directory(&source_path,&expected_sha256).await?;
+    let mut names=Vec::new();
+    for name in ["IONAME.DAT","IOMNAME.DAT","EXIONAME.DAT"]{
+        if let Ok(meta)=std::fs::symlink_metadata(dir.join(name)){
+            if meta.is_file()&&!guarded_read::is_indirection(&meta){names.push(name.to_string());}
+        }
+    }
+    Ok(names)
+}
+#[tauri::command]
+async fn cmd_inspect_name_companion(source_path:String,expected_sha256:String,kind:String)->Result<compiler::signal_names::NameFile,String>{
+    if !matches!(kind.as_str(),"IOMNAME.DAT"|"EXIONAME.DAT"){return Err("Недопустимый тип сопутствующего файла".into())}
+    let dir=companion_directory(&source_path,&expected_sha256).await?;
+    let selected=dir.join(&kind);
+    let bytes=tokio::task::spawn_blocking(move||guarded_read::read_regular(&selected,4*1024*1024)).await.map_err(|e|e.to_string())??;
+    compiler::signal_names::inspect(&kind,&bytes)
+}
+
 /// Allow only two explicitly supported native *read-only* input types.
 fn validate_native_pick(kind: &str, path: &std::path::Path) -> Result<(), String> {
     if !path.is_absolute() {
@@ -703,6 +731,8 @@ fn main() {
             cmd_load_offline_sidecar,
             cmd_save_offline_sidecar,
             cmd_inspect_ioname,
+            cmd_discover_name_files,
+            cmd_inspect_name_companion,
             cmd_validate_advanced_draft,
             cmd_load_advanced_draft,
             cmd_save_advanced_draft,

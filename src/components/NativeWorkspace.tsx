@@ -13,6 +13,8 @@ import { EngineeringSummary } from "./EngineeringSummary.tsx";
 import { invoke } from "@tauri-apps/api/core";
 import {groupDiagnostics} from "../ladder/diagnosticsModel.ts";
 import {InstructionHelp} from "./InstructionCard.tsx";
+import {SignalNamesPanel} from "./SignalNamesPanel.tsx";
+import {nameRecords,registerNames,type NameFile,type NameKind} from "../ladder/signalNames.ts";
 import "./native-workspace.css";
 
 type Encoding = "Utf8" | "Utf8Bom" | "OpaqueBytes";
@@ -326,6 +328,10 @@ export function NativeWorkspace() {
   const [ioname,setIoname]=useState<IonameReport|null>(null);
   const [ionameQuery,setIonameQuery]=useState("");
   const [ionameBusy,setIonameBusy]=useState(false);
+  const [nameSession,setNameSession]=useState<{key:string;available:NameKind[];files:NameFile[];profile:boolean}>({key:"",available:[],files:[],profile:false});
+  const [nameBusy,setNameBusy]=useState(false);
+  const [showOemNames,setShowOemNames]=useState(true);
+  const [ionamePage,setIonamePage]=useState(0);
   const [annotations,setAnnotations]=useState<Annotations>(blankAnnotations);
   const [openedSourcePath,setOpenedSourcePath]=useState("");
   const [projectPath,setProjectPath]=useState("");
@@ -385,6 +391,11 @@ export function NativeWorkspace() {
   const [sourceZoom,setSourceZoom]=useState(1);
   const [showComments,setShowComments]=useState(true);
   const [explorerPage,setExplorerPage]=useState(0);
+  const nameKey=report?JSON.stringify([openedSourcePath,report.source_sha256,report.controller]):"";
+  const nameKeyRef=useRef(nameKey);nameKeyRef.current=nameKey;
+  const activeNames=nameSession.key===nameKey?nameSession:null;
+  const records=useMemo(()=>[...(ioname?nameRecords("IONAME.DAT",ioname.source_sha256,ioname.entries,report?.controller??"YRC1000",false):[]),...(activeNames?.files??[]).flatMap(file=>nameRecords(file.kind,file.source_sha256,file.entries,report?.controller??"YRC1000",activeNames?.profile??false))],[ioname,activeNames,report?.controller]);
+  const oemNames=useMemo(()=>registerNames(records),[records]);
   const currentViewer=viewer&&report&&viewer.identity.source_sha256===report.source_sha256&&viewer.identity.controller===report.controller?viewer:null;
   useEffect(()=>{
     let active=true;
@@ -483,8 +494,9 @@ export function NativeWorkspace() {
       const label=annotations.ioname[key]??entry.label;
       return !query||label.toLowerCase().includes(query)||
         entry.section.toLowerCase().includes(query)||String(entry.ordinal).includes(query);
-    }).slice(0,300);
+    });
   },[ioname,ionameQuery,annotations.ioname]);
+  useEffect(()=>setIonamePage(0),[ioname,ionameQuery]);
   const diags=useMemo(()=>{
     if(!report)return [];
     return [
@@ -923,6 +935,23 @@ export function NativeWorkspace() {
     persistAnnotations(next);
     cancelEdit();
   }
+  async function discoverNames(){
+    if(!report||!openedSourcePath||nameBusy||busy||projectBusy)return;
+    const key=nameKey;setNameBusy(true);setIssue("");
+    try{const available=await invoke<NameKind[]>("cmd_discover_name_files",{sourcePath:openedSourcePath,expectedSha256:report.source_sha256});
+      if(nameKeyRef.current===key){setNameSession(old=>old.key===key?{...old,available}:{key,available,files:[],profile:false});if(!available.length)setIssue("Сопутствующие DAT не найдены.");}
+    }catch(error){if(nameKeyRef.current===key)setIssue(String(error));}finally{setNameBusy(false);}
+  }
+  async function loadNameCompanion(kind:NameKind){
+    if(!report||!openedSourcePath||nameBusy||busy||projectBusy)return;
+    if(kind==="IONAME.DAT"){await importIoname(openedSourcePath.replace(/[^\\/\\\\]+$/,"IONAME.DAT"));return;}
+    const key=nameKey;setNameBusy(true);setIssue("");
+    try{const file=await invoke<NameFile>("cmd_inspect_name_companion",{sourcePath:openedSourcePath,expectedSha256:report.source_sha256,kind});
+      if(nameKeyRef.current!==key)return;
+      if(file.kind!==kind||file.native_write_allowed!==false||file.entries.length!==(kind==="IOMNAME.DAT"?1000:8192))throw Error("Неверный контракт DAT");
+      setNameSession(old=>({key,available:old.key===key?old.available:[],files:[...(old.key===key?old.files.filter(f=>f.kind!==kind):[]),file],profile:kind==="IOMNAME.DAT"?false:old.key===key&&old.profile}));
+    }catch(error){if(nameKeyRef.current===key)setIssue(String(error));}finally{setNameBusy(false);}
+  }
   async function importIoname(selectedPath:string=ionamePath){
     if(!selectedPath.trim()||ionameBusy||sidecarBusy||projectBusy)return;
     setIonameBusy(true);setIssue("");setIoname(null);setLinkEntry(null);
@@ -1254,6 +1283,7 @@ export function NativeWorkspace() {
                 <span>Текст</span><button type="button" style={btn} aria-label="Уменьшить масштаб текста" onClick={()=>setSourceZoom(z=>Math.max(.7,+(z-.1).toFixed(2)))}>−</button><span>{Math.round(sourceZoom*100)}%</span>
                 <button type="button" style={btn} aria-label="Увеличить масштаб текста" onClick={()=>setSourceZoom(z=>Math.min(2,+(z+.1).toFixed(2)))}>+</button><button type="button" style={btn} onClick={()=>setSourceZoom(1)}>100%</button>
               </div>}
+              <button type="button" style={btn} aria-pressed={showOemNames} onClick={()=>setShowOemNames(v=>!v)}>OEM-имена</button>
               <button type="button" style={btn} aria-pressed={showComments} onClick={()=>setShowComments(v=>!v)}>Комментарии</button>
             </div>}
             {tab==="diagram"&&currentViewer&&<div className="viewer-navigation" aria-label="Навигация Ladder">
@@ -1346,7 +1376,7 @@ export function NativeWorkspace() {
               snapshot={currentViewer} mode={viewerMode} zoom={zoom} sourceZoom={sourceZoom}
               selectedLine={selectedLine} navigationSeq={navigationSeq} onSelect={selectViewerLine} onDetail={line=>void showLine(line,true)}
               onFindCoil={address=>{setOperandQuery(address);setCoilOnly(true);setSearchScope("all");setSubmittedQuery(address);setNavigationMessage("");const hits=findOperandHits(currentViewer,address,true,"all");if(hits.length)navigateViewer(hits[0].line);}}
-              comments={annotations.addresses} rungComments={annotations.rungs} showComments={showComments}
+              comments={annotations.addresses} rungComments={annotations.rungs} showComments={showComments} oemNames={showOemNames?oemNames:undefined}
               onCommitComment={(address,value)=>{
                 if(sidecarBusy||projectBusy||value.length>200){setIssue("Нельзя сохранить комментарий во время операции с проектом");return false;}
                 persistAnnotations({...annotations,addresses:{...annotations.addresses,[address]:value.trim()}});return true;
@@ -1354,7 +1384,7 @@ export function NativeWorkspace() {
               onEditRung={(line,output)=>{const key=rungKey(line,output);beginEdit("rungs",key,"Комментарий Network L"+line,annotations.rungs[key]??"");}}
               renderBlock={b=>{
                 const overlay=toReadOnlyAdvanced(b);
-                return overlay?<AdvancedBlockDiagram block={overlay} zoom={zoom}
+                return overlay?<AdvancedBlockDiagram block={overlay} zoom={zoom} nameForAddress={showOemNames?(a=>oemNames.get(a)):undefined}
                   onEditComment={address=>beginEdit("addresses",address,"Комментарий адреса "+address,annotations.addresses[address]??"")}
                   commentForAddress={showComments?(address=>annotations.addresses[address]??""):undefined}/>:<div style={{color:"var(--mlad-warning)"}}>Граф не построен: топология не подтверждена.</div>;
               }}/>:<div style={{padding:16}}>{viewerError?<><p role="alert">{viewerError}</p><button type="button" style={btn} onClick={()=>setViewerRetry(v=>v+1)}>Повторить</button><button type="button" style={btn} onClick={()=>setTab("source")}>Детальный исходник</button></>:<p>Подготовка полного снимка Ladder и исходника…</p>}</div>}
@@ -1383,7 +1413,8 @@ export function NativeWorkspace() {
             {!currentViewer&&report.advanced.blocks_truncated&&<p>Предпросмотр блоков ограничен.</p>}
           </div>}
           {tab==="ioname"&&<div style={{flex:1,overflow:"auto",padding:15}}>
-            <h3 style={{margin:"0 0 8px"}}>IONAME.DAT · просмотр и локальные комментарии</h3>
+            <SignalNamesPanel key={nameKey} records={records} available={activeNames?.available??[]} busy={nameBusy||ionameBusy||busy||projectBusy} profile={activeNames?.profile??false} canProfile={report.controller==="YRC1000"&&!!activeNames?.files.some(f=>f.kind==="IOMNAME.DAT")} onProfile={profile=>setNameSession(old=>old.key===nameKey?{...old,profile}:old)} onDiscover={()=>void discoverNames()} onLoad={kind=>void loadNameCompanion(kind)}/>
+            <h3 style={{margin:"0 0 8px"}}>IONAME.DAT · локальные комментарии</h3>
             <p style={{fontSize:12,color:"var(--mlad-warning)"}}>
               IONAME хранит имена I/O по секциям и порядковым позициям. Соответствие
               //IN или //OUT конкретному адресу #XXXXX здесь не подтверждено.
@@ -1403,10 +1434,11 @@ export function NativeWorkspace() {
                 placeholder="Поиск по секции, позиции или имени"
                 style={{...field,width:"100%",boxSizing:"border-box",marginBottom:8}}/>
               <div style={{fontSize:12,color:"var(--mlad-muted)",marginBottom:7}}>
-                Показано {filteredIoname.length} записей (макс. 300 на экране).
+                Найдено {filteredIoname.length} записей · страница {ionamePage+1} из {Math.max(1,Math.ceil(filteredIoname.length/300))}.
                 {ioname.entries_truncated&&" Объём файла превышает лимит безопасного предпросмотра."}
               </div>
-              {filteredIoname.map(entry=>{
+              <div style={{display:"flex",gap:6}}><button type="button" disabled={ionamePage===0} onClick={()=>setIonamePage(p=>p-1)}>←</button><button type="button" disabled={(ionamePage+1)*300>=filteredIoname.length} onClick={()=>setIonamePage(p=>p+1)}>→</button></div>
+              {filteredIoname.slice(ionamePage*300,(ionamePage+1)*300).map(entry=>{
                 const key=ionameKey(entry);
                 const label=annotations.ioname[key]??entry.label;
                 return <div key={key} style={{display:"flex",gap:8,alignItems:"center",
