@@ -9,7 +9,17 @@
 
 - PR #50: утверждена Roadmap v5.
 - PR #51: Semantic Core v2, source identity, версионированный IPC, инженерная сводка.
-- PR #52: согласована концепция UI, D16–D20; новый UI ещё не реализован.
+- PR #52: концепция UI согласована.
+- PR #62: UI Foundation.
+- PR #63: Engineering Workspace.
+- PR #64: Ladder Viewer v3.
+- PR #65: Navigation.
+- PR #66: OEM instruction catalog.
+- PR #67: Unified Network Rendering.
+- PR #68: OUT rendering recovery.
+- PR #69: DAT/NAM integration.
+- PR #70: Development order.
+- PR #71 — кандидат, не слит; не входит в Unreleased runtime.
 
 ## v0.5.0-rc.10-unified-offline — 2026-11-20
 
