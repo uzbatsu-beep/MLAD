@@ -15,9 +15,9 @@
 | V5-02 | #51 | Semantic Core v2 | Инвентаризация, AST/IR, source spans, контракты, без дублирования парсера. |
 | V5-03 | TBD | Controller Profiles v2 | Диалекты, firmware, адресные пространства, evidence. |
 | V5-04 | TBD | Signal Index | Ключи адресов, READ/WRITE/UNKNOWN, исходные ссылки, snapshot identity. |
-| V5-05 | TBD | UI Foundation | Токены дизайна, темы, палитры и сохранение настроек. |
-| V5-06 | TBD | Engineering Workspace | Оболочка IDE, layout registry, панели, вкладки, переключение и сохранение компоновок. |
-| V5-07 | TBD | Ladder Viewer v3 | Виртуализированное многоцепное поле, масштаб, блоки, UNKNOWN, переходы. |
+| V5-05 | #62 | UI Foundation | Токены дизайна, темы, палитры и сохранение настроек. |
+| V5-06 | #63 | Engineering Workspace | Оболочка IDE, layout registry, панели, вкладки, переключение и сохранение компоновок. |
+| V5-07 | #64–69 | Ladder Viewer v3 | Виртуализированное многоцепное поле, масштаб, блоки, UNKNOWN, переходы. |
 | V5-08 | TBD | Signal Inspector | Карточка из общего индекса, G2 Windows Preview по отдельному согласию. |
 | V5-09 | TBD | Cross Reference v2 | Фильтры ролей и двусторонние переходы. |
 | V5-10 | TBD | Dependency Graph | Потенциальные связи с provenance и unknown-барьерами. |
@@ -262,3 +262,23 @@ V5-06 и первый видимый результат V5-07 объединен
 ### V5-07.C — Signal Names & DAT/NAM Integration (04.12.2026)
 
 Функциональный пакет: обнаружение трёх DAT рядом с открытым SHA-bound CIOPRG, явное подключение, строгий read-only разбор наблюдавшихся IOMNAME (/IOMMAME, //NAME, 1000 строк) и EXIONAME (8192 позиции), виртуализированный общий браузер и поиск/пустые позиции, отдельные OEM-имена и комментарии в функциональных блоках. Опциональный профиль-кандидат YRC1000 IOMNAME: строка 3 → M000; только после явного выбора, 30/30 выборочно подтверждённых позиций не означают полную верификацию. Для IONAME/EXIONAME автоматическая адресация запрещена. IOMNAME/EXIONAME — текущий сеанс, без изменения манифеста/sidecar; ручные связи предыдущего IONAME сохраняются как локальные комментарии. Полный Signal Index, переносимые независимые ручные связи, расширение профилей и Cross Reference — остаются открыты. DEF-UN-01 CI PASS, повторная ручная приёмка открыта. Native write/deployment BLOCKED.
+
+## Проверенный срез реализации — 05.12.2026
+
+Сверено 05.12.2026: main `154b8cd7f94c9992f3aab1e17f37b4c593d80533`, PR #70 merged, [CI main PASS](https://github.com/uzbatsu-beep/MLAD/actions/runs/47377344502). PR #71 открыт (Draft), head `61bd62d6ddc3b06d689b1a44d0bbe523bdf8fdc5`, [CI PASS 5/5](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974); [Windows Preview](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974/artifacts/15860889182) доступен, ручная приёмка NOT RUN. Последний опубликованный release — rc.10, не содержит этих изменений.
+
+| ID | PR | Scope | Git |
+| --- | --- | --- | --- |
+| V5-05 | #62 | UI Foundation | merged |
+| V5-06 | #63 | Engineering Workspace | merged |
+| V5-07 | #64 | Ladder Viewer v3 | merged |
+| V5-07.A | #65 | Navigation | merged |
+| V5-07.B | #66 | OEM instruction catalog | merged |
+| V5-07.B.1 | #67 | Unified Network Rendering | merged |
+| DEF-UN-01 | #68 | OUT rendering recovery | merged |
+| V5-07.C | #69 | DAT/NAM integration | merged |
+| DEV-01–06 | #70 | Development order | merged |
+| V5-07.C | #71 | Portable DAT / manual bindings | Draft, CI PASS |
+| V5-08 | — | Signal Inspector & Cross Reference | Не начат |
+
+Приёмка V5-07.C открыта; V5-08 после неё. Утверждённые требования не изменены.

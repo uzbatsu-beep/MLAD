@@ -16,9 +16,9 @@ Strategy C approved 26 November 2026. Stable IDs V5-01…15; indicative PR numbe
 | V5-02 | #51 | Semantic Core v2 | Inventory, AST/IR, source spans, contracts, no duplicate parser. |
 | V5-03 | TBD | Controller Profiles v2 | Dialects, firmware, address spaces, evidence. |
 | V5-04 | TBD | Signal Index | Address keys, READ/WRITE/UNKNOWN, source references, snapshot identity. |
-| V5-05 | TBD | UI Foundation | Design tokens, themes, palettes and persisted settings. |
-| V5-06 | TBD | Engineering Workspace | IDE shell, layout registry, panels, tabs, layout switching and persistence. |
-| V5-07 | TBD | Ladder Viewer v3 | Virtualized multi-rung canvas, zoom, blocks, UNKNOWN, navigation. |
+| V5-05 | #62 | UI Foundation | Design tokens, themes, palettes and persisted settings. |
+| V5-06 | #63 | Engineering Workspace | IDE shell, layout registry, panels, tabs, layout switching and persistence. |
+| V5-07 | #64–69 | Ladder Viewer v3 | Virtualized multi-rung canvas, zoom, blocks, UNKNOWN, navigation. |
 | V5-08 | TBD | Signal Inspector | Shared-index inspector, G2 Windows preview subject to separate approval. |
 | V5-09 | TBD | Cross Reference v2 | Role filters and bidirectional navigation. |
 | V5-10 | TBD | Dependency Graph | Potential dependencies with provenance and unknown barriers. |
@@ -263,3 +263,23 @@ After the 12/12 Windows acceptance, the owner found adjacent STR/OUT displayed s
 ### V5-07.C — Signal Names & DAT/NAM Integration (4 December 2026)
 
 Functional package: discover three DAT files beside the opened SHA-bound CIOPRG, explicit attachment, strict read-only parsing of observed IOMNAME (/IOMMAME, //NAME, 1000 rows) and EXIONAME (8192 positions), virtual shared browser, search/empty filter, separate OEM names and comments on functional blocks. Opt-in YRC1000 IOMNAME candidate profile: line 3 → M000; 30/30 sampled positions are not full verification. No automatic IONAME/EXIONAME relay mapping. IOMNAME/EXIONAME are session-only; manifest/sidecar unchanged; existing IONAME manual associations remain local comments. Full Signal Index, portable independent manual bindings, other profile mappings and Cross Reference remain open. DEF-UN-01 CI PASS, repeat manual acceptance open. Native write/deployment BLOCKED.
+
+## Verified delivery checkpoint — 2026-12-05
+
+Verified 5 December 2026: main `154b8cd7f94c9992f3aab1e17f37b4c593d80533`, PR #70 merged, [main CI PASS](https://github.com/uzbatsu-beep/MLAD/actions/runs/47377344502). PR #71 open (Draft), head `61bd62d6ddc3b06d689b1a44d0bbe523bdf8fdc5`, [CI PASS 5/5](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974); [Windows Preview](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974/artifacts/15860889182) available, manual acceptance NOT RUN. Latest published release is rc.10, which excludes these changes.
+
+| ID | PR | Scope | Git |
+| --- | --- | --- | --- |
+| V5-05 | #62 | UI Foundation | merged |
+| V5-06 | #63 | Engineering Workspace | merged |
+| V5-07 | #64 | Ladder Viewer v3 | merged |
+| V5-07.A | #65 | Navigation | merged |
+| V5-07.B | #66 | OEM instruction catalog | merged |
+| V5-07.B.1 | #67 | Unified Network Rendering | merged |
+| DEF-UN-01 | #68 | OUT rendering recovery | merged |
+| V5-07.C | #69 | DAT/NAM integration | merged |
+| DEV-01–06 | #70 | Development order | merged |
+| V5-07.C | #71 | Portable DAT / manual bindings | Draft, CI PASS |
+| V5-08 | — | Signal Inspector & Cross Reference | Not started |
+
+V5-07.C acceptance remains open; V5-08 follows acceptance. Existing requirements remain unchanged.
