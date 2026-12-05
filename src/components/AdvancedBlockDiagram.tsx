@@ -193,7 +193,7 @@ export function AdvancedBlockDiagram({block,outputState="UNKNOWN",inputState="UN
           onCancel={()=>setEditing(null)}/>;
       })()}
     </svg>
-    {nameForAddress&&<div style={{display:"flex",flexWrap:"wrap",gap:8,padding:"3px 10px",fontSize:11,color:"var(--mlad-info)"}}>{Array.from(new Set([current,source,output,reset,second])).filter(a=>/^M[0-9]{3}$/.test(a)&&nameForAddress(a)).map(a=><span key={a} title="OEM · профиль-кандидат">{a}: {nameForAddress(a)} *</span>)}</div>}
+    {nameForAddress&&<div style={{display:"flex",flexWrap:"wrap",gap:8,padding:"3px 10px",fontSize:11,color:"var(--mlad-info)"}}>{Array.from(new Set([current,source,output,reset,second])).filter(a=>nameForAddress(a)).map(a=><span key={a} title="DAT · [P] профиль-кандидат / [M] ручная привязка">{a}: {nameForAddress(a)}</span>)}</div>}
     {commentForAddress&&<div style={{display:"flex",gap:8,flexWrap:"wrap",padding:"4px 10px",fontSize:11}}>
       {Array.from(new Set([current,source,output,reset].filter(Boolean)))
         .filter(addr=>Boolean(commentForAddress(addr))).map(addr=>

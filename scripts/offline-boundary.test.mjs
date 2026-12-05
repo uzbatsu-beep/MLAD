@@ -118,7 +118,7 @@ test("PR26 native and JSON reads use one handle with filesystem identity checks"
   const readers=[
     ["read_cioprg_bytes",/guarded_read::read_regular\(&selected,MAX_CIO_FILE_BYTES as usize\)/],
     ["read_ioname_bytes",/guarded_read::read_regular\(&selected,MAX_IONAME_BYTES as usize\)/],
-    ["cmd_inspect_name_companion",/guarded_read::read_regular\(&selected,4\s*\*\s*1024\s*\*\s*1024\)/],
+    ["read_name_companion",/guarded_read::read_regular\(&selected,4\s*\*\s*1024\s*\*\s*1024\)/],
   ];
   for(const [name,guard] of readers){
     const start=rust.indexOf("async fn "+name+"(");
@@ -132,7 +132,8 @@ test("PR26 native and JSON reads use one handle with filesystem identity checks"
   const companion=rust.slice(rust.indexOf("async fn cmd_inspect_name_companion("),rust.indexOf("\n}",rust.indexOf("async fn cmd_inspect_name_companion(")));
   assert.match(companion,/companion_directory\(&source_path,&expected_sha256\)\.await\?/);
   assert.match(companion,/matches!\(kind\.as_str\(\),"IOMNAME\.DAT"\|"EXIONAME\.DAT"\)/);
-  assert.match(companion,/dir\.join\(&kind\)/);
+  assert.match(companion,/read_name_companion\(&dir,&kind\)\.await/);
+  assert.match(rust,/let selected=dir\.join\(kind\)/);
   assert.match(drafts,/guarded_read::read_regular_with_identity\(path,MAX_JSON_BYTES\)/);
   assert.match(safe,/GetFileInformationByHandle/);
   assert.match(safe,/FILE_FLAG_OPEN_REPARSE_POINT/);
