@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against SECURITY.md -->
-> **Language / Язык:** [English](SECURITY.en.md) · [Русский](SECURITY.ru.md) · [Original](SECURITY.md)
+> **Language / Язык:** [English](SECURITY.en.md) · [Original](SECURITY.md)
 >
 > **Safety:** This policy is not a manufacturer certification, penetration-test report or permission to operate equipment. When the translation and the original disagree, the original and the applicable OEM documents take precedence.
 

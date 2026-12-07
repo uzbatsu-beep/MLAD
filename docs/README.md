@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](README.ru.md) · [English](README.en.md) · [Original / Исходный текст](README.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](README.md) · [English](README.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 # MLAD — техническая документация

@@ -1,5 +1,5 @@
 <!-- machine-generated draft; editorial review required. -->
-> **English** · [Русский](CHANGELOG.ru.md) · [English](CHANGELOG.en.md) · [Original / Оригинал](CHANGELOG.md)
+> **English** · [English](CHANGELOG.en.md) · [Original / Оригинал](CHANGELOG.md)
 
 # MLAD — changelog
 

@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against cioprg_lst_spec.md -->
-> **Language / Язык:** [English](cioprg_lst_spec.en.md) · [Русский](cioprg_lst_spec.ru.md) · [Original](cioprg_lst_spec.md)
+> **Language / Язык:** [English](cioprg_lst_spec.en.md) · [Original](cioprg_lst_spec.md)
 >
 > **Evidence:** Language review against the MLAD source, **not** independent OEM controller verification. Native `CIOPRG.LST`/`IONAME.DAT` stay read-only; HSES/FTP/native writer/deployment remain **BLOCKED**; OEMBench **NOT RUN**.
 
@@ -173,3 +173,5 @@ The `TypedCandidate` layer is distinct from executable `Instruction` and `Unsupp
 ## Next native-grammar verification phase (after PR #29)
 
 [Roadmap v3](roadmap.en.md) and the [proposed parser corpus PR #31](implementation_plan.en.md) require synthetic edge cases for `//$M`, `PART/END`, post-END data, unknown/opaque spans and exact source ranges. Actual private exports must only be handled through authorized [fixture intake](controller_fixture_intake.en.md) and must not be published. None of this enables a native writer.
+
+The legacy JSON input without `#` is only a compatibility format. Repeated `OUT` assignments are errors. The lossless parser distinguishes syntactically valid `END` from `//ALARMN` and `//MESSAGEN` data markers; subsequent content is non-executable `PostEndSection`, `PostEndData` or `PostEndOpaque`, not additional Ladder instructions.

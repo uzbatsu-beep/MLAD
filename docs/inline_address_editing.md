@@ -1,72 +1,74 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](inline_address_editing.ru.md) · [English](inline_address_editing.en.md) · [Original / Исходный текст](inline_address_editing.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](inline_address_editing.md) · [English](inline_address_editing.en.md)
+> Русская редакция: ранее EditorialPass; [исходная ревизия](https://github.com/uzbatsu-beep/MLAD/blob/2548fd4d5bc3c502f918f12bfb86dec3e848c586/docs/inline_address_editing.md).
 <!-- MLAD-I18N:NAV:END -->
+
+> **Безопасность:** править адреса можно **только в независимых JSON-черновиках**. `CIOPRG.LST` и `IONAME.DAT` — только чтение; HSES/FTP/native writer/deployment — **BLOCKED**. Ручные Windows WebView2 UserSmoke и OEMBench остаются **NOT RUN** без независимых доказательств.
 
 > **Актуальный продуктовый контекст (21.11.2026):** `main` `9fcd11d61856c8a559d9acf3c77bd662ad814dfe`, Windows pre-release `v0.5.0-rc.10-unified-offline`. Текущую границу функций фиксирует [аудит Git](repository_audit_2026-11-21.md). Оригинальные `CIOPRG.LST` и `IONAME.DAT` read-only, offline-метаданные отдельны; `UserSmoke=NOT RUN`, `OEMBench=NOT RUN`, native writer и `HSES`/`FTP` — `BLOCKED`.
 
-# Inline editing of operand addresses — merged PR #8
+# Редактирование адресов операндов прямо на схеме — объединённый PR #8
 
-> **Статус и применимость:** этот документ описывает соответствующее функциональное подмножество и доказательства, собранные до/по PR #21; он **не** означает, что весь проект остановился на PR #21. Актуальный `main` после [PR #29](https://github.com/uzbatsu-beep/MLAD/pull/29) и независимые уровни CI/UserSmoke/OEM: [project_status.md](project_status.md). Не выводить разрешение на native writer, HSES или исполнение скана из описанной здесь спецификации.
+> **Статус и применимость:** описано ограниченное подмножество и доказательства до/по PR #21; это **не** значит, что вся разработка завершилась на PR #21. Актуальный `main` после [PR #29](https://github.com/uzbatsu-beep/MLAD/pull/29) и уровни CI/UserSmoke/OEM отражены в [project_status.md](project_status.md). Спецификация **не** разрешает native writer, HSES или исполнение скана на роботе.
 
-**Status (18.11.2026):** PR #8 merged; изменение **самого адреса** допускается только в JSON-черновиках. В Native Workspace PR #16 двойной щелчок редактирует лишь **локальный комментарий**, не адрес в оригинальном CIOPRG.LST или IONAME.DAT.
+**Статус (18.11.2026):** PR #8 объединён; изменение **самого адреса** разрешено **только в JSON-черновиках**. В Native Workspace после PR #16 двойной щелчок может менять лишь **локальный комментарий**, но **не адрес оригинального CIOPRG.LST или IONAME.DAT**.
 
-## User workflow
+## Сценарий работы пользователя
 
-In the **Graph Editor** or **TMR/CNT/GSTR/GOUT** draft tab, double-click a displayed operand address (or focus a selectable diagram element and press **F2**) to edit **in place**.
+В **Graph Editor** либо отдельной вкладке черновика **TMR/CNT/GSTR/GOUT** дважды щёлкнуть по отображаемому адресу операнда (или сфокусировать выбираемый элемент диаграммы и нажать **F2**), чтобы изменить значение **на месте**.
 
-- **Enter** — validate syntax and save the new value to the corresponding independent JSON draft.
-- **Esc** or click outside — cancel changes; the original value remains.
-- **Invalid input** — remains in the editor with an error message; no project mutation.
-- **Single click** — preserves previous selection behavior.
-- Editing the ordinary graph contact/OUT participates in existing **Undo/Redo** history.
-- Editing an advanced block invalidates that block's prior offline sample, returning its display to **UNKNOWN** until a manual test step is performed.
+- **Enter** — проверить синтаксис и записать новое значение в **отдельный JSON-черновик**.
+- **Esc** или щелчок вне редактора — отменить изменение; сохраняется старое значение.
+- **Некорректный ввод** — поле остаётся открытым с сообщением; проект не изменяется на этом шаге.
+- **Одинарный щелчок** — сохраняет обычное поведение выделения.
+- Изменение обычного контакта/OUT в Graph Workspace включается в историю **Undo/Redo**.
+- Изменение Advanced-блока делает старую офлайн-пробу недействительной; до следующего ручного шага её результат возвращается к **UNKNOWN**.
 
-### Editable labels
+### Редактируемые подписи
 
-| Workspace | Editable label | Format |
+| Рабочая область | Поле | Формат |
 |---|---|---|
-| Graph editor | NO/NC contact relay | `#XXXXX` (five decimal digits, bit 0–7) |
-| Graph editor | OUT coil | `#XXXXX` |
-| TMR | Start input (only for a simple single-contact condition) | `#XXXXX` |
-| TMR | Current register | `M000..M559` |
-| TMR | Preset, literal or M register | `0..65535` or `M000..M999` |
-| TMR | OUT coil | `#XXXXX` |
-| CNT | Count C / Reset R (only for simple single-contact expressions) | `#XXXXX` |
-| CNT | Current register / preset / OUT | Same as TMR |
-| GSTR/GOUT | Source byte and destination byte | `#XXXX0` (8 bits starting at bit 0) |
+| Graph editor | Адрес контакта NO/NC | `#XXXXX` (пять десятичных цифр, бит 0–7) |
+| Graph editor | Катушка OUT | `#XXXXX` |
+| TMR | Вход запуска (только простое условие из одного контакта) | `#XXXXX` |
+| TMR | Регистр текущего значения | `M000..M559` |
+| TMR | Уставка: число или M-регистр | `0..65535` либо `M000..M999` |
+| TMR | Катушка OUT | `#XXXXX` |
+| CNT | Count C / Reset R (только простые одно-контактные выражения) | `#XXXXX` |
+| CNT | Current / preset / OUT | Как для TMR |
+| GSTR/GOUT | Исходный и целевой байтовые адреса | `#XXXX0` (8 бит, начиная с бита 0) |
 
-More complex AND/OR start/count/reset expressions continue to be edited using the contact-expression editor below the diagram; the displayed expression is **never** replaced with a single relay by a double-click.
+Сложные AND/OR-условия запуска, счёта и сброса редактируются **в отдельном редакторе дерева контактов** под схемой. Двойной щелчок **никогда** не должен заменять всё дерево одним битом.
 
-## Validation and safety
+## Проверка и безопасность
 
-Frontend performs a small syntax check to reject malformed inputs *before* modifying the draft. The existing **Rust controller-specific validator** is then invoked by the editor to check legal ranges and relay class for DX100, DX200 or YRC1000. An address that passes frontend syntax validation can still fail controller-specific validation; the Rust diagnostic should be used to resolve it.
+Frontend выполняет **ограниченную синтаксическую проверку** до изменения черновика. После этого редактор вызывает **контроллерозависимый Rust-валидатор**, который учитывает диапазоны и классы реле для выбранного DX100, DX200 или YRC1000. Текст адреса может пройти фронтенд, но оказаться недопустимым в данном поколении: следует устранить ошибку по Rust-диагностике.
 
-A double-click has **no access** to network I/O. Edited JSON is not a Yaskawa program, not an `*.LST` file, and not a permit to write or deploy to a robot.
+Двойной щелчок **не даёт доступа к сети**. Изменённый JSON — не программа Yaskawa, не файл `*.LST` и не разрешение на запись/загрузку в робот.
 
-In **Просмотр CIOPRG.LST**, all diagrams remain **read-only**: no editing callback is provided to either the Ladder or Advanced SVG diagram. The original backup's source bytes and SHA-256 are not modified.
+В **Просмотр CIOPRG.LST** все схемы остаются **только для чтения**: ни Ladder SVG, ни Advanced SVG не получают callback редактирования. Байты исходной резервной копии и её SHA-256 не изменяются.
 
-## Windows preview regression checklist
+## Регрессионный сценарий Windows preview
 
-1. With two or more graph rungs, double-click one NO contact, change `#20010` to `#70011`, press Enter. Confirm only that contact changes and the selected rung remains visible.
-2. Press Undo then Redo. Verify both transitions.
-3. Double-click the OUT label, enter a valid `#XXXXX` and confirm.
-4. Enter an invalid bit index `#70018`; the editor should show an inline error without writing that value.
-5. Press Escape after editing a contact; the original value must remain.
-6. Add a TMR and double-click `M011`, preset and OUT labels. Verify the corresponding fields change. `M560` must be rejected as a current register.
-7. Add a CNT and verify simple C and R contact addresses can be changed independently. Preserve the two-port architecture.
-8. Add GSTR/GOUT. Edit source/destination byte addresses. A nonaligned `#20011` must be rejected.
-9. Trigger an offline test and then change a relevant block operand. The previous result must return to UNKNOWN; no stale green state should be shown.
-10. Open a genuine `CIOPRG.LST` in the inspector. A double click there must **not** create an input field or modify the native file.
+1. Создать не менее двух графических цепей. Двойным щелчком выбрать NO, заменить `#20010` на `#70011`, нажать Enter. Должен измениться **только этот контакт**, выбранная цепь остаётся видна.
+2. Нажать Undo, затем Redo, подтвердить оба перехода.
+3. Дважды щёлкнуть по OUT, задать допустимый `#XXXXX` и подтвердить.
+4. Ввести недопустимый индекс бита `#70018`: поле показывает ошибку, значение в проект **не записывается на этом шаге**.
+5. Нажать Escape после редактирования контакта: старый адрес должен остаться.
+6. Добавить TMR, дважды щёлкнуть по `M011`, уставке и OUT; проверить соответствующие поля. `M560` должен быть отклонён как current-регистр.
+7. Добавить CNT; простые входы C и R должны изменяться независимо, **два порта сохраняются**.
+8. Добавить GSTR/GOUT и изменить исходный/целевой байтовые адреса. Невыровненный `#20011` должен отклоняться.
+9. Выполнить офлайн-тест, затем изменить операнд: предыдущее состояние блока возвращается к UNKNOWN, **не остаётся ложным зелёным**.
+10. Открыть настоящий **образец-копию** `CIOPRG.LST` в Inspector; двойной щелчок **не** должен создавать поле ввода либо изменять native-файл.
 
-For vendor-native backups, **always use a preserved copy**. Record model, firmware, source SHA-256 and source encoding; never edit the System Ladder on the robot as part of this test.
-
+Для резервных копий производителя **всегда использовать сохранённую копию**. Записывать модель, firmware, SHA-256 источника и кодировку. Не редактировать System Ladder действующего робота как часть такого теста.
 
 ## Известные ограничения и отложенные улучшения
 
-- **Только синтаксис в первом шаге:** например `#XXXXX` может быть корректным текстом, но недопустимым классом или диапазоном в выбранном поколении; Rust-проверка после записи возвращает диагностику, но черновик может сохранить некорректный адрес для исправления.
-- Для **сложных** условий TMR/CNT из нескольких контактов нужно редактировать дерево выражения в панели; инлайн-замена всего дерева одиночным контактом запрещена.
-- `Undo/Redo` в текущей реализации есть у Graph Workspace; отдельная полноценная история изменений `*.advanced.json` пока не реализована.
-- Автоматические тесты проверяют форматы, но реальную работу фокуса и double-click в WebView2 следует подтвердить ручным Windows smoke test.
-- Контроллерный профиль нужно проверить отдельно: фронтенд-валидация не должна становиться основанием для записи в физический робот.
+- **На первом этапе проверяется только синтаксис.** Например, `#XXXXX` формально корректен, но класс или диапазон может быть запрещён для выбранного поколения. Rust после изменения возвращает диагностику; **черновик иногда может сохранить некорректный адрес**, чтобы пользователь его исправил. Успех frontend не означает допуск к оборудованию.
+- Для **сложных** условий TMR/CNT из нескольких контактов редактировать дерево выражения в панели; inline-замена всего условия одним контактом запрещена.
+- `Undo/Redo` реализован у Graph Workspace; полноценная отдельная история изменений `*.advanced.json` пока **не** реализована.
+- Автотесты проверяют форматы, но поведение фокуса и double-click **в WebView2** требует ручного Windows smoke test.
+- Семейство и конфигурацию контроллера проверяют отдельно; frontend-валидация **не** разрешает запись в реальный робот.
 
 См. [architecture.md](architecture.md) и [development_workflow.md](development_workflow.md).

@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](project_status.ru.md) · [English](project_status.en.md) · [Original / Исходный текст](project_status.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](project_status.md) · [English](project_status.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 # MLAD — фактическое состояние

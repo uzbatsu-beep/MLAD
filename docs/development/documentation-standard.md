@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](documentation-standard.ru.md) · [English](documentation-standard.en.md) · [Original / Исходный текст](documentation-standard.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](documentation-standard.md) · [English](documentation-standard.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 # Стандарт документации и Engineering Excellence
@@ -39,7 +39,7 @@
 
 ## 3. RU/EN и автоматические проверки
 
-Оригинал авторитетен; RU source-aligned, EN companion с явным статусом. Сохранять команды, ссылки, технические идентификаторы и отрицательные утверждения. Проверять локальные ссылки, heading parity, code fences, review inventory. Новые источники регистрировать в [translation coverage](../translation_coverage.md); редакторский статус не является OEM-верификацией. CI docs-only не означает runtime PASS.
+Единственный авторитетный документ — `*.md` (предпочтительно русский); `*.en.md` — английский перевод с явным статусом. Отдельные русские копии не создаются. Смешанные исторические источники сохраняются до редакционной сверки, машинный перевод не заменяет оригинал. Сохранять команды, ссылки, технические идентификаторы и отрицательные утверждения. Проверять локальные ссылки, heading parity, code fences, review inventory. Новые источники регистрировать в [translation coverage](../translation_coverage.md); редакторский статус не является OEM-верификацией. CI docs-only не означает runtime PASS.
 
 ## 4. Engineering Excellence
 

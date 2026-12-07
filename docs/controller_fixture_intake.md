@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](controller_fixture_intake.ru.md) · [English](controller_fixture_intake.en.md) · [Original / Исходный текст](controller_fixture_intake.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](controller_fixture_intake.md) · [English](controller_fixture_intake.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 > **Актуальная граница достоверности (21.11.2026):** `main` `9fcd11d61856c8a559d9acf3c77bd662ad814dfe` и Windows pre-release `v0.5.0-rc.10-unified-offline`. Сверяйте данную техническую спецификацию с [актуальным аудитом Git](repository_audit_2026-11-21.md); прежние статусы PR и parser относятся к своим датам. Native write и `HSES`/`FTP` — `BLOCKED`; `UserSmoke=NOT RUN`, `OEMBench=NOT RUN`. Не следует из документа OEM подтверждения работы на контроллере.

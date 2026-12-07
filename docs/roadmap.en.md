@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:AI-assisted English draft, technical editorial review still required -->
-> **English** · [Русский](roadmap.ru.md) · [English](roadmap.en.md) · [Original / Оригинал](roadmap.md)
+> **English** · [English](roadmap.en.md) · [Original / Оригинал](roadmap.md)
 > **Translation review:** AI-assisted; compare with Russian source and OEM evidence.
 
 # MLAD — Roadmap v5.0: Engineering Workbench

@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against cioprg_lossless_parser.md -->
-> **Language / Язык:** [English](cioprg_lossless_parser.en.md) · [Русский](cioprg_lossless_parser.ru.md) · [Original](cioprg_lossless_parser.md)
+> **Language / Язык:** [English](cioprg_lossless_parser.en.md) · [Original](cioprg_lossless_parser.md)
 >
 > **Boundary:** Exact-byte source inspection is **not** a verified native compiler. `CIOPRG.LST`/`IONAME.DAT` read-only, HSES/FTP/native writer/deployment **BLOCKED**, OEMBench **NOT RUN**.
 

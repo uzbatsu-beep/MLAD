@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](PULL_REQUEST_TEMPLATE.ru.md) · [English](PULL_REQUEST_TEMPLATE.en.md) · [Original / Исходный текст](PULL_REQUEST_TEMPLATE.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](PULL_REQUEST_TEMPLATE.md) · [English](PULL_REQUEST_TEMPLATE.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 ## Что изменено
@@ -58,7 +58,7 @@
 
 - [ ] Сверены текущий `main`, GitHub Releases и исходный SHA с [аудитом Git](../docs/repository_audit_2026-11-21.md); не использовать исторические названия PR как актуальную очередь.
 - [ ] Локальные `*.mlad.json` и `*.mladproj.json` не попали в коммит (включая backup); `CIOPRG.LST`/`IONAME.DAT` остаются read-only.
-- [ ] Изменения документации выполнены вместе с RU/EN companions и проверены `docs:check`, `i18n_verify.py`, `i18n_semantic_guard.py`. `MachineDraft` не повышен до Reviewed без редакционной проверки.
+- [ ] Изменения документации выполнены в основном документе и английском переводе и проверены `docs:check`, `i18n_verify.py`, `i18n_semantic_guard.py`. `MachineDraft` не повышен до Reviewed без редакционной проверки.
 - [ ] Для затрагивающего runtime PR проверены `frontend-build`, Rust, Windows и `ci-gate` на точном SHA, а не только обязательный status `frontend-build` Ruleset `main`.
 - [ ] `UserSmoke=NOT RUN` и `OEMBench=NOT RUN` сохранены, если отсутствует независимая запись испытаний. `HSES`/`FTP` и native writer/deployment `BLOCKED`.
 

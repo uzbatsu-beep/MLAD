@@ -1,5 +1,5 @@
 <!-- Generated en companion for docs/roadmap_v2_archive.md; review required. -->
-> **English** · [Русский](roadmap_v2_archive.ru.md) · [English](roadmap_v2_archive.en.md) · [Original / Оригинал](roadmap_v2_archive.md)
+> **English** · [English](roadmap_v2_archive.en.md) · [Original / Оригинал](roadmap_v2_archive.md)
 > **Translation review / Проверка:** machine-generated draft — verify engineering claims against the original and OEM manuals.
 > **MLAD safety invariants:** `CIOPRG.LST` and `IONAME.DAT` are strictly **read-only**. FTP/HSES, live I/O, native writer and robot deployment remain **BLOCKED**. Passing `WindowsCI` does **not** imply `UserSmoke=PASS` or `OEMBenchVerified`: both remain **NOT RUN** unless independently documented. Machine translation requires source and Yaskawa manual review.
 

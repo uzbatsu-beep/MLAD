@@ -1,37 +1,41 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](advanced_blocks.ru.md) · [English](advanced_blocks.en.md) · [Original / Исходный текст](advanced_blocks.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](advanced_blocks.md) · [English](advanced_blocks.en.md)
+> Русская редакция: ранее EditorialPass; [исходная ревизия](https://github.com/uzbatsu-beep/MLAD/blob/2548fd4d5bc3c502f918f12bfb86dec3e848c586/docs/advanced_blocks.md).
 <!-- MLAD-I18N:NAV:END -->
+
+> **Границы:** перевод инженерной справки MLAD, не подтверждённой на физическом контроллере. `CIOPRG.LST` и `IONAME.DAT` только для чтения; моделирование OFFLINE не является live I/O. HSES/FTP/native writer/deployment **BLOCKED**; OEMBench **NOT RUN**.
 
 > **Актуальная граница достоверности (21.11.2026):** `main` `9fcd11d61856c8a559d9acf3c77bd662ad814dfe` и Windows pre-release `v0.5.0-rc.10-unified-offline`. Сверяйте данную техническую спецификацию с [актуальным аудитом Git](repository_audit_2026-11-21.md); прежние статусы PR и parser относятся к своим датам. Native write и `HSES`/`FTP` — `BLOCKED`; `UserSmoke=NOT RUN`, `OEMBench=NOT RUN`. Не следует из документа OEM подтверждения работы на контроллере.
 
-# Yaskawa Advanced CIO Instructions — PR #5, актуализация после PR #21
+# Расширенные инструкции CIO Yaskawa — PR #5, актуализация после PR #21
 
-> **Статус и применимость:** этот документ описывает соответствующее функциональное подмножество и доказательства, собранные до/по PR #21; он **не** означает, что весь проект остановился на PR #21. Актуальный `main` после [PR #29](https://github.com/uzbatsu-beep/MLAD/pull/29) и независимые уровни CI/UserSmoke/OEM: [project_status.md](project_status.md). Не выводить разрешение на native writer, HSES или исполнение скана из описанной здесь спецификации.
+> **Статус и применимость:** документ описывает соответствующее функциональное подмножество и доказательства, собранные до/по PR #21. Он **не** означает, что проект остановился на PR #21. Состояние `main` после [PR #29](https://github.com/uzbatsu-beep/MLAD/pull/29) и независимые проверки — в [project_status.md](project_status.md). По этой спецификации нельзя разрешать native writer, HSES или исполнение реального скана.
 
-**Status (18.11.2026):** manufacturer-referenced *typed offline blocks* + basic deterministic test models + read-only native source recognition; current UI displays **all** blocks and supports JSON-only inline address editing. **NOT a native compiler, hardware-test approval, or full firmware emulator.**
+**Статус 18.11.2026:** реализованы *типизированные офлайн-блоки* на основе описаний производителя, простые детерминированные тестовые модели и распознавание отдельных native-инструкций **только при чтении**. UI показывает **все** блоки и допускает изменение адресов **только в JSON-проекте**. Это **не** компилятор нативных CIOPRG, не допуск к аппаратным тестам и не полный эмулятор firmware.
 
-Scope: DX100, DX200, YRC1000. Source protocol and run-time details may differ by application, firmware, robot configuration and installed options. The controller profile is mandatory.
+**Область:** DX100, DX200, YRC1000. Синтаксис исходника и исполнение могут различаться в зависимости от приложения, прошивки, конфигурации робота и опций. Выбор профиля контроллера обязателен.
 
-## Evidence and vendor manual traceability
+## Источники и прослеживаемость руководств
 
-| Check | DX100 | DX200 | YRC1000 |
+| Проверка | DX100 | DX200 | YRC1000 |
 |---|---|---|---|
 | TMR | RE-CKI-A453 §12.2.12 | RE-CKI-A465 §12.2.12 | RE-CKI-A467 §12.2.12 |
 | CNT | RE-CKI-A453 §12.2.13 | RE-CKI-A465 §12.2.13 | RE-CKI-A467 §12.2.13 |
 | GSTR/GOUT | RE-CKI-A453 §12.2.14 | RE-CKI-A465 §12.2.14 | RE-CKI-A467 §12.2.14 |
-| Addresses | Model-specific table (docs/typed_memory_model.md) | Model-specific table | Model-specific table |
-| Basic platform editor supports these commands | Concurrent I/O manual | Concurrent I/O manual | YRC1000 Ladder Editor manual HW1483388 §1.3.3 |
+| Адреса | Таблица семейства ([typed_memory_model.md](typed_memory_model.md)) | Таблица семейства | Таблица семейства |
+| Поддержка команд в базовом редакторе | Concurrent I/O manual | Concurrent I/O manual | YRC1000 Ladder Editor HW1483388 §1.3.3 |
 
-Direct sources:
-- [DX100 Concurrent I/O RE-CKI-A453 / Yaskawa manual](https://gab.wallawalla.edu/~ralph.stirling/classes/engr480/docs/Motoman/dx100_concurrent_io_155491-1CD.0.pdf), printed pages 12-11, 12-12, 12-13.
-- [DX200 Concurrent I/O RE-CKI-A465 / manual scan](https://www.scribd.com/document/627793162/165294-1CD-DX200-OPTIONS-CONCURRENT-IO), printed pages 12-11 to 12-15.
+Первоисточники, указанные в исходной документации:
+
+- [DX100 Concurrent I/O RE-CKI-A453 / Yaskawa manual](https://gab.wallawalla.edu/~ralph.stirling/classes/engr480/docs/Motoman/dx100_concurrent_io_155491-1CD.0.pdf), печатные страницы 12-11, 12-12, 12-13.
+- [DX200 Concurrent I/O RE-CKI-A465 / manual scan](https://www.scribd.com/document/627793162/165294-1CD-DX200-OPTIONS-CONCURRENT-IO), печатные страницы 12-11–12-15.
 - [YRC1000 Concurrent I/O RE-CKI-A467 / manual scan](https://www.scribd.com/document/573345245/Concurrent), §12.2.12–14.
 - [Official YRC1000 Ladder Editor, HW1483388](https://www.motoman.com/getmedia/7DCAB851-59B3-4698-97FB-AE39E45FD106/179482-1CD).
 - [Official DX100 concurrent I/O errors](https://knowledge.motoman.com/hc/en-us/articles/23034743161623-DX100-ERROR-MESSAGE-LIST).
 - [Official DX200 concurrent I/O errors](https://knowledge.motoman.com/hc/en-us/articles/23007466545175-DX200-ERROR-MESSAGE-LIST).
 - [Official YRC1000 concurrent I/O errors](https://knowledge.motoman.com/hc/en-us/articles/23034250104087-YRC1000-ERROR-MESSAGE-LIST).
 
-### Exact source-backed contracts
+### Контракты, выведенные из указанных источников
 
 #### TMR — 12.2.12
 
@@ -41,14 +45,14 @@ TMR M010,100
 OUT #70100
 ```
 
-- Current value `M000..M559`.
-- Preset: decimal `0..65535` or register `M000..M999`, interpreted as unsigned 16-bit value.
-- Clock unit **100 ms** per count: `100 → 10.0 s`. The vendor instruction is ON-delay.
-- With start **OFF**, the current value is reloaded from preset and TMR contact is OFF.
-- With start **ON**, current value decreases each 100 ms until 0; TMR contact then ON. Held ON until start goes OFF.
-- Device power-on resets timer; extra details around changing register presets, value 0 and scan timing require bench confirmation.
+- Регистр **текущего значения**: `M000..M559`.
+- **Уставка**: десятичная константа `0..65535` либо регистр `M000..M999`; интерпретация как беззнакового 16-битного значения.
+- Квант времени: **100 мс** на единицу счёта; `100 → 10.0 s`. Документированная команда является таймером с задержкой включения (ON-delay).
+- При входе запуска **OFF** текущее значение загружается из уставки, контакт TMR выключен.
+- При входе **ON** значение уменьшается каждые 100 мс до нуля, затем контакт TMR включается и остаётся включённым, пока вход запуска не перейдёт в OFF.
+- При подаче питания таймер сбрасывается. Поведение при изменении регистровой уставки, нулевом значении и детали реального порядка сканирования требуют стендовой проверки.
 
-The offline helper `TimerState::tick(start,preset)` takes **one explicit 100 ms tick**. It does not run wall-clock time or open any hardware connection. Missing input values in the expression evaluator produce UNKNOWN.
+Офлайн-помощник `TimerState::tick(start,preset)` выполняет **ровно один явно вызванный шаг по 100 мс**. Он не запускает реальный таймер и не соединяется с оборудованием. При неизвестных входах вычислитель возвращает UNKNOWN.
 
 #### CNT — 12.2.13
 
@@ -59,13 +63,13 @@ CNT M020,3
 OUT #70110
 ```
 
-- **Two independent Boolean inputs**, C for count and R for reset; don't collapse them into a single enable.
-- Current value `M000..M559`. Preset: decimal `0..65535` or M000..M999.
-- **Rising OFF→ON edge of C** decrements the current value by 1 while R is OFF.
-- R=ON reloads preset and turns counter contact OFF, and has priority over simultaneous C.
-- Current=0 makes CNT contact ON; stays ON until reset, subsequent count edges must not wrap below zero.
-- Device power-on resets counter. If reset is released while C stays high, no extra artificial rising edge is generated by our model.
-- The test helper `CounterState::scan(count,reset,preset)` simulates exactly **one input sample/scan** with explicit states. It does not model real controller scan time.
+- **Два независимых булевых входа:** C — счёт, R — сброс. Их нельзя объединять в один сигнал разрешения.
+- Текущее значение в `M000..M559`; уставка — `0..65535` или M000..M999.
+- По **положительному фронту C (OFF→ON)** при R=OFF текущее значение уменьшается на 1.
+- При R=ON значение перезагружается из уставки, контакт CNT выключен; R имеет приоритет даже при одновременном C.
+- При достижении нуля контакт CNT становится ON и остаётся ON до сброса. Дополнительные фронты C не должны приводить к переполнению вниз от нуля.
+- Подача питания сбрасывает счётчик. Если R сброшен, пока C остаётся ON, локальная модель не создаёт искусственный дополнительный фронт C.
+- Тестовый помощник `CounterState::scan(count,reset,preset)` моделирует **одну явно заданную выборку входов/один условный scan**. Это не модель времени реального контроллерного цикла.
 
 #### GSTR / GOUT — 12.2.14
 
@@ -74,66 +78,66 @@ GSTR #20010
 GOUT #00010
 ```
 
-- **Paired instructions**, never assume that GSTR alone writes anything or that GOUT is legal without a matching GSTR.
-- Each operand is a **byte group of eight relays**, starting at bit 0: format `#XXXX0`.
-- First instruction supplies one source byte; second directs the same eight bits to destination byte.
-- The operation is **not** eight independent freely schedulable BOOL outputs. Byte-group destination overlap with any individual OUT is diagnosed.
-- `group_copy(byte)` is an identity in a *mock offline memory model*. It is NOT an HSES/PLC write.
-- Same source/destination address legality depends on selected controller and relay class. An address being in range is not equivalent to hardware writable.
+- Это **парные команды**. Нельзя считать, что одиночный GSTR что-либо записывает, либо что GOUT допустим без соответствующего GSTR.
+- Каждый операнд — **байтовая группа из восьми реле**, начинающаяся с бита 0: `#XXXX0`.
+- Первая команда задаёт исходный байт, вторая переносит те же восемь бит в байт назначения.
+- Это **не** восемь независимых выходов BOOL с произвольным порядком исполнения. Совпадение диапазона группового назначения с отдельным `OUT` диагностируется как конфликт.
+- `group_copy(byte)` — операция тождественного копирования в *фиктивной офлайн-модели памяти*, **НЕ** запись через HSES/PLC.
+- Допустимость адресов зависит от семейства и класса реле. Попадание в адресный диапазон **не** означает право записи в оборудование.
 
-### Additional manufacturer diagnostics
+### Дополнительные диагностические сообщения производителя
 
-Errors 4040 (duplicate OUT/GOUT/register writer), 4100 (reused current register), 4150 (unpaired GSTR/GOUT), 4220 (more than 100 TMR/CNT/arithmetic instructions) and 4230 (TMR/CNT syntax) are represented in conservative validation. **The 100-instruction budget includes arithmetic and potentially existing protected program sections that MLAD cannot inventory.** The editor warns near the budget; it does not claim remaining capacity.
+Консервативная проверка учитывает ошибки **4040** (повторное назначение OUT/GOUT или запись в регистр), **4100** (повторное использование регистра текущего значения), **4150** (непарные GSTR/GOUT), **4220** (превышение 100 инструкций TMR/CNT/арифметики) и **4230** (синтаксис TMR/CNT). **Бюджет 100 инструкций включает арифметику и, возможно, уже существующие защищённые части программы, которые MLAD не может полностью инвентаризировать.** Редактор предупреждает о приближении к пределу, но не обещает доступный резерв.
 
-## Architecture and file-safety separation
+## Разделение архитектуры и безопасности файлов
 
-1. `src-tauri/src/compiler/advanced.rs` — typed JSON block DTOs and checkers; deterministic offline `TimerState`, `CounterState`, `group_copy`, and three-valued Boolean condition evaluator.
-2. `src-tauri/src/compiler/advanced_source.rs` — **read-only** recognition of simple, manually confirmed instruction sequences in the immutable `LosslessDocument`. A complex expression is flagged as unverified rather than being transformed to a synthetic circuit.
-3. `src-tauri/src/compiler/lossless.rs` — fixed TMR/CNT operand lexer: current M000..M559, 16-bit decimal preset, and M000..M999 preset register. All original bytes, line endings and SHA-256 still preserved exactly.
-4. `src/components/AdvancedBlocksPanel.tsx` — independent dedicated editor with distinct C/R inputs, preset type, register and output fields, profile selection and explicit offline single-step buttons. A `GROUP` card always contains **both** GSTR and GOUT. Since PR #7 **all blocks** appear in the same scrollable workspace, with an independent last *manual* sample per block; edits reset outdated result to UNKNOWN.
-5. `src/components/AdvancedBlockDiagram.tsx` — SVG function block with visible TMR/CNT state, C/R inputs and group ports plus group bit LEDs; never draws a misleading bare contact-to-coil wire. Since PR #8 simple C/R, current Mxxx, preset, OUT and byte operands can be edited by double-click in **JSON**; complex conditions remain in the expression editor.
-6. `src/components/CioprgInspector.tsx` — source inventory, validated simple example diagrams and explicit unknown-pattern warnings. It **cannot** edit a native program.
+1. `src-tauri/src/compiler/advanced.rs` — типизированные JSON DTO и валидаторы, детерминированные `TimerState`, `CounterState`, `group_copy`, трёхзначный вычислитель булевых условий.
+2. `src-tauri/src/compiler/advanced_source.rs` — **только read-only** распознавание простых последовательностей в неизменном `LosslessDocument`, подтверждённых по примеру. Сложное выражение помечается непроверенным вместо превращения в выдуманную цепь.
+3. `src-tauri/src/compiler/lossless.rs` — исправленный лексер TMR/CNT: current M000..M559, 16-битная десятичная уставка или M000..M999. Все исходные байты, окончания строк и SHA-256 сохраняются.
+4. `src/components/AdvancedBlocksPanel.tsx` — отдельный редактор с разными C/R, типом уставки, полями регистров/выходов, выбором профиля и явными кнопками одного офлайн-шага. Карточка `GROUP` всегда содержит **GSTR и GOUT вместе**. После PR #7 **все блоки** видны в одном прокручиваемом поле, у каждого свой последний *ручной* sample; изменение сбрасывает устаревший результат в UNKNOWN.
+5. `src/components/AdvancedBlockDiagram.tsx` — SVG-блок с видимым состоянием TMR/CNT, входами C/R, групповыми портами и LED битов. Он не изображает ложную прямую цепь «контакт-катушка». После PR #8 простые C/R, current Mxxx, preset, OUT и байтовые операнды редактируются двойным щелчком **только в JSON**; сложные условия — в редакторе выражений.
+6. `src/components/CioprgInspector.tsx` — инвентаризация исходных команд, схемы только простых валидированных примеров и явные warnings об неизвестном. **Не может редактировать native.**
 7. Backend IPC: `cmd_validate_advanced_draft`, `cmd_load_advanced_draft`, `cmd_save_advanced_draft`, `cmd_test_tmr_step`, `cmd_test_cnt_step`, `cmd_test_group_copy`.
 
-**New format:** `*.advanced.json`, schema `version:1`. This is *separate* from `*.graph.json` and legacy `project.json`. It cannot overwrite a `.LST` through an ordinary extension. Existing symlink targets are rejected, previous JSON backed up before write. System file access control remains the responsibility of OS and administrator.
+**Отдельный формат:** `*.advanced.json`, схема `version:1`, отличен от `*.graph.json` и legacy `project.json`. Обычная проверка расширения не позволит записать такой JSON поверх `.LST`. Существующие symlink-цели отклоняются; предыдущий JSON резервируется перед записью. Системные ACL/права файлов остаются ответственностью ОС и администратора.
 
-**Import/edit/export boundary:** Native `CIOPRG.LST` files remain immutable read-only snapshots. The new advanced editor has no native serializer. `native_export_allowed=false`, `hardware_test_authorized=false`. The old FTP and unverified HSES monitoring are still denied in the backend.
+**Граница импорта/редактирования/экспорта:** native `CIOPRG.LST` — неизменяемый read-only снимок. У advanced-редактора нет сериализатора native. `native_export_allowed=false` и `hardware_test_authorized=false`. Старые FTP и неподтверждённый HSES-monitoring остаются заблокированными в backend.
 
-## Acceptance tests and limitations
+## Автоматизированные тесты и ограничения
 
-Automated Rust tests verify:
-- All three controller profiles including differing group byte ranges.
-- M559/M560 current register boundary and M999/M1000 preset boundary, unsigned 16-bit preset limits.
-- Timer 100 ms countdown, OFF reset and 100 ticks for 10 s.
-- Counter OFF→ON counts, held input does not recount, R priority, 0 latching.
-- GSTR/GOUT one-byte copying and #XXXX0 alignment.
-- Reused current register, duplicate coils, group-bit overlap, restricted destination classes and 4220 count budget.
-- Native simple pattern recognition on all three generations, malformed patterns, unpaired/duplicated GOUT and immutable byte round-trips.
-- JSON schema and explicit disabled export/test authorization.
+Rust-тесты проверяют:
 
-Frontend tests verify typed advanced models, group pairing and canonical review-only strings. `MLAD validation` also runs graph/tri-state/inline-operand tests, Rust and TypeScript/Vite; the CI does not independently test real Yaskawa execution.
+- Три профиля контроллера, в том числе разные диапазоны байтовых групп.
+- Границы M559/M560 регистра current, M999/M1000 регистра preset, диапазон беззнаковой 16-битной уставки.
+- Отсчёт TMR по 100 мс, сброс при OFF и 100 тактов для 10 с.
+- Подсчёт CNT по OFF→ON, отсутствие повтора при удержании, приоритет R и фиксацию нуля.
+- Копирование байта GSTR/GOUT и выравнивание `#XXXX0`.
+- Повторное использование current, конфликты катушек и групповых бит, запрещённые классы назначения, лимит 4220.
+- Распознавание простых native-паттернов трёх поколений, ошибочные и непарные/повторные GOUT, побайтовую неизменность.
+- JSON-схему и явный запрет экспорта/аппаратных испытаний.
 
-### A realistic bench verification plan (not executed by MLAD)
+Frontend-тесты проверяют typed advanced models, парность групп и канонические предупреждения. `MLAD validation` также выполняет графические, tri-state, inline, Rust и TypeScript/Vite тесты. CI **не** проверяет реальное исполнение Yaskawa.
 
-A full **unexecuted test-case/acceptance matrix** for DX100/DX200/YRC1000 is provided in [advanced_hardware_test_matrix.md](advanced_hardware_test_matrix.md).
+### План реальных стендовых испытаний (MLAD его не выполнял)
 
-1. Identify controller exact firmware, application, IO card configuration and available User Ladder limits. Use an **offline backup** with recorded SHA-256 and OEM Ladder Editor.
-2. On an isolated approved test station with protective systems, test a *native program generated and validated using the authorized manufacturer editing procedure*; do **not** upload an MLAD file (there is no MLAD native export).
-3. Verify TMR 100 ms timing on real device using a calibrated timebase and compare 0/1/100/65535 preset behaviors, power-on/reset, changing setpoint register and scan edge cases.
-4. Verify CNT separate C/R, reset precedence, rising-edge count, held input and restart behavior.
-5. Verify GSTR/GOUT eight bit patterns 0x00,0x01,0x55,0x80,0xFF in the *approved, nonhazardous* signal map; compare bit ordering, overlap error responses, status and actual output mapping.
-6. Collect anonymized vendor-native `CIOPRG.LST` examples from all three controllers, with firmware and source file hashes; add golden fixtures and independent Ladder Editor comparison before enabling any native writer.
-7. Repeat on each exact hardware/firmware/application combination required for deployment.
+Полная **ещё не выполненная матрица** для DX100/DX200/YRC1000 приведена в [advanced_hardware_test_matrix.md](advanced_hardware_test_matrix.md).
 
-**В текущем `main` после PR #8 по-прежнему нет** разрешённой контроллерной операции, hardware authorization, remote upload или полного native CIOPRG compiler. См. [матрицу испытаний](advanced_hardware_test_matrix.md) и [обработку реальных экспортов](controller_fixture_intake.md).
+1. Зафиксировать точную модель/firmware, приложение, I/O-платы и доступные границы User Ladder. Сделать автономную резервную копию с SHA-256 и использовать OEM Ladder Editor.
+2. На разрешённом изолированном стенде с защитными средствами проверить *нативную программу, подготовленную и валидированную штатным инструментом производителя*. **Не** загружать файл из MLAD: нативного экспорта в MLAD нет.
+3. Измерить TMR с калиброванной временной базой, сравнить уставки 0/1/100/65535, сброс/подачу питания, изменение регистровой уставки и scan-пограничные ситуации.
+4. Проверить независимые C/R счётчика, приоритет сброса, подсчёт по фронту, удержание входа и перезапуск.
+5. Проверить GSTR/GOUT на шаблонах 0x00,0x01,0x55,0x80,0xFF в разрешённой **неопасной** карте сигналов, порядок битов, ошибки перекрытия, статус и фактические выходы.
+6. Получить правомерно разрешённые обезличенные примеры `CIOPRG.LST` от трёх семейств с firmware и хешами; использовать golden fixtures и независимое сравнение Ladder Editor **до** рассмотрения native writer.
+7. Повторить испытания для каждой нужной комбинации аппаратной модели, firmware и приложения.
 
+**В актуальном `main` после PR #8 нет** разрешённого подключения к контроллеру, аппаратного допуска, удалённой загрузки или полного компилятора CIOPRG. См. [матрицу испытаний](advanced_hardware_test_matrix.md) и [приёмку реальных выгрузок](controller_fixture_intake.md).
 
-## Состояние UI и требования к данным после PR #8
+## UI и контракты данных после PR #8
 
-- **TMR/CNT:** на рабочем поле видны current/preset и C/R/Q, результат OFFLINE равен UNKNOWN до ручного шага. Нельзя отображать рассчитанное Q как наблюдённый физический выход.
-- **GSTR/GOUT:** видны независимые биты b7..b0 после ручного byte test; не выдавать это за live feedback.
-- **Inline:** double-click/F2 открывает ввод с предварительной проверкой (`M000..M559`, байт `#XXXX0`, уставка `0..65535`/`M000..M999`). После изменения Rust повторно проверяет модель по DX100/DX200/YRC1000; успешная проверка синтаксиса frontend не заменяет профиль.
-- **Сложные условия COUNT/RESET:** редактировать дерево AND/OR через редактор выражения; двойной щелчок не должен молча упрощать его до одиночного контакта.
-- Файл `CIOPRG.LST` в Inspector всегда открывается без команды `onEditField`, даже если тот же SVG-компонент умеет показывать редактируемые блоки.
+- **TMR/CNT:** на поле видны current/preset и C/R/Q, OFFLINE результат до ручного шага UNKNOWN. Рассчитанное Q нельзя выдавать за наблюдённый физический выход.
+- **GSTR/GOUT:** после ручного byte test отображаются отдельные b7..b0, это **не** live feedback.
+- **Inline:** double-click/F2 вызывает ввод с предварительной проверкой `M000..M559`, байта `#XXXX0` и уставки `0..65535`/`M000..M999`. После изменения Rust проверяет выбранный DX100/DX200/YRC1000. Успех frontend-синтаксиса не заменяет профиль.
+- **Сложные условия COUNT/RESET:** дерево AND/OR редактируется в редакторе выражения. Двойной щелчок не должен молча упрощать его до одного контакта.
+- Инспектор `CIOPRG.LST` никогда не получает команду `onEditField`, даже если тот же SVG-компонент умеет показывать редактируемые черновики.
 
-Детали: [inline_address_editing.md](inline_address_editing.md), [ui_multi_rung_state.md](ui_multi_rung_state.md).
+Подробнее: [inline_address_editing.md](inline_address_editing.md), [ui_multi_rung_state.md](ui_multi_rung_state.md).

@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against ioname_annotations.md -->
-> **Language / Язык:** [English](ioname_annotations.en.md) · [Русский](ioname_annotations.ru.md) · [Original](ioname_annotations.md)
+> **Language / Язык:** [English](ioname_annotations.en.md) · [Original](ioname_annotations.md)
 >
 > **Safety:** `CIOPRG.LST` and `IONAME.DAT` are immutable read-only inputs. Automatic label-to-address mapping is **unverified**. HSES/FTP/native writer/deployment **BLOCKED**; `OEMBench=NOT RUN`.
 
@@ -39,3 +39,5 @@ References:
 ## Next step: portable annotations (proposal, not implementation)
 
 Following merged PR #29, [roadmap v3](roadmap.en.md) proposes a versioned `*.mlad.json` sidecar (originally assigned a **provisional** PR #33), bound to the source SHA and supporting migrations and rejection of stale source files. The provisional number is historical: PR #33 was subsequently assigned to translation work. For now, `localStorage` remains local, **not** a portable project and **not** guaranteed backup. Native `IONAME.DAT` remains read-only, and automatic name/address mapping is **not** verified.
+
+The Ladder list displays available `SemanticPreview` rungs and explicitly indicates truncation.

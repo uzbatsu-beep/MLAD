@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](implementation_plan.ru.md) · [English](implementation_plan.en.md) · [Original / Исходный текст](implementation_plan.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](implementation_plan.md) · [English](implementation_plan.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 # MLAD — план разработки v5

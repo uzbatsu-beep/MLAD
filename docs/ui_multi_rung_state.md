@@ -1,68 +1,74 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](ui_multi_rung_state.ru.md) · [English](ui_multi_rung_state.en.md) · [Original / Исходный текст](ui_multi_rung_state.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](ui_multi_rung_state.md) · [English](ui_multi_rung_state.en.md)
+> Русская редакция: ранее EditorialPass; [исходная ревизия](https://github.com/uzbatsu-beep/MLAD/blob/2548fd4d5bc3c502f918f12bfb86dec3e848c586/docs/ui_multi_rung_state.md).
 <!-- MLAD-I18N:NAV:END -->
+
+> **Безопасность:** зелёный/красный/серый цвет — значения **автономной** трёхзначной логики из **вручную заданных** входов, **не** физическое напряжение, live I/O, interlock или safety-индикация. `CIOPRG.LST`/`IONAME.DAT` только для чтения; HSES/FTP/native writer/deployment — **BLOCKED**; независимые UserSmoke/OEMBench — **NOT RUN**.
 
 > **Актуальная ограниченная интерпретация (21.11.2026):** `main` `9fcd11d61856c8a559d9acf3c77bd662ad814dfe`, Windows pre-release `v0.5.0-rc.10-unified-offline`. [Аудит Git/MD](repository_audit_2026-11-21.md) фиксирует базу релиза, но не подтверждает реальные права памяти или scan. `UserSmoke=NOT RUN`, `OEMBench=NOT RUN`; native writer, `HSES`/`FTP`, deployment — `BLOCKED`.
 
-# Multiple visible rungs and offline tri-state visualization — merged PR #7
+# Одновременное отображение цепей и OFFLINE тристейт-подсветка — объединённый PR #7
 
-> **Статус и применимость:** документ фиксирует OFFLINE tri-state и UI-поведение PR #7/#8/#16/#17. Общий `main` после [PR #29](https://github.com/uzbatsu-beep/MLAD/pull/29) и уровни проверок отражены в [project_status.md](project_status.md). Этот UI **не** является live I/O или источником физической safety-индикации.
+> **Статус и применимость:** документ описывает OFFLINE tri-state и UI-поведение PR #7/#8/#16/#17. Общее состояние `main` после [PR #29](https://github.com/uzbatsu-beep/MLAD/pull/29) и независимые уровни проверки см. в [project_status.md](project_status.md). **Этот интерфейс не является live I/O и не показывает физическое состояние цепей безопасности.**
 
-**Status (18.11.2026):** PR #7/#8 merged; PR #16/#17 добавили native multi-rung и независимый масштаб. Документ описывает в первую очередь **OFFLINE** visual states, не live I/O.
+**Статус (18.11.2026):** PR #7/#8 объединены; PR #16/#17 добавили просмотр нескольких нативных цепей и независимое масштабирование. Основной предмет документа — **OFFLINE** визуальные состояния, **не** live I/O.
 
-## User-reported issues (Windows Bench v0.5.0-rc.1)
+## Обнаруженные пользователем проблемы (Windows Bench v0.5.0-rc.1)
 
-Review of five screenshots:
-- The graph editor originally displayed only the active rung, even when two rungs existed.
-- Relay contact selection changed a green selection border, but **did not** indicate a measured or simulated TRUE/FALSE state.
-- TMR appeared clipped by an inner scroll area, and CNT was not legible as a whole function block.
-- GSTR/GOUT was shown as one symbolic block but lacked eight distinct status bits.
+По пяти скриншотам:
 
-These are UI presentation and ergonomics problems, not evidence of controller communication.
+- Графический редактор первоначально показывал только активную цепь, хотя были созданы две.
+- Выбор контакта изменял зелёную рамку выделения, но **не** означал измеренное или смоделированное состояние TRUE/FALSE.
+- TMR обрезался внутренней областью прокрутки; CNT не читался как цельный функциональный блок.
+- GSTR/GOUT отображался одним символом без восьми отдельных индикаторов битов.
 
-## Implemented
+Это ошибки эргономики и отображения, **не доказательства связи с роботом**.
 
-### Multi-rung work area
-- All `*.graph.json` rungs are rendered in one vertically scrollable work area, in file order.
-- Each rung keeps its identifier, OUT coil address, comment, selectable contacts and individual expression result badge.
-- Click a contact on any rung to make that rung active and open its editing controls. Adding a rung does not hide existing rungs.
-- Shared manual input values are **not** reset when selecting another rung. A relay address shared by multiple rungs receives the same manual value across those rungs.
-- Main canvas scales to the available width; complex graphs can scroll horizontally *inside the rung* without clipping contacts.
+## Реализовано
 
-### Tri-state contact and coil colors (OFFLINE only)
+### Общая область нескольких цепей
 
-| State | Presentation | Meaning |
+- Все цепи `*.graph.json` показываются в **одной вертикально прокручиваемой области** в порядке файла.
+- Каждая сохраняет ID, адрес OUT, комментарий, выбираемые контакты и собственную метку результата выражения.
+- Щелчок по контакту любой цепи делает её активной и открывает параметры. Добавление цепи **не скрывает** существующие.
+- Общие ручные значения входов **не сбрасываются** при выборе другой цепи. Контакты с одним адресом в разных цепях получают одно и то же вручную установленное значение.
+- Основной холст подстраивается под ширину. Сложные цепи прокручиваются горизонтально **внутри цепи**, без обрезания контактов.
+
+### Трёхзначная окраска контактов и катушек (только OFFLINE)
+
+| Состояние | Цвет | Смысл |
 |---|---|---|
-| TRUE | Green | Boolean expression/contact is true under **manually supplied** inputs |
-| FALSE | Red | Boolean expression/contact is false under **manually supplied** inputs |
-| UNKNOWN | Grey | Not enough input data to determine expression result |
+| TRUE | Зелёный | Контакт/булево выражение истинно при **вручную заданных** входах |
+| FALSE | Красный | Контакт/булево выражение ложно при **вручную заданных** входах |
+| UNKNOWN | Серый | Входных данных недостаточно для однозначного результата |
 
-- Normal-open (NO) contacts follow the manually assigned relay bit.
-- Normally-closed (NC) contacts **invert** the input bit. Coloring shows contact *conduction*, not the raw bit.
-- Series AND and parallel OR use three-valued logic. Example: `FALSE AND UNKNOWN = FALSE`, `TRUE OR UNKNOWN = TRUE`.
-- Coils are colored by the evaluated **expression condition**, not by an actual output feedback sample.
-- Source-only `CIOPRG.LST` inspection without test inputs remains neutral; it does not invent live states.
-- Wiring remains neutral gray because a full scan-time powered path isn't modeled; colorizing every wire segment would imply unverified flow information.
-- All states are labeled with both text and color; selection uses a separate yellow outline and never modifies the Boolean state.
+- Нормально разомкнутый контакт NO повторяет вручную установленный бит реле.
+- Нормально замкнутый контакт NC **инвертирует** бит. Цвет относится к *проводимости логического контакта*, а не к исходному биту.
+- Последовательное AND и параллельное OR вычисляются в трёхзначной логике. Например, `FALSE AND UNKNOWN = FALSE`; `TRUE OR UNKNOWN = TRUE`.
+- Катушка окрашивается по результату **логического условия цепи**, а не по измеренному обратному сигналу физического выхода.
+- При простом просмотре `CIOPRG.LST` без заданных тестовых входов цвета остаются нейтральными; live-состояния **не выдумываются**.
+- Провода рисуются нейтрально-серыми: питание каждого участка при реальном scan не моделируется, и раскраска всей цепи ошибочно изображала бы подтверждённый поток сигнала.
+- Состояния подписаны **текстом и цветом**; выбор узла помечается **отдельным жёлтым контуром** и не изменяет значение логики.
 
-### Advanced block overview and readability
-- The Advanced panel renders **every configured TMR / CNT / GSTR+GOUT** as an independent card on one shared scrollable main canvas.
-- Diagram SVG height is not shrunk by a viewport-height grid row; vertical inner scroll is disabled and the diagram scales to the available width.
-- CNT explicitly displays **C (count)**, **R (reset)** and **Q**; TMR displays its start, current/preset and Q.
-- Group transfer displays distinct bits **b7...b0** with green/red/gray sample indicators and a hexadecimal byte.
-- Every block starts with **UNKNOWN** output; only a user-initiated offline step can make a block's output known.
-- The last offline sample is stored **per block ID**, so switching between TMR and CNT does not discard previous results. Editing a block invalidates its old sample.
-- A group byte is not misrepresented as one Boolean Q. Bit states are shown only after the manual byte-copy test.
+### Обзор и читаемость Advanced-блоков
 
-## Safety and fidelity
+- Панель Advanced показывает **каждый настроенный TMR / CNT / GSTR+GOUT** отдельной карточкой на одном общем прокручиваемом холсте.
+- Высота SVG не сжимается по высоте grid-ячейки окна; внутренняя вертикальная прокрутка отключена, схема масштабируется по доступной ширине.
+- У CNT явно видны **C (count)**, **R (reset)** и **Q**; у TMR — вход запуска, текущее значение/уставка и Q.
+- Групповая передача показывает отдельные **b7...b0** с серыми/красными/зелёными индикаторами тестового значения и байт в шестнадцатеричной записи.
+- Выход любого блока изначально **UNKNOWN**; только явный ручной офлайн-шаг даёт вычисленное состояние.
+- Последний офлайн-образец хранится **по ID блока**, поэтому переключение между TMR и CNT не стирает его. Изменение блока делает старый образец недействительным.
+- Групповой байт **не** выдаётся за один булев Q. Битовые значения выводятся только после ручного теста копирования байта.
 
-**Critical:** This is a display of manually supplied offline signals and deterministic test-model outputs only. It is not telemetry from DX100/DX200/YRC1000. The remote connection, HSES monitoring, native CIOPRG writer and FTP deployment remain disabled.
+## Безопасность и достоверность
 
-The colors must never be interpreted as a safety-status indication or as permission for real motion. No changed `CIOPRG.LST` is generated.
+**Критически важно:** отображаются **только вручную заданные** офлайн-сигналы и результаты детерминированных тестовых моделей. Это **не телеметрия DX100/DX200/YRC1000**. Удалённое подключение, HSES-monitoring, нативная запись CIOPRG и FTP-deployment отключены.
 
-## Tests
+Цвета **нельзя** использовать как указатель safety-статуса или разрешение на движение. Изменённый `CIOPRG.LST` **не создаётся**.
 
-Run:
+## Тесты
+
+Команды:
 ```bash
 npm run test:graph
 npm run test:advanced
@@ -71,25 +77,24 @@ npm run build
 cargo test --manifest-path src-tauri/Cargo.toml --locked
 ```
 
-`visualState.test.ts` checks NO/NC inversion, contact vs coil logic, mixed UNKNOWN inputs under AND/OR, manual input cycle and deterministic bounds. Existing Rust and TypeScript model tests run unchanged.
+`visualState.test.ts` проверяет инверсию NO/NC, контакты и катушки, AND/OR с UNKNOWN-входами, ручное переключение входов и детерминированные ограничения. Прежние Rust/TypeScript-тесты моделей продолжают выполняться.
 
-## Windows user acceptance
+## Windows-приёмка пользователем
 
-1. Create at least 3 rungs; verify all are simultaneously present and selecting one never hides other rungs.
-2. Set a shared input `#70010` to `?`, `0`, `1`. Verify matching contacts in multiple rungs change **gray / red / green** together (for NO), and NC contacts invert red/green.
-3. Verify the coil state follows the rung condition; switch between rungs and verify manual bits persist.
-4. Add TMR, CNT and GSTR/GOUT. Verify **all three** are visible at once and CNT C/R/Q labels are not clipped.
-5. Step TMR, toggle C/R and step CNT; verify each block preserves its own last sampled state during block selection.
-6. Copy 0x55 to a group; verify b7..b0 are displayed as alternating false/true values. Change source byte, rerun step and compare.
-7. Update a TMR preset or CNT current address; verify the edited block's previous output returns to unknown.
-8. Verify HSES/FTP stays disabled and no option to export native `CIOPRG.LST` appears.
+1. Создать минимум три цепи; убедиться, что **все одновременно видны**, а выбор одной не скрывает другие.
+2. Для общего входа `#70010` последовательно задать `?`, `0`, `1`. Контакты NO на разных цепях должны синхронно стать серыми/красными/зелёными; NC инвертирует красный/зелёный.
+3. Убедиться, что катушка повторяет результат условия, а ручные значения остаются при переключении цепей.
+4. Добавить TMR, CNT, GSTR/GOUT; проверить видимость **всех трёх** и отсутствие обрезания C/R/Q на CNT.
+5. Выполнить шаг TMR и CNT с изменением C/R; выбор другого блока не должен удалять последний собственный образец.
+6. Проверить копирование 0x55: для b7..b0 видны чередующиеся ложные/истинные биты. Изменить источник и повторить шаг.
+7. Изменить уставку TMR или адрес текущего значения CNT: старый результат именно изменённого блока должен стать UNKNOWN.
+8. Проверить отсутствие HSES/FTP и любой возможности экспорта нативного `CIOPRG.LST`.
 
-Windows GUI smoke tests are **not** part of static CI. PR #7/PR #8 preview artifacts are historical GitHub Actions artifacts with limited retention; use a current Windows build to repeat manual acceptance. UI screenshots and user feedback establish visibility of chains and blocks but do **not** establish controller behavior.
+Ручные Windows GUI smoke-тесты **не являются частью статического CI**. Артефакты preview PR #7/#8 исторические, с ограниченным сроком хранения; для повторной проверки нужен актуальный Windows build. Скриншоты и обратная связь могут подтверждать **видимость** цепей, но **не поведение контроллера**.
 
+## После PR #8: выбор и редактирование
 
-## После PR #8: как выбирать и редактировать
-
-- **Один щелчок** выбирает контакт/блок; цвет состояния определяется отдельно, не выделением.
-- **Двойной щелчок / F2** по адресу в JSON-черновике открывает inline-ввод; Enter сохраняет, Esc отменяет. Нельзя редактировать оригинальную схему `CIOPRG.LST`.
-- У Advanced блоков изменение адреса/уставки удаляет предыдущий ручной sample; он возвращается к UNKNOWN, а не отображается устаревшим зелёным.
+- **Один щелчок** выбирает контакт или блок; цвет состояния определяется независимо от выделения.
+- **Двойной щелчок / F2** по адресу **JSON-черновика** открывает inline-редактор: Enter — сохранить, Esc — отменить. Оригинальный `CIOPRG.LST` **редактировать нельзя**.
+- В Advanced-блоке редактирование адреса или уставки сбрасывает старый ручной sample в UNKNOWN, а не оставляет устаревший зелёный.
 - Подробные сценарии: [inline_address_editing.md](inline_address_editing.md).

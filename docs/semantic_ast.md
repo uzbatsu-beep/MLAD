@@ -1,24 +1,27 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](semantic_ast.ru.md) · [English](semantic_ast.en.md) · [Original / Исходный текст](semantic_ast.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](semantic_ast.md) · [English](semantic_ast.en.md)
+> Русская редакция: ранее EditorialPass; [исходная ревизия](https://github.com/uzbatsu-beep/MLAD/blob/2548fd4d5bc3c502f918f12bfb86dec3e848c586/docs/semantic_ast.md).
 <!-- MLAD-I18N:NAV:END -->
+
+> **Доказательность:** статический анализ **ограниченного булева подмножества**, не моделирование реального контроллерного цикла. `CIOPRG.LST`/`IONAME.DAT` — только чтение; HSES/FTP/native writer/deployment **BLOCKED**, `OEMBench=NOT RUN`.
 
 > **Актуальная достоверность семантики (21.11.2026):** `main` `9fcd11d61856c8a559d9acf3c77bd662ad814dfe`, Windows pre-release `v0.5.0-rc.10-unified-offline`. Текущий состав парсера и роли операндов описывает [аудит Git](repository_audit_2026-11-21.md). Источники **не** подтверждают реальный scan/flags или права записи: `UserSmoke=NOT RUN`, `OEMBench=NOT RUN`; native writer, `HSES`/`FTP` и deployment — `BLOCKED`.
 
-# Semantic AST & Ladder Logic Analyzer — PR #3, актуализация после PR #21
+# Семантический AST и анализатор логики Ladder — PR #3, актуализация после PR #21
 
-> **Статус и применимость:** этот документ описывает соответствующее функциональное подмножество и доказательства, собранные до/по PR #21; он **не** означает, что весь проект остановился на PR #21. Актуальный `main` после [PR #29](https://github.com/uzbatsu-beep/MLAD/pull/29) и независимые уровни CI/UserSmoke/OEM: [project_status.md](project_status.md). Не выводить разрешение на native writer, HSES или исполнение скана из описанной здесь спецификации.
+> **Статус и применимость:** функциональное подмножество и доказательства относятся к разработке до PR #21; **не** означают, что весь проект завершился на PR #21. Состояние `main` после [PR #29](https://github.com/uzbatsu-beep/MLAD/pull/29) и независимые уровни CI/UserSmoke/OEM — [project_status.md](project_status.md). Нельзя выводить разрешение на native writer, HSES или исполнение скана из этой спецификации.
 
-**Scope (18.11.2026):** DX100, DX200, YRC1000 Concurrent I/O, **offline read-only** analysis of documented boolean mnemonics. This is **not** a controller emulator, full CIO compiler, hardware authorization tool, or proof of a valid editable User Ladder program.
+**Область (18.11.2026):** DX100, DX200, YRC1000 Concurrent I/O; **автономный анализ только для чтения** документированных булевых мнемоник. Это **не** эмулятор контроллера, полный CIO-компилятор, инструмент аппаратного допуска или доказательство валидности редактируемой User Ladder-программы.
 
-## 1. Sources and evidence
+## 1. Источники и доказательная база
 
-- Yaskawa DX200 Concurrent I/O `RE-CKI-A465`, §12.2.1–12.2.11 (STR, STR-NOT, AND/OR variants, AND-STR/OR-STR, OUT, PART, END). [DX200 manual](https://www.scribd.com/document/627793162/165294-1CD-DX200-OPTIONS-CONCURRENT-IO)
+- Yaskawa DX200 Concurrent I/O `RE-CKI-A465`, §12.2.1–12.2.11: STR, STR-NOT, AND/OR, AND-STR/OR-STR, OUT, PART, END. [Руководство DX200](https://www.scribd.com/document/627793162/165294-1CD-DX200-OPTIONS-CONCURRENT-IO).
 - Yaskawa YRC1000 Concurrent I/O `RE-CKI-A467`, §12.2. [YRC1000 Concurrent I/O](https://www.scribd.com/document/573345245/Concurrent).
-- Yaskawa [Concurrent I/O Overview](https://knowledge.motoman.com/hc/en-us/articles/1500012236161-Concurrent-I-O-Overview), including duplicate output restrictions and possible BMOV/GOUT overlap.
-- Yaskawa [Mapping of Specific I/O](https://knowledge.motoman.com/hc/en-us/articles/13086375717655-Mapping-of-Specific-I-O), giving actual user/system ladder examples.
-- DX100 Concurrent I/O `RE-CKI-A453`, [manufacturer PDF at educational mirror](https://gab.wallawalla.edu/~ralph.stirling/classes/engr480/docs/Motoman/dx100_concurrent_io_155491-1CD.0.pdf).
+- [Обзор Yaskawa Concurrent I/O](https://knowledge.motoman.com/hc/en-us/articles/1500012236161-Concurrent-I-O-Overview): ограничения повторного OUT и возможного перекрытия BMOV/GOUT.
+- [Yaskawa Mapping of Specific I/O](https://knowledge.motoman.com/hc/en-us/articles/13086375717655-Mapping-of-Specific-I-O): примеры пользовательской и системной Ladder.
+- DX100 Concurrent I/O `RE-CKI-A453`, [PDF производителя на образовательном зеркале](https://gab.wallawalla.edu/~ralph.stirling/classes/engr480/docs/Motoman/dx100_concurrent_io_155491-1CD.0.pdf).
 
-## 2. Architecture
+## 2. Архитектура
 
 ```text
 LosslessDocument (PR #2: immutable bytes, original SHA-256, lines, lexical AST)
@@ -31,19 +34,19 @@ LosslessDocument (PR #2: immutable bytes, original SHA-256, lines, lexical AST)
      -> Bounded semantic preview for read-only CIOPRG inspector
 ```
 
-The original file is never changed or re-serialized. All expression references are **integer indexes into a flat node vector**; analysis, evaluation, feedback-graph detection and serialization avoid unbounded recursive AST traversal.
+Исходный файл **никогда не изменяется и не сериализуется заново**. Все ссылки между узлами выражения — **целочисленные индексы плоского вектора узлов**. Анализ, вычисление, поиск циклов обратной связи и сериализация не используют неограниченную рекурсию по AST.
 
-## 3. Verified boolean subset and stack semantics
+## 3. Подтверждённое булево подмножество и стек выражений
 
-- `STR #A`: start a contact expression; if a previous expression is in progress, push that intermediate result on the expression stack.
-- `STR-NOT #A`: same, with inverted contact.
-- `AND #B`, `AND-NOT #B`: boolean conjunction with the active expression.
-- `OR #B`, `OR-NOT #B`: boolean disjunction with the active expression.
-- `AND-STR`, `OR-STR`: pop the previous intermediate expression and join it with the current expression using AND/OR. Missing expressions are diagnosed as `UnbalancedBranch`.
-- `OUT #C`: emit a rung only if there is an active and **fully balanced** expression. The output is subject to the controller-specific memory model; duplicate writes are flagged across both `PART` sections.
-- `PART 1` / `PART 2`: annotate the claimed System/User section; `END`: end the ladder program. **These markers do not prove safe edit ownership, compatible file grammar or correct application/firmware.**
+- `STR #A`: начать выражение контакта; если предыдущее выражение не завершено, поместить промежуточный результат в стек.
+- `STR-NOT #A`: аналогично, но инверсный контакт.
+- `AND #B`, `AND-NOT #B`: логическое И с активным выражением.
+- `OR #B`, `OR-NOT #B`: логическое ИЛИ с активным выражением.
+- `AND-STR`, `OR-STR`: извлечь предыдущее промежуточное выражение из стека и соединить с текущим по AND/OR. Отсутствие необходимых выражений диагностируется как `UnbalancedBranch`.
+- `OUT #C`: сформировать цепь только при наличии активного и **полностью сбалансированного** выражения. Выход проверяется по модели памяти выбранного контроллера; повторные записи диагностируются между обеими частями `PART`.
+- `PART 1` / `PART 2`: пометить **предполагаемый** раздел System/User; `END`: конец Ladder-программы. **Маркеры не доказывают право редактирования, правильность общей файловой грамматики или соответствие firmware/приложению.**
 
-**Manufacturer example — AND-STR:**
+**Пример производителя — AND-STR:**
 
 ```text
 STR #70010
@@ -56,7 +59,7 @@ OUT #70100
 
 AST: `(#70010 OR #70011) AND (#70020 OR #70021)`.
 
-**Manufacturer example — OR-STR:**
+**Пример производителя — OR-STR:**
 
 ```text
 STR #70010
@@ -69,71 +72,70 @@ OUT #70100
 
 AST: `(#70010 AND #70011) OR (#70020 AND #70021)`.
 
-These are **synthetic/illustrative tests reproducing documented manufacturer instruction examples**, not actual exported controller files.
+Это **синтетические/иллюстративные испытания, повторяющие документированные примеры команд производителя**, а не экспортированные файлы реального контроллера.
 
-### Intentional analysis barriers
+### Намеренные барьеры анализа
 
-`TMR`, `CNT`, `GSTR`, `GOUT`, and unrecognized instructions **can have state, timing, group or side effects** not represented by a simple boolean expression. The analyzer collects limited register/group references but **discards any in-progress boolean expression** and adds a diagnostic when encountering these instructions. Subsequent independent `STR…OUT` chains can still be analyzed. A rung immediately following a stateful operation is **not** synthesized from the preceding contact condition.
+`TMR`, `CNT`, `GSTR`, `GOUT` и неизвестные команды **могут влиять на состояние, время, группы или побочные эффекты**, которые невозможно выразить обычным булевым выражением. Анализатор собирает ограниченные ссылки на регистры/группы, но при встрече такой команды **сбрасывает незавершённое булево выражение** и добавляет диагностику. Следующие независимые `STR…OUT` цепи можно анализировать. Нельзя автоматически синтезировать цепь после stateful-команды из предшествующего условия контактов.
 
-The same applies to unrecognized source directives inside an open expression, invalid operands and unsupported/opaque source lines. Unsupported parts are retained by the PR #2 lossless parser.
+То же ограничение действует для неизвестных директив внутри активного выражения, некорректных операндов, unsupported/opaque строк. Базовый lossless-парсер PR #2 сохраняет их исходные байты.
 
-## 4. Diagnostics and static checks
+## 4. Диагностика и статические проверки
 
-| Code | Severity | Interpretation |
+| Код | Уровень | Значение |
 |---|---|---|
-| MissingStart | Error | AND/OR without active STR |
-| UnbalancedBranch | Error | AND-STR / OR-STR without saved expression |
-| UnbalancedOutput | Error | OUT without complete stack-balanced expression |
-| UnfinishedAtEnd / UnfinishedExpression | Error | END/EOF during an incomplete rung |
-| DoubleCoil | Error | Same bit relay has >1 OUT across recognized code, including PART 1/2 |
-| ReadOnlyCoil | Error | Output operand category is not allowed by conservative memory model |
-| WriteNeedsReview | Warning | SpecificInput or other application-dependent write |
-| SelfFeedback | Warning | A rung reads the relay it writes; might be an intentional latch |
-| FeedbackCycle | Warning | Cross-rung dependency cycle; might be intentional feedback |
-| PossibleGroupOverlap | Warning | GOUT byte may overlap a separately recognized OUT bit |
-| StatefulOpcode / GroupedOpcode / UnverifiedSource | Warning | Unknown semantic effect; partial subset result |
-| PartInsideExpression / PartOrder | Error/warning | Section marker inconsistent with expression or expected order |
-| AfterEnd | Error | Instruction after END |
-| NodeLimit / BranchDepthLimit | Warning | Analyzer resource guard exceeded; **not** an asserted Yaskawa hardware limit |
+| MissingStart | Error | AND/OR без активного STR |
+| UnbalancedBranch | Error | AND-STR / OR-STR без сохранённого выражения |
+| UnbalancedOutput | Error | OUT без полного сбалансированного выражения |
+| UnfinishedAtEnd / UnfinishedExpression | Error | END/EOF при незавершённой цепи |
+| DoubleCoil | Error | Один бит имеет больше одного OUT в распознанном коде, включая PART 1/2 |
+| ReadOnlyCoil | Error | Класс выходного операнда запрещён консервативной моделью памяти |
+| WriteNeedsReview | Warning | SpecificInput или другой зависящий от приложения вариант записи |
+| SelfFeedback | Warning | Цепь считывает собственное выходное реле; может быть намеренной защёлкой |
+| FeedbackCycle | Warning | Цикл зависимости между цепями; может быть намеренной обратной связью |
+| PossibleGroupOverlap | Warning | Байт GOUT может пересекаться с отдельным распознанным OUT |
+| StatefulOpcode / GroupedOpcode / UnverifiedSource | Warning | Неизвестный семантический эффект, частичный результат |
+| PartInsideExpression / PartOrder | Error/warning | Маркер раздела внутри выражения или в неожиданном порядке |
+| AfterEnd | Error | Инструкция после END |
+| NodeLimit / BranchDepthLimit | Warning | Превышено защитное ограничение анализатора; это **не** заявленный аппаратный лимит Yaskawa |
 
-Partial cross references do **not** prove there is no conflicting writer: GOUT/BMOV and unsupported instructions can also affect output bits.
+Частичная таблица перекрёстных ссылок **не доказывает отсутствие других записывающих инструкций**: GOUT/BMOV и неподдерживаемые команды также могут влиять на выходные биты.
 
-## 5. Reference model
+## 5. Модель ссылок
 
-- `ContactRead` and `CoilWrite` are accepted only for recognized bit instruction operands.
-- `RegisterCurrentValue` and `RegisterSetpoint` are descriptive for TMR/CNT; runtime effects are not modeled.
-- `PotentialGroupRead` and `PotentialGroupWrite` cover recognized GSTR/GOUT. The word “Potential” is intentional.
-- All sites retain source line and operand byte span. Every section label is explicitly a **claim** based on PART tokens, not a trust boundary.
-- Each rung also provides a bounded, human-readable expression preview; the indexed expression graph remains authoritative.
-- The dependency graph links valid rungs by matching output relays to input contacts. Strongly connected components are found by iterative DFS (no recursive call stack); the resulting feedback warning is informative and not a formal deadlock proof.
+- `ContactRead` и `CoilWrite` допустимы только для распознанных битовых операндов.
+- `RegisterCurrentValue` и `RegisterSetpoint` — описательные метки TMR/CNT; последствия исполнения **не** моделируются.
+- `PotentialGroupRead` и `PotentialGroupWrite` относятся к распознанным GSTR/GOUT. Слово **Potential** здесь намеренно указывает на неподтверждённый эффект.
+- Для каждой точки сохраняются строка и байтовый span операнда. Метка раздела — только **предположение** по токенам PART, а не граница доверия.
+- Каждая цепь имеет ограниченный по размеру человекочитаемый предварительный просмотр выражения; истинным представлением остаётся индексный граф выражений.
+- Граф зависимостей связывает распознанные цепи при совпадении выхода одной и контакта на входе другой. Сильно связные компоненты вычисляются итеративным DFS, без рекурсивного стека; предупреждение о feedback информативно и **не является доказательством deadlock**.
 
-## 6. Offline evaluation (not hardware simulation)
+## 6. Автономное вычисление (не аппаратная симуляция)
 
-`SemanticReport::evaluate_rung(i, signal_state_map)` evaluates the indexed expression from known input bits and returns:
-- `Some(true)` / `Some(false)` when determinable (including short-circuit outcomes);
-- `None` when inputs are insufficient.
+`SemanticReport::evaluate_rung(i, signal_state_map)` вычисляет только индексное выражение из известных битов и возвращает:
+- `Some(true)` / `Some(false)`, если результат определяется однозначно, включая случаи short-circuit;
+- `None`, если входных значений недостаточно.
 
-This evaluates **the condition alone**, not the robot's scan order, output ownership, I/O latency, SET/RST semantics, timers, counters or execution permission. The function has no network access or write effects.
+Вычисляется **только логическое условие**, а не порядок scan робота, права на выход, задержка I/O, SET/RST, таймеры, счётчики или разрешение на исполнение. У функции нет сетевого доступа и побочного эффекта записи.
 
-## 7. Safety gates and limitations
+## 7. Безопасность и ограничения
 
-1. The original `LosslessDocument` raw bytes and SHA-256 remain immutable; no CIOPRG writer is added.
-2. `SemanticReport.edited_export_allowed` and `system_user_boundaries_verified` are always `false`.
-3. A green `subset_analysis_complete` flag means only that the **implemented subset** was analyzable without an error. It **never** grants export or deployment.
-4. GOUT/BMOV, M-register writes, execution order, static analysis of entire System/User code, and full controller-specific instruction semantics remain incomplete.
-5. Resource caps (`MAX_BOOLEAN_NODES`, `MAX_OPEN_BRANCHES`) are for analyzer stability, not verified controller limits.
-6. No real DX100/DX200/YRC1000 fixtures were imported; this PR does not claim identical behavior to genuine Ladder Editor 32. Golden fixtures, hardware compatibility and a complete authorized file format are required for future compiler work.
+1. Исходные `LosslessDocument` байты и SHA-256 неизменяемы; CIOPRG writer не добавляется.
+2. `SemanticReport.edited_export_allowed` и `system_user_boundaries_verified` всегда `false`.
+3. Зелёный `subset_analysis_complete` означает только отсутствие ошибки **в реализованном подмножестве** и **никогда не разрешает** export/deployment.
+4. GOUT/BMOV, запись M, порядок исполнения, анализ всей System/User Ladder и полная семантика контроллерных инструкций не реализованы.
+5. `MAX_BOOLEAN_NODES`, `MAX_OPEN_BRANCHES` защищают устойчивость анализатора, **не** являются подтверждёнными лимитами робота.
+6. Настоящие DX100/DX200/YRC1000 fixtures в PR #3 не импортировались; эквивалентность Ladder Editor 32 **не утверждается**. Для будущего компилятора необходимы golden fixtures, аппаратная проверка и полностью разрешённый файловый формат.
 
-## 8. Tests and acceptance
+## 8. Тесты и критерии приёмки
 
-The new `src-tauri/src/compiler/semantic/tests.rs` includes representative examples for series/parallel expressions, negated contacts, nested stacks, missing STR, unbalanced branches, double coils across PART boundaries, invalid writes, self/mutual feedback, unknown-opcode barriers, grouped output overlaps, cross-reference spans, three-valued evaluation, resource guards and immutable original bytes.
+`src-tauri/src/compiler/semantic/tests.rs` включает синтетические примеры последовательного/параллельного соединения, инверсных контактов, вложенных стеков, отсутствующего STR, несбалансированных ветвей, двойных катушек между PART, неправильных назначений, собственной/взаимной обратной связи, барьеров неизвестных команд, перекрытия групповых выходов, source spans, трёхзначного вычисления, ресурсных ограничений и неизменности оригинальных байтов.
 
-PR #3 уже слит в `main`. При дальнейшем изменении анализатора обязательны Rust regression tests, frontend checks и отдельное согласование нового PR. Старый текст о разрешении на слияние PR #3 более не является актуальным.
-
+PR #3 уже объединён с `main`. Любое дальнейшее изменение анализатора требует Rust regression tests, frontend-проверок и отдельного согласования нового PR. Старое описание условий слияния PR #3 утратило актуальность.
 
 ## 9. Эволюция после PR #3
 
-- **PR #5** добавил отдельный `advanced_source.rs`, который показывает ограниченные типовые TMR/CNT/GSTR/GOUT последовательности. **Булевый AST при этом не стал полноценным интерпретатором stateful инструкций.**
-- **PR #7** добавил офлайн-подсветку всех цепей по ручным `TRUE/FALSE/UNKNOWN` значениям; это не telemetry и не расчёт реального scan.
-- **PR #8** добавил редактирование адресов на **JSON-схемах**, но не в оригинальном `CIOPRG.LST`.
-- Продолжение требует [оригинальных файлов](controller_fixture_intake.md), независимого OEM редактора и более полной семантики. См. [архитектуру](architecture.md).
+- **PR #5** добавил `advanced_source.rs`, отображающий узкие примеры TMR/CNT/GSTR/GOUT. Булевый AST **не** стал интерпретатором stateful-инструкций.
+- **PR #7** добавил автономную подсветку всех цепей по вручную заданным `TRUE/FALSE/UNKNOWN`; это **не** telemetry и **не** реальный scan.
+- **PR #8** добавил редактирование адресов **только JSON-диаграмм**, но не оригинального `CIOPRG.LST`.
+- Для следующих этапов требуются [подлинные исходники](controller_fixture_intake.md), проверка через OEM Ladder Editor и более полная семантика. См. [архитектуру](architecture.md).

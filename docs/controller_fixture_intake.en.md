@@ -1,5 +1,5 @@
 <!-- Generated en companion for docs/controller_fixture_intake.md; review required. -->
-> **English** · [Русский](controller_fixture_intake.ru.md) · [English](controller_fixture_intake.en.md) · [Original / Оригинал](controller_fixture_intake.md)
+> **English** · [English](controller_fixture_intake.en.md) · [Original / Оригинал](controller_fixture_intake.md)
 > **Translation review / Проверка:** machine-generated draft — verify engineering claims against the original and OEM manuals.
 > **MLAD safety invariants:** `CIOPRG.LST` and `IONAME.DAT` are strictly **read-only**. FTP/HSES, live I/O, native writer and robot deployment remain **BLOCKED**. Passing `WindowsCI` does **not** imply `UserSmoke=PASS` or `OEMBenchVerified`: both remain **NOT RUN** unless independently documented. Machine translation requires source and Yaskawa manual review.
 

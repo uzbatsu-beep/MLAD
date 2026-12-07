@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](ACCESSIBILITY.ru.md) · [English](ACCESSIBILITY.en.md) · [Original / Исходный текст](ACCESSIBILITY.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](ACCESSIBILITY.md) · [English](ACCESSIBILITY.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 # Доступность интерфейса MLAD

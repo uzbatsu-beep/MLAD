@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline RU/EN Markdown companion generator. Originals remain authoritative."""
+"""Offline English Markdown companion generator. Originals remain authoritative."""
 from __future__ import annotations
 import argparse, hashlib, json, os, re
 from functools import lru_cache
@@ -35,13 +35,13 @@ class Engine:
         package.update_package_index()
         avail=package.get_available_packages()
         installed={(p.from_code,p.to_code) for p in package.get_installed_packages()}
-        for fr,to in (("ru","en"),("en","ru")):
+        for fr,to in (("ru","en"),):
             if (fr,to) not in installed:
                 options=[p for p in avail if p.from_code==fr and p.to_code==to]
                 if not options: raise RuntimeError(f"Argos model missing {fr}->{to}")
                 package.install_from_path(options[0].download())
         self.models={}
-        for fr,to in (("ru","en"),("en","ru")):
+        for fr,to in (("ru","en"),):
             src,dst=translate.get_language_from_code(fr),translate.get_language_from_code(to)
             if src is None or dst is None: raise RuntimeError(f"Uninstalled model: {fr}->{to}")
             self.models[(fr,to)]=src.get_translation(dst)
@@ -117,7 +117,6 @@ class Engine:
                 "machine-generated draft — verify engineering claims against the original and OEM manuals.")
         header=(f"<!-- Generated {target} companion for {source}; review required. -->\n"
                 f"> **{('Русский' if target=='ru' else 'English')}** · "
-                f"[Русский]({localized(source,'ru').name}) · "
                 f"[English]({localized(source,'en').name}) · "
                 f"[Original / Оригинал]({source.name})\n"
                 f"> **Translation review / Проверка:** {notice}\n\n")
@@ -134,7 +133,7 @@ def main():
     engine=Engine(); output=[]
     for path in subset:
         raw=strip_nav((ROOT/path).read_text(encoding="utf-8"))
-        for language in ("ru","en"):
+        for language in ("en",):
             dest=opt.output/localized(path,language)
             dest.parent.mkdir(parents=True,exist_ok=True)
             dest.write_text(engine.document(raw,language,path,set(docs)),encoding="utf-8")

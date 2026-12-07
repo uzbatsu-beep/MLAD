@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:source-compared revision 2026-11-27; independent review still required -->
-> **English** · [Русский](README.ru.md) · [English](README.en.md) · [Original / Оригинал](README.md)
+> **English** · [English](README.en.md) · [Original / Оригинал](README.md)
 
 # MLAD — technical documentation
 

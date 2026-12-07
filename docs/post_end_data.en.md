@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against post_end_data.md -->
-> **Language / Язык:** [English](post_end_data.en.md) · [Русский](post_end_data.ru.md) · [Original](post_end_data.md)
+> **Language / Язык:** [English](post_end_data.en.md) · [Original](post_end_data.md)
 >
 > **Evidence:** Observed private exports, **not** a universal Yaskawa file grammar or edit permission. `CIOPRG.LST`/`IONAME.DAT` remain read-only; HSES/FTP/native writer/deployment **BLOCKED**; `OEMBench=NOT RUN`.
 

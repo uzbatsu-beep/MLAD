@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](windows_acceptance_pr28.ru.md) · [English](windows_acceptance_pr28.en.md) · [Original / Исходный текст](windows_acceptance_pr28.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](windows_acceptance_pr28.md) · [English](windows_acceptance_pr28.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 # MLAD PR #28 — Windows Acceptance & Security Regression

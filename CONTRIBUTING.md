@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](CONTRIBUTING.ru.md) · [English](CONTRIBUTING.en.md) · [Original / Исходный текст](CONTRIBUTING.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](CONTRIBUTING.md) · [English](CONTRIBUTING.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 # Участие в разработке MLAD

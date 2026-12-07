@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against docs/engineering_decisions.md -->
-> **Language / Язык:** [English](engineering_decisions.en.md) · [Русский](engineering_decisions.ru.md) · [Original](engineering_decisions.md)
+> **Language / Язык:** [English](engineering_decisions.en.md) · [Original](engineering_decisions.md)
 >
 > **Authority:** Only decisions explicitly approved by the project owner are binding. Translation does not create a new engineering decision or authorize controller operations.
 

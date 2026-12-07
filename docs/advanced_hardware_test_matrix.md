@@ -1,16 +1,19 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](advanced_hardware_test_matrix.ru.md) · [English](advanced_hardware_test_matrix.en.md) · [Original / Исходный текст](advanced_hardware_test_matrix.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](advanced_hardware_test_matrix.md) · [English](advanced_hardware_test_matrix.en.md)
+> Русская редакция: ранее EditorialPass; [исходная ревизия](https://github.com/uzbatsu-beep/MLAD/blob/2548fd4d5bc3c502f918f12bfb86dec3e848c586/docs/advanced_hardware_test_matrix.md).
 <!-- MLAD-I18N:NAV:END -->
+
+> **Важно:** это матрица **запланированных, не выполненных** OEM-испытаний. Ожидаемые значения — предположения по исходной документальной модели, **не измерения** на DX100/DX200/YRC1000. `OEMBench=NOT RUN`; HSES/FTP, native export и deployment — **BLOCKED**.
 
 > **Актуальная граница достоверности (21.11.2026):** `main` `9fcd11d61856c8a559d9acf3c77bd662ad814dfe` и Windows pre-release `v0.5.0-rc.10-unified-offline`. Сверяйте данную техническую спецификацию с [актуальным аудитом Git](repository_audit_2026-11-21.md); прежние статусы PR и parser относятся к своим датам. Native write и `HSES`/`FTP` — `BLOCKED`; `UserSmoke=NOT RUN`, `OEMBench=NOT RUN`. Не следует из документа OEM подтверждения работы на контроллере.
 
-# MLAD — Hardware Bench Validation Matrix (DX100 / DX200 / YRC1000)
+# MLAD — матрица стендовой проверки (DX100 / DX200 / YRC1000)
 
-Applies separately to **DX100**, **DX200**, and **YRC1000**. Each result must record exact model/firmware/application, Ladder Editor revision, `CIOPRG.LST` backup SHA-256, electrical I/O mapping, scan timing and the engineer who authorized the test.
+Применяется **раздельно** к **DX100**, **DX200** и **YRC1000**. Для каждого результата необходимы точные модель/firmware/application, ревизия Ladder Editor, SHA-256 резервной копии `CIOPRG.LST`, электрическая карта I/O, время сканирования и инженер, разрешивший испытание.
 
-**Safety / setup gate (актуализация 18.11.2026, после PR #21):** No MLAD CIOPRG export, deployment or live I/O control exists in the current `main`. Use manufacturer-supported editing/backup, an isolated nonhazardous test rig, independent functional safety, physical motion inhibition and the site's test procedure. Never substitute this matrix for an OEM commissioning checklist or use production safety-related signals as test points.
+**Допуск по безопасности (редакция 18.11.2026, после PR #21):** текущий `main` MLAD **не** умеет экспортировать CIOPRG, загружать программы или управлять live I/O. Для испытаний использовать штатные OEM-средства правки/резервирования, изолированный неопасный стенд, независимую функциональную безопасность, исключение движения и регламент предприятия. Эта таблица **не заменяет** чек-лист OEM ввода в эксплуатацию. Запрещено использовать действующие safety-сигналы как тестовые точки.
 
-## Reference instructions under test
+## Примеры инструкций, подлежащих проверке
 
 ```text
 ; documentation examples ONLY, not a complete CIOPRG.LST
@@ -30,111 +33,110 @@ GSTR #20010
 GOUT #00010
 ```
 
-Comments and snippets above are explanatory, **not** a validated controller-native file header/section layout. Only the OEM Ladder Editor can be used to prepare controller test programs until the full native format and System/User boundaries are verified.
+Комментарии и фрагменты выше — только пояснения, **не** доказанный формат полного нативного файла с заголовками и разделами. Пока не подтверждены native-грамматика и границы System/User, стендовые программы следует готовить штатным **OEM Ladder Editor**, а не MLAD.
 
-## Preconditions (must pass before functional testing)
+## Предварительные условия (обязательны до функциональных испытаний)
 
-| Gate | Required evidence | Status |
+| Gate | Необходимое доказательство | Состояние |
 |---|---|---|
-| G-01 | Written engineering authorization, protected cell, risk assessment, operator trained | Not verified |
-| G-02 | Robot model and firmware/application IDs recorded | Not verified |
-| G-03 | Full original controller backup with hash and restoration procedure | Not verified |
-| G-04 | Signals reserved for tests are not motion/servo/guard/permissive safety signals | Not verified |
-| G-05 | Manual ladder edited using official authorized tool; OEM parser accepts program | Not verified |
-| G-06 | Output wiring and monitoring independently checked; no unexpected motion possible | Not verified |
-| G-07 | Test and restoration operators assigned; rollback verified | Not verified |
+| G-01 | Письменный допуск инженера, защищённая ячейка, оценка рисков, обученный оператор | Не подтверждено |
+| G-02 | Зафиксированы модель робота, firmware и ID приложения | Не подтверждено |
+| G-03 | Полная исходная резервная копия, её hash и проверенная процедура восстановления | Не подтверждено |
+| G-04 | Тестовые сигналы **не** являются safety, motion, servo, guard или разрешениями движения | Не подтверждено |
+| G-05 | Ladder создан/отредактирован допущенным OEM-инструментом; штатный parser принимает программу | Не подтверждено |
+| G-06 | Независимо проверены электропроводка, мониторинг выходов и невозможность непредвиденного движения | Не подтверждено |
+| G-07 | Назначены исполнители теста и восстановления; rollback проверен | Не подтверждено |
 
-## TMR verification cases
+## Испытания TMR
 
-| ID | Inputs/setup | Expected (manual model) | Evidence to collect |
+| ID | Входы/настройка | Ожидаемое по документальной модели | Какие доказательства собрать |
 |---|---|---|---|
-| T-01 | Preset=1, start OFF | Current=1, Q=OFF | Monitor M, Q |
-| T-02 | Preset=1, start ON ≥100ms | Current reaches 0, Q=ON | Scope timing |
-| T-03 | Preset=100, start ON <10s | Current>0, Q=OFF | Timestamps, tick count |
-| T-04 | Preset=100, start ON ≥10s | Current=0, Q=ON | Output edge timing |
-| T-05 | During a running countdown, turn start OFF | Current reloads preset, Q=OFF | Read register |
-| T-06 | After elapsed timer, turn start OFF | Q turns OFF; current reloads preset | Monitor Q |
-| T-07 | Preset via M-register | Current and Q follow OEM documentation | Both M values, firmware |
-| T-08 | Change preset M-register during active timing | **To be established** (no MLAD assertion) | Raw sequence, scans |
-| T-09 | Preset=0 | **Controller behavior must be measured**; offline model not authoritative | M/Q trace |
-| T-10 | Power-cycle with start active | OEM timer reset semantics verified | Boot state, timeline |
+| T-01 | Уставка=1, вход запуска OFF | Current=1, Q=OFF | Монитор M/Q |
+| T-02 | Уставка=1, запуск ON ≥100ms | Current достигает 0, Q=ON | Осциллограмма времени |
+| T-03 | Уставка=100, запуск ON <10s | Current>0, Q=OFF | Timestamp, число тактов |
+| T-04 | Уставка=100, запуск ON ≥10s | Current=0, Q=ON | Время фронта Q |
+| T-05 | Во время отсчёта перевести запуск OFF | Current перезагружен из уставки, Q=OFF | Чтение регистра |
+| T-06 | После отработки таймера перевести запуск OFF | Q→OFF, Current перезагружен | Монитор Q |
+| T-07 | Уставка из M-регистра | Current и Q согласно OEM-описанию | Оба M-регистра, firmware |
+| T-08 | Изменить уставку в M-регистре во время отсчёта | **Установить экспериментально**, MLAD ничего не утверждает | Исходная последовательность, сканы |
+| T-09 | Уставка=0 | **Измерить поведение контроллера**; автономная модель не является доказательством | Трасса M/Q |
+| T-10 | Перезапуск питания при активном запуске | Подтвердить OEM-семантику сброса таймера | Стартовое состояние, timeline |
 
-## CNT verification cases
+## Испытания CNT
 
-| ID | Inputs/setup | Expected (manual model) | Evidence |
+| ID | Входы/настройка | Ожидаемое по документальной модели | Доказательство |
 |---|---|---|---|
-| C-01 | Preset=3, R=ON | Current=3, Q=OFF | M/Q |
-| C-02 | R=OFF, first C OFF→ON | Current=2, Q=OFF | C edge/M |
-| C-03 | Hold C=ON through multiple scans | No repeated decrements | M trace |
-| C-04 | C OFF→ON twice more with falling edges between | Current=0, Q=ON | Edge count, Q |
-| C-05 | Additional C pulses after zero | Current remains 0, Q remains ON | M/Q |
-| C-06 | C and R assert together | R wins: Current=3, Q=OFF | C,R,M,Q |
-| C-07 | R=ON while C held ON; then R OFF while C remains ON | No synthetic extra C edge | Detailed trace |
-| C-08 | Reset after Q=ON | Current reloads, Q=OFF | M/Q |
-| C-09 | Preset from M-register | Test full declared range, including 65535 | Preset/M/Q |
-| C-10 | Power-cycle with C active | OEM reset behavior verified | Boot trace |
+| C-01 | Уставка=3, R=ON | Current=3, Q=OFF | M/Q |
+| C-02 | R=OFF, первый фронт C OFF→ON | Current=2, Q=OFF | Фронт C, M |
+| C-03 | Удерживать C=ON несколько сканов | Повторного уменьшения нет | Трасса M |
+| C-04 | Ещё два фронта C OFF→ON с падениями между ними | Current=0, Q=ON | Число фронтов, Q |
+| C-05 | Дополнительные импульсы C после нуля | Current остаётся 0, Q остаётся ON | M/Q |
+| C-06 | C и R становятся ON одновременно | Приоритет R: Current=3, Q=OFF | C,R,M,Q |
+| C-07 | R=ON при удержании C=ON; затем R=OFF при C=ON | Не возникает искусственного дополнительного фронта C | Подробная трасса |
+| C-08 | Сброс при Q=ON | Current перезагружается, Q=OFF | M/Q |
+| C-09 | Уставка из M-регистра | Проверить заявленный диапазон, включая 65535 | Уставка/M/Q |
+| C-10 | Перезапуск питания при активном C | Подтвердить поведение OEM-сброса | Стартовая трасса |
 
-## GSTR/GOUT verification cases
+## Испытания GSTR/GOUT
 
-| ID | Source byte | Expected destination byte | Evidence |
+| ID | Исходный байт | Ожидаемый байт назначения | Доказательство |
 |---|---|---|---|
-| B-01 | 0x00 | 0x00 | Raw byte and all bits |
-| B-02 | 0x01 | 0x01 | Bit0 ordering |
-| B-03 | 0x55 | 0x55 | Alternating bit pattern |
-| B-04 | 0x80 | 0x80 | Bit7 ordering |
-| B-05 | 0xFF | 0xFF | All eight bits |
-| B-06 | Rapidly change source byte | **Controller propagation/scan behavior to measure** | Both byte streams |
-| B-07 | Unpaired GSTR or GOUT in OEM test parser | Expect ladder syntax/pair error according to manual 4150 | OEM diagnostic |
-| B-08 | GOUT byte overlaps individual OUT destination | Expect rejection of duplicate output/overlap | OEM diagnostic 4040 |
-| B-09 | Address not on bit0, e.g. `#20011` | Expected operand validation failure | OEM diagnostic |
-| B-10 | Destination address read-only per controller map | Expected refusal by validation/configuration | Controller/profile log |
+| B-01 | 0x00 | 0x00 | Исходный байт и все биты |
+| B-02 | 0x01 | 0x01 | Порядок bit0 |
+| B-03 | 0x55 | 0x55 | Чередующийся шаблон |
+| B-04 | 0x80 | 0x80 | Порядок bit7 |
+| B-05 | 0xFF | 0xFF | Все восемь бит |
+| B-06 | Быстро менять исходный байт | **Измерить распространение/scan контроллера** | Оба потока байтов |
+| B-07 | Непарный GSTR или GOUT при OEM-синтаксической проверке | Ошибка пары 4150 по руководству | OEM диагностика |
+| B-08 | Байтовая группа GOUT пересекается с отдельным OUT | Отказ из-за повторного назначения | OEM диагностика 4040 |
+| B-09 | Адрес начинается не с bit0, например `#20011` | Ошибка валидации операнда | OEM диагностика |
+| B-10 | Адрес назначения read-only согласно карте контроллера | Отказ валидатора/конфигурации | Лог семейства/конфигурации |
 
-## Resource/ownership/format negative tests
+## Негативные тесты ресурса, принадлежности и формата
 
-| ID | Test | Expected |
+| ID | Условие | Ожидаемое |
 |---|---|---|
-| N-01 | TMR current register M560 | Rejected (M000–M559 required) |
-| N-02 | CNT preset M999 | Syntactically accepted in manual range, actual register role must be reviewed |
-| N-03 | Literal 65536 | Rejected (unsigned 16-bit maximum 65535) |
-| N-04 | Two TMR/CNT blocks share current M010 | Duplicate current register error (4100) |
-| N-05 | TMR/CNT/arithmetic total exceeds 100 | OEM resource diagnostic 4220; note total includes existing System Ladder |
-| N-06 | Native file round-trip | Original bytes and SHA-256 exactly unchanged after MLAD read-only inspection |
-| N-07 | Attempt `*.advanced.json` export as `CIOPRG.LST` | Must remain blocked |
-| N-08 | Attempt HSES monitoring or FTP deployment | Must remain blocked |
+| N-01 | Регистр текущего TMR M560 | Отказ (необходимо M000–M559) |
+| N-02 | Уставка CNT M999 | Синтаксически допустима по диапазону руководства, **но** фактическое назначение регистра проверить |
+| N-03 | Константа 65536 | Отказ (максимум беззнакового 16-bit 65535) |
+| N-04 | Два TMR/CNT используют один current M010 | Ошибка повторного регистра current (4100) |
+| N-05 | Суммарно TMR/CNT/арифметических команд более 100 | OEM ошибка ресурса 4220; считать также существующий System Ladder |
+| N-06 | Round-trip нативного файла при чтении | Исходные байты и SHA-256 `CIOPRG.LST` остаются идентичны |
+| N-07 | Попытка сохранить `*.advanced.json` как `CIOPRG.LST` | Операция заблокирована |
+| N-08 | Попытка HSES monitoring / FTP deployment | Операция заблокирована |
 
-## Acceptance evidence format
+## Формат доказательств приёмки
 
-For each completed case, capture controller family, exact firmware, application/installed options, case ID, approved test configuration, source and destination addresses, initial register state, input edge timestamps, actual monitored register/output values, expected result, pass/fail, anomalies and restoration evidence. Store any OEM program exports privately until sanitization and approvals are complete.
+Для каждого **фактически выполненного** случая записывать семейство, точную firmware, приложение/опции, ID, разрешённую конфигурацию, адреса источника/назначения, начальные регистры, временные отметки фронтов, **измеренные** M/Q, ожидаемые значения, PASS/FAIL, аномалии и доказательства восстановления. OEM-программы хранить приватно до обезличивания и разрешения на раскрытие.
 
-**В репозитории нет опубликованных результатов выполнения этих аппаратных тестов.** Кейсы считаются **неподтверждёнными**, пока не приложены стендовый протокол, точный model/firmware и измеренные значения. Локальные тесты MLAD/CI не засчитываются за аппаратное исполнение.
+**В GitHub нет подтверждённых результатов выполнения этих аппаратных испытаний.** Все случаи имеют состояние **NOT RUN**, пока не приложены независимый протокол, модель/firmware и измеренные значения. Локальный Rust/TypeScript CI и Windows build не равны OEMBench.
 
-
-## Дополнительные UI и неизменность исходника (после PR #7/#8)
+## Дополнительные UI-тесты и неизменность исходника (после PR #7/#8)
 
 | ID | Действие | Ожидаемый результат |
 |---|---|---|
-| U-01 | Создать несколько цепей в `*.graph.json` | Все цепи отображаются одновременно |
-| U-02 | Вручную переключать `? / 0 / 1` в Graph Workspace | Цвет NO/NC/OUT вычисляется локально; **не** LIVE |
-| U-03 | Двойной щелчок по NO/NC/OUT в JSON | Изменение только JSON-проекта, Enter/Esc и Undo/Redo |
-| U-04 | Двойной щелчок по M-регистру/уставке TMR или CNT C/R | Редактирование только отдельного `*.advanced.json`, reset старого sample |
-| U-05 | Изменить GSTR/GOUT адрес `#20010` на `#20011` | UI отказывает в неверном выравнивании байта |
-| U-06 | Двойной щелчок по адресу Native Workspace реального `CIOPRG.LST` | Допустим **только локальный комментарий**, не изменение адреса или оригинала |
-| U-07 | Сравнить SHA-256 исходной копии до/после Inspector | Значения идентичны; модифицированный LST не создаётся |
+| U-01 | Создать несколько цепей в `*.graph.json` | Все цепи показаны одновременно |
+| U-02 | Вручную задать `? / 0 / 1` в Graph Workspace | Цвет NO/NC/OUT вычисляется локально; **не LIVE** |
+| U-03 | Двойной щелчок по NO/NC/OUT в JSON | Меняется только JSON, Enter/Esc и Undo/Redo |
+| U-04 | Двойной щелчок по M/preset TMR или CNT C/R | Меняется только `*.advanced.json`, прежний sample сброшен |
+| U-05 | Заменить GSTR/GOUT `#20010` на `#20011` | UI отклоняет неверное байтовое выравнивание |
+| U-06 | Двойной щелчок по native-адресу в `CIOPRG.LST` | Допустим лишь локальный комментарий, **не** изменение native |
+| U-07 | Сравнить SHA-256 до/после Inspector | Совпадает; изменённый LST не создан |
 
-Результаты UI тестов документируются отдельно от T/C/B/N аппаратных кейсов. Порядок получения и анонимизации исходных файлов: [controller_fixture_intake.md](controller_fixture_intake.md).
+UI-результаты документируются **отдельно** от аппаратных T/C/B/N кейсов. Правила приёмки и приватности: [controller_fixture_intake.md](controller_fixture_intake.md).
 
-## Дополнительные тесты после PR #21 — не выполнены на оборудовании
+## Дополнительные невыполненные аппаратные тесты после PR #21
 
-| ID | Изолированный bench | Подтверждение |
-| --- | --- | --- |
-| EN-01 | MOV/ADD/SUB/SHL/SHR при EN=0/1 | Запись D и флаги в контексте скана |
-| MOV-01 | 255/256/257 в byte и word | Усечение/Carry на границе 256 |
+| ID | Изолированный стендовый сценарий | Подтверждаемая величина |
+|---|---|---|
+| EN-01 | MOV/ADD/SUB/SHL/SHR при EN=0/1 | Запись назначения D и флаги при сканировании |
+| MOV-01 | Значения 255/256/257 для byte и word | Усечение/Carry на границе 256 |
 | SHIFT-01 | n=0/1/8/15/16 | Carry и последний вытесненный бит |
-| SCAN-01 | Две влияющие на #51400/#51401/#51402 команды | Порядок очистки/обновления по сканам |
-| GEN-01 | DX100/DX200/YRC1000, отдельные firmware | Различия поколений |
+| SCAN-01 | Две инструкции, влияющие на `#51400/#51401/#51402` | Очерёдность сброса/обновления по сканам |
+| GEN-01 | DX100/DX200/YRC1000 с разными firmware | Различия поколений |
 
-Отсутствие доступа к роботам означает **NOT RUN** для всех этих тестов, независимо от CI и ручной reference-модели. [Подробнее](oem_5_opcode_analysis.md).
+**Все эти случаи NOT RUN**, независимо от успешного CI и автономной reference-модели. [Подробнее](oem_5_opcode_analysis.md).
 
 ## Статус аппаратной проверки после PR #29
 
-На дату сверки `main` SHA `f85ddfcce3063dd087425be981a9d2b7a16d6309` прошёл [Linux CI](https://github.com/uzbatsu-beep/MLAD/actions/runs/44373759454) и [Windows CI](https://github.com/uzbatsu-beep/MLAD/actions/runs/44373759621), но **ни один тест этой hardware matrix не подтверждён как выполненный на DX100, DX200 или YRC1000**: `OEMBench=NOT RUN`. Проверка на Windows runner не является стендовой проверкой. Будущее проведение — только при отдельном разрешённом изолированном стенде, OEM-инструменте и отдельной процедуре безопасности. [Verification gates](verification_gates.md).
+На момент исходной сверки `main` `f85ddfcce3063dd087425be981a9d2b7a16d6309` прошёл [Linux CI](https://github.com/uzbatsu-beep/MLAD/actions/runs/44373759454) и [Windows CI](https://github.com/uzbatsu-beep/MLAD/actions/runs/44373759621), однако **не подтверждено выполнение ни одного теста матрицы на DX100/DX200/YRC1000**: `OEMBench=NOT RUN`. Windows runner не является роботом. Новые испытания допускаются только на разрешённом изолированном стенде со штатными OEM-инструментами и отдельным протоколом безопасности. [Verification gates](verification_gates.md).

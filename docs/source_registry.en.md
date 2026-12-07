@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against source_registry.md -->
-> **Language / Язык:** [English](source_registry.en.md) · [Русский](source_registry.ru.md) · [Original](source_registry.md)
+> **Language / Язык:** [English](source_registry.en.md) · [Original](source_registry.md)
 >
 > **Evidence:** Translation reviewed against MLAD's source registry, **not** an independent audit of every OEM PDF revision or controller firmware. Native `CIOPRG.LST`/`IONAME.DAT` read-only; HSES/FTP/native writer/deployment **BLOCKED**; `OEMBench=NOT RUN`.
 

@@ -1,66 +1,70 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](typed_memory_model.ru.md) · [English](typed_memory_model.en.md) · [Original / Исходный текст](typed_memory_model.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](typed_memory_model.md) · [English](typed_memory_model.en.md)
+> Русская редакция: ранее EditorialPass; [исходная ревизия](https://github.com/uzbatsu-beep/MLAD/blob/2548fd4d5bc3c502f918f12bfb86dec3e848c586/docs/typed_memory_model.md).
 <!-- MLAD-I18N:NAV:END -->
+
+> **Область:** сверены диапазоны и правила в исходном документе. Это не самостоятельная проверка руководств Yaskawa, прошивок или физической конфигурации робота. `CIOPRG.LST`/`IONAME.DAT` — только чтение; HSES/FTP, native writer и deployment — **BLOCKED**; OEMBench — **NOT RUN**.
 
 > **Актуальная ограниченная интерпретация (21.11.2026):** `main` `9fcd11d61856c8a559d9acf3c77bd662ad814dfe`, Windows pre-release `v0.5.0-rc.10-unified-offline`. [Аудит Git/MD](repository_audit_2026-11-21.md) фиксирует базу релиза, но не подтверждает реальные права памяти или scan. `UserSmoke=NOT RUN`, `OEMBench=NOT RUN`; native writer, `HSES`/`FTP`, deployment — `BLOCKED`.
 
-# Typed CIO memory model — DX100 / DX200 / YRC1000
+# Типизированная модель памяти CIO — DX100 / DX200 / YRC1000
 
-> **Статус и применимость:** этот документ описывает соответствующее функциональное подмножество и доказательства, собранные до/по PR #21; он **не** означает, что весь проект остановился на PR #21. Актуальный `main` после [PR #29](https://github.com/uzbatsu-beep/MLAD/pull/29) и независимые уровни CI/UserSmoke/OEM: [project_status.md](project_status.md). Не выводить разрешение на native writer, HSES или исполнение скана из описанной здесь спецификации.
+> **Статус и применимость:** документ описывает ограниченное подмножество, проверенное в коде до PR #21; номер PR не означает, что разработка завершилась на этом этапе. Текущее состояние после [PR #29](https://github.com/uzbatsu-beep/MLAD/pull/29) и независимые уровни CI/UserSmoke/OEM приведены в [project_status.md](project_status.md). Этот документ не разрешает native writer, HSES или моделирование фактического скана.
 
-**Implementation:** [`src-tauri/src/compiler/memory.rs`](../src-tauri/src/compiler/memory.rs).
-**Version:** 0.1 address-baseline; проверена актуальная реализация main на 18.11.2026, но новый OEM firmware-level допуск не получен. Do not use this table to authorize HSES writes or deployments.
-**Evidence:** DX100 `RE-CKI-A453` §2 table 2-1; DX200 `RE-CKI-A465` §2 table 2-1; YRC1000 Concurrent I/O §2 table 2-1. See [source_registry.md](source_registry.md).
+**Реализация:** [`src-tauri/src/compiler/memory.rs`](../src-tauri/src/compiler/memory.rs).
+**Версия:** 0.1 — исходная модель адресов; соответствующая реализация в `main` проверена 18.11.2026, однако независимого OEM-допуска для конкретных прошивок нет. По таблицам нельзя выдавать разрешение на HSES-запись или deployment.
+**Источники по исходной спецификации:** DX100 `RE-CKI-A453` §2, таблица 2-1; DX200 `RE-CKI-A465` §2, таблица 2-1; YRC1000 Concurrent I/O §2, таблица 2-1. См. [source_registry.md](source_registry.md).
 
-## 1. Addressing model
+## 1. Модель адресации
 
-An individual CIO bit relay has exactly five decimal digits (canonical file notation `#XXXXX`), with the last decimal digit restricted to `0..7`. The least significant digit is the bit index in an eight-bit channel. Bits `8` and `9` never exist. For example `#70017` is the eighth bit of channel 7001; `#70018` is invalid.
+Адрес отдельного битового реле CIO в канонической записи файла `#XXXXX` состоит **ровно из пяти десятичных цифр**. Последняя цифра — индекс бита в восьмибитном канале, допустимы только `0..7`. Битов с индексами `8` и `9` нет. Например, `#70017` — восьмой бит канала 7001, а `#70018` — некорректный адрес.
 
-A prefix such as `#0...` must retain **all five digits**. The integer representation is only an internal key and is never used to reformat protected raw files.
+Префикс `#0...` должен сохранять **все пять цифр**, включая ведущие нули. Числовое представление адреса используется только как внутренний ключ и никогда не служит основанием для переформатирования защищённого исходного файла.
 
-## 2. Exact controller-family relay ranges
+## 2. Точные диапазоны реле для семейств контроллеров
 
-Both endpoints are **inclusive**. The final digit of all range limits is 0–7.
+Обе границы каждого диапазона **включены**. Конечная цифра допустимых адресов в пределах диапазона — только 0–7.
 
-| CIO class | DX100 | DX200 | YRC1000 |
+| Класс CIO | DX100 | DX200 | YRC1000 |
 |---|---:|---:|---:|
-| General Input (CIO → job) | 00010–02567 | 00010–05127 | 00010–05127 |
-| General Output (job → CIO) | 10010–12567 | 10010–15127 | 10010–15127 |
-| External Input | 20010–22567 | 20010–25127 | 20010–25127 |
-| External Output | 30010–32567 | 30010–35127 | 30010–35127 |
-| Specific Input (command toward robot) | 40010–41607 | 40010–41607 | 40010–42567 |
-| Specific Output (robot status) | 50010–52007 | 50010–53007 | 50010–55127 |
-| Interface Panel Input | 60010–60647 | 60010–60647 | 60010–60647 |
-| Auxiliary Relay | 70010–79997 | 70010–79997 | 70010–79997 |
-| Control Status | 80010–80647 | 80010–82007 | 80010–85127 |
-| Pseudo Input | 82010–82207 | 82010–82207 | 87010–87207 |
-| Network Input | 25010–27567 | 27010–29567 | 27010–29567 |
-| Network Output | 35010–37567 | 37010–39567 | 37010–39567 |
+| Общий вход (CIO → задание робота) | 00010–02567 | 00010–05127 | 00010–05127 |
+| Общий выход (задание робота → CIO) | 10010–12567 | 10010–15127 | 10010–15127 |
+| Внешний вход | 20010–22567 | 20010–25127 | 20010–25127 |
+| Внешний выход | 30010–32567 | 30010–35127 | 30010–35127 |
+| Специальный вход (команда в сторону робота) | 40010–41607 | 40010–41607 | 40010–42567 |
+| Специальный выход (статус робота) | 50010–52007 | 50010–53007 | 50010–55127 |
+| Вход интерфейсной панели | 60010–60647 | 60010–60647 | 60010–60647 |
+| Вспомогательное реле | 70010–79997 | 70010–79997 | 70010–79997 |
+| Реле состояния управления | 80010–80647 | 80010–82007 | 80010–85127 |
+| Псевдовход | 82010–82207 | 82010–82207 | 87010–87207 |
+| Сетевой вход | 25010–27567 | 27010–29567 | 27010–29567 |
+| Сетевой выход | 35010–37567 | 37010–39567 | 37010–39567 |
 
-**Non-interchangeable cases:**
-- `#82010`: DX100/DX200 `PseudoInput`, YRC1000 `ControlStatus`.
-- `#87010`: invalid under DX100/DX200 profile; `PseudoInput` under YRC1000.
-- `#25010`: `NetworkInput` in DX100 but `ExternalInput` in DX200/YRC1000.
-- `#37010`: `NetworkOutput` in all three; it is *not* an ordinary `ExternalOutput`.
+**Примеры, показывающие, что семейства нельзя подменять друг другом:**
 
-Range membership is **not** evidence of installed I/O modules or permitted system command. Multiple network cards/ladder allocations must be checked against the actual robot configuration.
+- `#82010`: `PseudoInput` для DX100/DX200, но `ControlStatus` для YRC1000.
+- `#87010`: недействителен в профиле DX100/DX200; `PseudoInput` для YRC1000.
+- `#25010`: `NetworkInput` для DX100, но `ExternalInput` для DX200/YRC1000.
+- `#37010`: `NetworkOutput` во всех трёх семействах, **не** обычный `ExternalOutput`.
 
-## 3. M-registers: 16-bit values, class ≠ write permission
+Попадание адреса в диапазон **не подтверждает** наличие установленного модуля I/O и **не разрешает** системную команду. Наличие нескольких сетевых плат и распределение Ladder должны сверяться с конкретной конфигурацией робота.
 
-The documented CIO register space for these three families is `M000–M999` (1,000 registers). **Do not assume M1000–M3999 exists in CIO** based on unrelated robot variable facilities or other controller products.
+## 3. M-регистры: 16-битные значения; класс ≠ право записи
 
-| Register class | Range | Semantics / restrictions |
+Для этих трёх семейств в исходной документации указано адресное пространство регистров CIO `M000–M999` (**1000 регистров**). **Нельзя предполагать, что M1000–M3999 существуют в CIO** на основании других переменных робота или иной продукции производителя.
+
+| Класс регистра | Диапазон | Назначение и ограничения |
 |---|---|---|
-| General | M000–M559 | General-purpose 16-bit CIO register; writes are instruction- and ownership-dependent |
-| Analog Output | M560–M599 | Analog-output backing register; modifications require configuration review |
-| Analog Input | M600–M639 | Analog-input measurement; disallow ordinary destination writes |
-| System | M640–M999 | Controller/system-held values; do not grant generic write access |
+| Общего назначения | M000–M559 | 16-битный регистр CIO; возможность записи зависит от инструкции и принадлежности участка программы |
+| Аналоговый выход | M560–M599 | Регистр, связанный с аналоговым выходом; изменение требует проверки конфигурации |
+| Аналоговый вход | M600–M639 | Результат измерения аналогового входа; обычную запись как в регистр назначения запрещать |
+| Системный | M640–M999 | Значения, поддерживаемые контроллером/системой; общее разрешение на запись не выдавать |
 
-Yaskawa gives individual instructions different source/destination constraints; for example timer and counter current-value destinations may be limited to general registers even though their set values can reference a wider source range.
+Для каждой команды Yaskawa задаёт собственные ограничения источника и назначения. Например, регистр текущего значения таймера или счётчика может быть ограничен общими M-регистрами, даже если значение уставки берётся из более широкого диапазона.
 
-The header `//$M` uses **M480–M559** in eight descending groups. A register that is generally writable may still be application-reserved; `//$M` values and system/user ownership must be preserved.
+Заголовок `//$M` использует **M480–M559**, разбитые на восемь групп в обратном порядке. Даже потенциально записываемый регистр может быть зарезервирован приложением. Значения `//$M` и принадлежность System/User необходимо сохранять, не выводя права записи по одному адресу.
 
-## 4. Rust types and validation responsibilities
+## 4. Типы Rust и обязанности валидатора
 
 ```text
 ControllerFamily = DX100 | DX200 | YRC1000
@@ -70,42 +74,42 @@ RegisterAddress = number + RegisterClass
 LadderWritePolicy = Denied | Candidate | RequiresReview
 ```
 
-- `parse_relay(controller, "#70010")` checks five ASCII decimal digits, bit 0–7, and the exact controller table.
-- `parse_register("M256")` checks `M` and exactly three ASCII digits, then classifies it.
-- `parse_group(controller, "#70010", Byte8)` / `parse_group(controller, "W#70010", Word16)` distinguishes group widths. It checks bit-zero start but **does not yet validate** per-instruction word alignment, bank crossings or instruction-specific acceptable operand classes.
-- `relay_write_policy` is deliberately conservative: certain classes are denied as `OUT` targets, and specific control inputs require review. **Candidate is not permission to write to hardware**, only that the generic category may be the destination of some ladder instructions.
-- System Ladder ownership is not inferred from the address. A user program may reference system signals without owning their definitions. **System vs User** is a file/program region property, not a relay address property.
+- `parse_relay(controller, "#70010")` проверяет ровно пять десятичных ASCII-цифр, индекс бита 0–7 и таблицу выбранного контроллера.
+- `parse_register("M256")` проверяет префикс `M` и ровно три ASCII-цифры, после чего определяет класс регистра.
+- `parse_group(controller, "#70010", Byte8)` / `parse_group(controller, "W#70010", Word16)` различают ширину группы. Проверяется начало на бите 0, но пока **не проверяются** специфичное для инструкции выравнивание 16-битного слова, пересечение банков и допустимые классы операндов.
+- `relay_write_policy` намеренно консервативна: некоторые классы запрещены как цели `OUT`, а специальные входы управления требуют проверки. **Candidate — не разрешение на запись в оборудование**, а лишь признак, что класс потенциально может быть назначением определённых Ladder-команд.
+- Принадлежность System Ladder нельзя вывести из адреса. Пользовательская программа может читать системный сигнал, не владея его определением. **System vs User** — свойство области файла/программы, а не отдельного реле.
 
-The legacy validator `validate_rungs` assumes YRC1000 only for backward compatibility; callers working with DX100/DX200 **must** use `validate_rungs_for_controller(rungs, family)`. **В новых вкладках UI выбор DX100/DX200/YRC1000 уже реализован** (Graph Workspace, Advanced CIO и Inspector). Старый JSON-интерфейс сохраняет ограничения legacy. Выбор семейства **не** задаёт автоматически точные firmware, установленные опции, физическую конфигурацию и право на запись в робот; export/deployment по-прежнему запрещены.
+Для обратной совместимости устаревший валидатор `validate_rungs` подразумевает YRC1000. Для DX100/DX200 вызывающая сторона **обязана** использовать `validate_rungs_for_controller(rungs, family)`. В новых вкладках UI выбор DX100/DX200/YRC1000 реализован (Graph Workspace, Advanced CIO, Inspector), но старый JSON-интерфейс сохраняет legacy-ограничения. Выбор семейства **не определяет автоматически** конкретную прошивку, установленные опции, физическое I/O и право записи в робот. Export/deployment запрещены.
 
 ## Текущее применение профилей после PR #8
 
-- `graph_draft.rs` проверяет JSON-адреса и классы выходов по выбранному семейству.
-- `advanced.rs` дополнительно ограничивает current M000–M559 для TMR/CNT, preset M000–M999 или 0–65535, а адреса `GSTR/GOUT` — байтовыми группами с битом 0.
-- `inlineOperand.ts` делает **только** предварительную проверку синтаксиса во фронтенде; контроллерозависимые диапазоны проверяет Rust. Успешный inline ввод — не аппаратное подтверждение.
-- `lossless.rs` и `semantic.rs` работают по явно указанному профилю при чтении исходного `CIOPRG.LST`, сохраняя неопознанные части без правки.
-- Точный model/firmware/application профиль и ограничения физического I/O ещё предстоит подтвердить реальными выгрузками и документацией.
+- `graph_draft.rs` проверяет JSON-адреса и классы выходов относительно выбранного семейства.
+- `advanced.rs` ограничивает регистр текущего значения TMR/CNT диапазоном M000–M559, уставку — M000–M999 либо 0–65535, а `GSTR/GOUT` — байтовыми группами, начинающимися с бита 0.
+- `inlineOperand.ts` выполняет **только предварительную синтаксическую проверку** во frontend; контроллерозависимые диапазоны проверяет Rust. Принятый ввод не является аппаратной верификацией.
+- `lossless.rs` и `semantic.rs` используют явно выбранный профиль при чтении `CIOPRG.LST`, сохраняя нераспознанные части без изменения.
+- Точный model/firmware/application и ограничения физического I/O ещё требуют подтверждения реальными разрешёнными выгрузками и руководствами производителя.
 
-## 5. Validation checklist
+## 5. Контрольный список проверки
 
-1. Select controller family before examining ranges.
-2. Check syntax and bit index; `#70018` / `#70019` are invalid, even if within a broad numeric range.
-3. Check exact controller-specific range boundaries; gaps are not valid relays.
-4. Classify bit/byte/word/register separately; `W#70010` must not be read as a bit or an M-register.
-5. Apply instruction-specific operand schema, source/destination and stateful behavior.
-6. Apply project-level ownership and robot configuration constraints.
-7. Diagnose duplicate coils, unsafe destinations and unresolved instructions.
-8. For any modified CIOPRG file, block export/deployment until independent golden-file verification succeeds.
+1. Перед проверкой диапазонов выбрать семейство контроллера.
+2. Проверить синтаксис и индекс бита: `#70018` / `#70019` недействительны, даже если численно попадают в большой диапазон.
+3. Проверить точные границы диапазонов контроллера; пропущенные адресные промежутки недействительны.
+4. Различать бит, байт, слово и регистр; `W#70010` не является битовым реле или M-регистром.
+5. Учитывать специфичные для инструкции типы операндов, источник/назначение и зависимое от состояния поведение.
+6. Учитывать принадлежность программы и реальную конфигурацию робота.
+7. Выявлять повторные катушки, небезопасные назначения и неразрешённые инструкции.
+8. Любой экспорт/деплой изменённого файла CIOPRG блокировать до независимой верификации по эталонному OEM-файлу.
 
-Unit tests for this baseline reside directly in `memory.rs`. They cover boundaries, generation differences, malformed addresses, pseudo inputs and network I/O.
+Unit-тесты в `memory.rs` покрывают границы диапазонов, различия поколений, некорректные адреса, псевдовходы и сетевое I/O.
 
-## 6. Unresolved until controller-backed fixtures
+## 6. Что не подтверждено без реальных контроллерных образцов
 
-- Instruction-specific write permissions for particular `SpecificInput` points; no blanket authorization.
-- Register reserved use by technology (welding/handling/etc.).
-- `W#` alignment and composite operand range crossing.
-- Firmware/option-dependent addresses and absent I/O hardware.
-- Extended or nonstandard CIO address spaces, if separately documented for particular revisions.
-- Full instructions/semantics and port permissions for HSES (separate networking workstream).
+- Права записи отдельных `SpecificInput`; общее разрешение отсутствует.
+- Резервирование регистров под технологию (сварка, манипулирование и т. п.).
+- Выравнивание `W#` и пересечение границ составным операндом.
+- Адреса, зависящие от firmware/опций, и отсутствующие физические модули.
+- Расширенные и нестандартные адресные пространства CIO для конкретных документированных ревизий.
+- Полная семантика команд и разрешения портов HSES (самостоятельное заблокированное сетевое направление).
 
-See [CIOPRG.LST baseline](cioprg_lst_spec.md) for the import/export contract.
+Контракт импорта/экспорта: [CIOPRG.LST baseline](cioprg_lst_spec.md).

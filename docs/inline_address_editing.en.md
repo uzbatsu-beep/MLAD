@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against inline_address_editing.md -->
-> **Language / Язык:** [English](inline_address_editing.en.md) · [Русский](inline_address_editing.ru.md) · [Original](inline_address_editing.md)
+> **Language / Язык:** [English](inline_address_editing.en.md) · [Original](inline_address_editing.md)
 >
 > **Safety:** Only independent `*.graph.json`/`*.advanced.json` addresses can be edited. Native `CIOPRG.LST`/`IONAME.DAT` are read-only; HSES/FTP/native writer/deployment **BLOCKED**. Manual Windows WebView2 UserSmoke and OEMBench remain **NOT RUN** absent independent evidence.
 

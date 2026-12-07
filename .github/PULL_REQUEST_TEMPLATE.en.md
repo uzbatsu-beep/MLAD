@@ -1,5 +1,5 @@
 <!-- Generated en companion for .github/PULL_REQUEST_TEMPLATE.md; review required. -->
-> **English** · [Русский](PULL_REQUEST_TEMPLATE.ru.md) · [English](PULL_REQUEST_TEMPLATE.en.md) · [Original / Оригинал](PULL_REQUEST_TEMPLATE.md)
+> **English** · [English](PULL_REQUEST_TEMPLATE.en.md) · [Original / Оригинал](PULL_REQUEST_TEMPLATE.md)
 > **Translation review / Проверка:** machine-generated draft — verify engineering claims against the original and OEM manuals.
 > **MLAD safety invariants:** `CIOPRG.LST` and `IONAME.DAT` are strictly **read-only**. FTP/HSES, live I/O, native writer and robot deployment remain **BLOCKED**. Passing `WindowsCI` does **not** imply `UserSmoke=PASS` or `OEMBenchVerified`: both remain **NOT RUN** unless independently documented. Machine translation requires source and Yaskawa manual review.
 
@@ -59,7 +59,7 @@
 
 - [ ] Confirm current `main`, GitHub Releases and exact source SHA against the [Git audit](../docs/repository_audit_2026-11-21.en.md); historical PR labels do not indicate the next open task.
 - [ ] No local `*.mlad.json`, `*.mladproj.json` or their backups have been committed; `CIOPRG.LST` and `IONAME.DAT` remain read-only.
-- [ ] Documentation updates include RU/EN companions and pass `docs:check`, `i18n_verify.py`, `i18n_semantic_guard.py`. A `MachineDraft` is not automatically reviewed.
+- [ ] Documentation updates include the canonical document and its English companion and pass `docs:check`, `i18n_verify.py`, `i18n_semantic_guard.py`. A `MachineDraft` is not automatically reviewed.
 - [ ] For runtime changes, confirm `frontend-build`, Rust, Windows and aggregate `ci-gate` at the exact SHA. The `main` Ruleset currently requires only `frontend-build`.
 - [ ] Preserve `UserSmoke=NOT RUN` and `OEMBench=NOT RUN` without independent evidence. `HSES`/`FTP`, native writer and deployment remain `BLOCKED`.
 

@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against semantic_verification_matrix.md -->
-> **Language / Язык:** [English](semantic_verification_matrix.en.md) · [Русский](semantic_verification_matrix.ru.md) · [Original](semantic_verification_matrix.md)
+> **Language / Язык:** [English](semantic_verification_matrix.en.md) · [Original](semantic_verification_matrix.md)
 >
 > **Evidence:** The historical pre-PR21 "not verified" table and the newer manual-derived reference matrix have **different dates and evidence levels**. Neither constitutes a verified controller scan. Native `CIOPRG.LST`/`IONAME.DAT` read-only; HSES/FTP/native writer/deployment **BLOCKED**; OEMBench **NOT RUN**.
 
