@@ -1,4 +1,4 @@
-<!-- MLAD-I18N:EDITORIAL:source-aligned Russian; 2026-12-05 -->
+<!-- MLAD-I18N:EDITORIAL:source-aligned Russian; 2026-12-07 -->
 > **Язык / Language:** [Русский](project_status.ru.md) · [English](project_status.en.md) · [Исходный текст / Original](project_status.md)
 
 # MLAD — фактическое состояние
@@ -23,7 +23,7 @@
 
 V5-03/04 остаются открыты по полноте профилей и индекса. G2, UserSmoke, OEMBench и приёмка производительности не подтверждены. PR #71 добавил в main манифест v2, проверку SHA сопутствующих DAT и независимые ручные привязки. V5-08 после приёмки с переиспользованием статического анализатора.
 
-CIOPRG.LST / DAT read-only; HSES/FTP/native writer/deployment BLOCKED. Прежний статус сохранён в [Git baseline](https://github.com/uzbatsu-beep/MLAD/blob/154b8cd7f94c9992f3aab1e17f37b4c593d80533/docs/project_status.ru.md).
+CIOPRG.LST / DAT read-only; HSES/FTP/native writer/deployment BLOCKED. Прежний статус сохранён в [Git baseline](https://github.com/uzbatsu-beep/MLAD/blob/154b8cd7f94c9992f3aab1e17f37b4c593d80533/docs/project_status.md).
 
 ## Замечания аудита
 
