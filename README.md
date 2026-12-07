@@ -11,7 +11,7 @@
 | Поставка | Состояние |
 | --- | --- |
 | Windows x64 pre-release | v0.5.0-rc.10-unified-offline |
-| Разработка | Semantic Core v2, PR #51 merged; концепция UI, PR #52 merged |
+| Разработка | PR #70–#71 merged, CI PASS; V5-08 не начат |
 | Лицензия | GPL-3.0-only |
 | Ручная приёмка | UserSmoke=NOT RUN; OEMBench=NOT RUN |
 

@@ -16,9 +16,9 @@
 | V5-02 | #51 | Semantic Core v2 | Инвентаризация, AST/IR, source spans, контракты, без дублирования парсера. |
 | V5-03 | TBD | Controller Profiles v2 | Диалекты, firmware, адресные пространства, evidence. |
 | V5-04 | TBD | Signal Index | Ключи адресов, READ/WRITE/UNKNOWN, исходные ссылки, snapshot identity. |
-| V5-05 | TBD | UI Foundation | Токены дизайна, темы, палитры и сохранение настроек. |
-| V5-06 | TBD | Engineering Workspace | Оболочка IDE, layout registry, панели, вкладки, переключение и сохранение компоновок. |
-| V5-07 | TBD | Ladder Viewer v3 | Виртуализированное многоцепное поле, масштаб, блоки, UNKNOWN, переходы. |
+| V5-05 | #62 | UI Foundation | Токены дизайна, темы, палитры и сохранение настроек. |
+| V5-06 | #63 | Engineering Workspace | Оболочка IDE, layout registry, панели, вкладки, переключение и сохранение компоновок. |
+| V5-07 | #64–69 | Ladder Viewer v3 | Виртуализированное многоцепное поле, масштаб, блоки, UNKNOWN, переходы. |
 | V5-08 | TBD | Signal Inspector | Карточка из общего индекса, G2 Windows Preview по отдельному согласию. |
 | V5-09 | TBD | Cross Reference v2 | Фильтры ролей и двусторонние переходы. |
 | V5-10 | TBD | Dependency Graph | Потенциальные связи с provenance и unknown-барьерами. |
@@ -267,3 +267,23 @@ V5-06 и первый видимый результат V5-07 объединен
 #### V5-07.C — переносимые имена и ручные привязки (04.12.2026)
 
 Манифест v2 с опциональным signal_names; старые v1 без расширения читаются без миграции. Сопутствующие IOMNAME/EXIONAME в каталоге CIOPRG проверяются по SHA-256 при открытии/сохранении. Ручная привязка хранит вид DAT, SHA, физическую строку, слот и адрес; имя разрешается из актуального оригинала, локальные комментарии не перезаписываются. [M] — ручное назначение, [P] — профиль-кандидат; автоматическая карта реле IONAME/EXIONAME не заявляется. Отображение на контактах, катушках и блоках, независимый переключатель OEM. CI и Windows Acceptance обязательны DEV-01–DEV-06. V5-08 — только после приёмки. Native writer/HSES/FTP/deployment BLOCKED.
+
+## Проверенный срез реализации — 07.12.2026
+
+Сверено 07.12.2026: main `0c7ed26627e183fdb9ae8ab0fb8a501290282837`, PR #70–#71 merged, [CI main PASS](https://github.com/uzbatsu-beep/MLAD/actions/runs/47540457325). PR #71 слит, head кандидата `61bd62d6ddc3b06d689b1a44d0bbe523bdf8fdc5`, [CI PASS 5/5](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974); [Windows Preview](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974/artifacts/15860889182) доступен, ручная приёмка NOT RUN. Последний опубликованный release — rc.10, не содержит этих изменений.
+
+| ID | PR | Scope | Git |
+| --- | --- | --- | --- |
+| V5-05 | #62 | UI Foundation | merged |
+| V5-06 | #63 | Engineering Workspace | merged |
+| V5-07 | #64 | Ladder Viewer v3 | merged |
+| V5-07.A | #65 | Navigation | merged |
+| V5-07.B | #66 | OEM instruction catalog | merged |
+| V5-07.B.1 | #67 | Unified Network Rendering | merged |
+| DEF-UN-01 | #68 | OUT rendering recovery | merged |
+| V5-07.C | #69 | DAT/NAM integration | merged |
+| DEV-01–06 | #70 | Development order | merged |
+| V5-07.C | #71 | Portable DAT / manual bindings | merged, CI PASS |
+| V5-08 | — | Signal Inspector & Cross Reference | Не начат |
+
+Приёмка V5-07.C открыта; V5-08 после неё. Утверждённые требования не изменены.

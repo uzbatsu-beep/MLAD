@@ -5,7 +5,7 @@
 
 Утверждено владельцем 26.11.2026: все 11 направлений, стратегия C (сбалансированная), единая модель сигналов, функциональные Preview, специализированные компоновки, независимый офлайн 1.0. Это решение о направлении, не о слиянии PR.
 
-База: PR #49 слит, `main` `e291d414f2440e2e407c1e0fdadc248de3d9dc80`, [CI PR #49](https://github.com/uzbatsu-beep/MLAD/actions/runs/44906615882) SUCCESS. Последний документированный Windows pre-release `v0.5.0-rc.10-unified-offline`. История v4: [roadmap](https://github.com/uzbatsu-beep/MLAD/blob/e291d414f2440e2e407c1e0fdadc248de3d9dc80/docs/roadmap.md), [plan](https://github.com/uzbatsu-beep/MLAD/blob/e291d414f2440e2e407c1e0fdadc248de3d9dc80/docs/implementation_plan.md).
+Сверено 07.12.2026: main `0c7ed26627e183fdb9ae8ab0fb8a501290282837`, PR #70–#71 merged, [CI main PASS](https://github.com/uzbatsu-beep/MLAD/actions/runs/47540457325). PR #71 слит, head кандидата `61bd62d6ddc3b06d689b1a44d0bbe523bdf8fdc5`, [CI PASS 5/5](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974); [Windows Preview](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974/artifacts/15860889182) доступен, ручная приёмка NOT RUN. Последний опубликованный release — rc.10, не содержит этих изменений.
 
 ## 1. Продукт и границы
 
@@ -203,3 +203,23 @@ UX-001, UX-004–UX-011 и UX-029–UX-033 утверждены. UX-033 — фи
 ### V5-07.B.1 — Unified Ladder Network Rendering (02.12.2026)
 
 Согласовано владельцем: один функциональный PR, без новых зависимостей. Графика типизированных терминалов использует существующий LadderCircuit и layoutCircuit: STR/STR-NOT, AND/OR с отрицанием, AND-STR/OR-STR по стековой модели текущего семантического анализатора. Функциональный SVG-блок вместо OUT, именованные операнды, нейтральное состояние, комментарии, переходы к исходнику. Общий индекс N в порядке исходника, R сохраняет прежнюю нумерацию OUT, L — физическая строка. Только непрерывный незанятый префикс с замкнутым стеком (до 63 инструкций); при неоднозначности карточка/исходник, без выдуманного EN, повторного использования условия или фиктивного OUT. TMR/CNT/GSTR/GOUT сохраняют существующую графику. Полная OEM-семантика, multi-terminal topology, Cross Reference и Windows UserSmoke остаются открыты; исходные файлы read-only, HSES/FTP/native writer/deployment BLOCKED. Приёмка: MOV/SUB/SHL, последовательные NO/NC, вложенные AND-STR/OR-STR, границы PART/END, неизвестные строки, N/R/L, split/zoom, комментарии и прежние OUT/advanced.
+
+## Проверенный срез реализации — 07.12.2026
+
+Сверено 07.12.2026: main `0c7ed26627e183fdb9ae8ab0fb8a501290282837`, PR #70–#71 merged, [CI main PASS](https://github.com/uzbatsu-beep/MLAD/actions/runs/47540457325). PR #71 слит, head кандидата `61bd62d6ddc3b06d689b1a44d0bbe523bdf8fdc5`, [CI PASS 5/5](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974); [Windows Preview](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974/artifacts/15860889182) доступен, ручная приёмка NOT RUN. Последний опубликованный release — rc.10, не содержит этих изменений.
+
+| ID | PR | Scope | Git |
+| --- | --- | --- | --- |
+| V5-05 | #62 | UI Foundation | merged |
+| V5-06 | #63 | Engineering Workspace | merged |
+| V5-07 | #64 | Ladder Viewer v3 | merged |
+| V5-07.A | #65 | Navigation | merged |
+| V5-07.B | #66 | OEM instruction catalog | merged |
+| V5-07.B.1 | #67 | Unified Network Rendering | merged |
+| DEF-UN-01 | #68 | OUT rendering recovery | merged |
+| V5-07.C | #69 | DAT/NAM integration | merged |
+| DEV-01–06 | #70 | Development order | merged |
+| V5-07.C | #71 | Portable DAT / manual bindings | merged, CI PASS |
+| V5-08 | — | Signal Inspector & Cross Reference | Не начат |
+
+Приёмка V5-07.C открыта; V5-08 после неё. Утверждённые требования не изменены.

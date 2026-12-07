@@ -9,7 +9,17 @@ Release entries refer to a specific tag, not current main. Detailed historical r
 
 - PR #50: approved Roadmap v5.
 - PR #51: Semantic Core v2, source identity, versioned IPC, engineering summary.
-- PR #52: approved UI concept, D16–D20; new UI not implemented.
+- PR #52: UI concept approved.
+- PR #62: UI Foundation.
+- PR #63: Engineering Workspace.
+- PR #64: Ladder Viewer v3.
+- PR #65: Navigation.
+- PR #66: OEM instruction catalog.
+- PR #67: Unified Network Rendering.
+- PR #68: OUT rendering recovery.
+- PR #69: DAT/NAM integration.
+- PR #70: Development order.
+- PR #71: portable DAT attachments and independent manual name bindings (merged).
 
 ## v0.5.0-rc.10-unified-offline — 2026-11-20
 

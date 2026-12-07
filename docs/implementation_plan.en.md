@@ -16,9 +16,9 @@ Strategy C approved 26 November 2026. Stable IDs V5-01…15; indicative PR numbe
 | V5-02 | #51 | Semantic Core v2 | Inventory, AST/IR, source spans, contracts, no duplicate parser. |
 | V5-03 | TBD | Controller Profiles v2 | Dialects, firmware, address spaces, evidence. |
 | V5-04 | TBD | Signal Index | Address keys, READ/WRITE/UNKNOWN, source references, snapshot identity. |
-| V5-05 | TBD | UI Foundation | Design tokens, themes, palettes and persisted settings. |
-| V5-06 | TBD | Engineering Workspace | IDE shell, layout registry, panels, tabs, layout switching and persistence. |
-| V5-07 | TBD | Ladder Viewer v3 | Virtualized multi-rung canvas, zoom, blocks, UNKNOWN, navigation. |
+| V5-05 | #62 | UI Foundation | Design tokens, themes, palettes and persisted settings. |
+| V5-06 | #63 | Engineering Workspace | IDE shell, layout registry, panels, tabs, layout switching and persistence. |
+| V5-07 | #64–69 | Ladder Viewer v3 | Virtualized multi-rung canvas, zoom, blocks, UNKNOWN, navigation. |
 | V5-08 | TBD | Signal Inspector | Shared-index inspector, G2 Windows preview subject to separate approval. |
 | V5-09 | TBD | Cross Reference v2 | Role filters and bidirectional navigation. |
 | V5-10 | TBD | Dependency Graph | Potential dependencies with provenance and unknown barriers. |
@@ -267,3 +267,23 @@ Functional package: discover three DAT files beside the opened SHA-bound CIOPRG,
 #### V5-07.C — Portable names and manual bindings (4 December 2026)
 
 Manifest v2 with optional signal_names; legacy v1 without extension remains readable without migration. Sibling IOMNAME/EXIONAME verified by SHA-256 on open/save. Manual binding stores DAT kind, SHA, physical line, slot and address; resolve names from current immutable source without overwriting local comments. [M] manual association, [P] candidate profile; no automatic IONAME/EXIONAME relay map claimed. Display on contacts, coils and blocks with independent OEM toggle. CI and Windows Acceptance required per DEV-01–DEV-06. V5-08 after acceptance. Native writer/HSES/FTP/deployment BLOCKED.
+
+## Verified delivery checkpoint — 2026-12-07
+
+Verified 7 December 2026: main `0c7ed26627e183fdb9ae8ab0fb8a501290282837`, PR #70–#71 merged, [main CI PASS](https://github.com/uzbatsu-beep/MLAD/actions/runs/47540457325). PR #71 merged, candidate head `61bd62d6ddc3b06d689b1a44d0bbe523bdf8fdc5`, [CI PASS 5/5](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974); [Windows Preview](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974/artifacts/15860889182) available, manual acceptance NOT RUN. Latest published release is rc.10, which excludes these changes.
+
+| ID | PR | Scope | Git |
+| --- | --- | --- | --- |
+| V5-05 | #62 | UI Foundation | merged |
+| V5-06 | #63 | Engineering Workspace | merged |
+| V5-07 | #64 | Ladder Viewer v3 | merged |
+| V5-07.A | #65 | Navigation | merged |
+| V5-07.B | #66 | OEM instruction catalog | merged |
+| V5-07.B.1 | #67 | Unified Network Rendering | merged |
+| DEF-UN-01 | #68 | OUT rendering recovery | merged |
+| V5-07.C | #69 | DAT/NAM integration | merged |
+| DEV-01–06 | #70 | Development order | merged |
+| V5-07.C | #71 | Portable DAT / manual bindings | merged, CI PASS |
+| V5-08 | — | Signal Inspector & Cross Reference | Not started |
+
+V5-07.C acceptance remains open; V5-08 follows acceptance. Existing requirements remain unchanged.
