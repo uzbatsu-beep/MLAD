@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against json_persistence_safety.md -->
-> **Language / Язык:** [English](json_persistence_safety.en.md) · [Русский](json_persistence_safety.ru.md) · [Original](json_persistence_safety.md)
+> **Language / Язык:** [English](json_persistence_safety.en.md) · [Original](json_persistence_safety.md)
 >
 > **Evidence and safety:** This is a technical translation of the original PR #24–#29 persistence contract, **not** an independent filesystem-security certification. Native `CIOPRG.LST` and `IONAME.DAT` are **read-only**; HSES/FTP/native writer/deployment remain **BLOCKED**. WindowsCI does not establish manual `UserSmoke=PASS` or OEMBench; both are **NOT RUN** absent separate reports.
 

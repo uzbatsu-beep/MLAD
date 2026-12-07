@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against semantic_ast.md -->
-> **Language / Язык:** [English](semantic_ast.en.md) · [Русский](semantic_ast.ru.md) · [Original](semantic_ast.md)
+> **Language / Язык:** [English](semantic_ast.en.md) · [Original](semantic_ast.md)
 >
 > **Evidence:** Static analysis of a **limited Boolean subset**, not the actual controller scan. `CIOPRG.LST`/`IONAME.DAT` read-only; HSES/FTP/native writer/deployment **BLOCKED**; `OEMBench=NOT RUN`.
 

@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](roadmap.ru.md) · [English](roadmap.en.md) · [Original / Исходный текст](roadmap.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](roadmap.md) · [English](roadmap.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 # MLAD — Roadmap v5.0: Engineering Workbench

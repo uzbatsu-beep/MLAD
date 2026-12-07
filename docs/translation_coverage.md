@@ -1,83 +1,68 @@
 # MLAD — translation coverage / Покрытие переводом
 
-> **Current / Актуально:** 57 originals, 114 companions; 65 source-aligned/editorially classified, 49 MachineDraft. The two new documents are RU SourceAligned and EN MachineDraft; rewritten README/catalog are source-compared, not independently human-reviewed. / Два новых документа сверены по русскому оригиналу; английский требует редакторской проверки. Редакционный статус не доказывает OEM semantics, UserSmoke или право записи.
+57 canonical sources + 57 English companions + this register + workflow archive README = 116 Markdown files. English: 22 EditorialPass, 35 MachineDraft.
 
-**Markdown sources:** 57. **RU/EN companions:** 114. **Total Markdown including this register:** 172. **Plus workflow-archive README:** 1 (173 Markdown total).
+Основной путь `*.md` — авторитетный документ (русский предпочтителен; исторические смешанные источники сохраняются без машинной подмены). 13 ранее редакционно сверенных RU-версий перенесены в основные пути. Остальные исходники сохранены; история всех прежних вариантов доступна в [baseline](https://github.com/uzbatsu-beep/MLAD/tree/2548fd4d5bc3c502f918f12bfb86dec3e848c586). English companions remain translations, not independent OEM evidence.
 
-| Original / Оригинал | Русский | English | RU quality | EN quality |
-| --- | --- | --- | --- | --- |
-| [CHANGELOG.md](../CHANGELOG.md) | [Русский](../CHANGELOG.ru.md) | [English](../CHANGELOG.en.md) | SourceAligned | MachineDraft |
-| [docs/development/documentation-standard.md](development/documentation-standard.md) | [Русский](development/documentation-standard.ru.md) | [English](development/documentation-standard.en.md) | SourceAligned | MachineDraft |
-| [.github/PULL_REQUEST_TEMPLATE.md](../.github/PULL_REQUEST_TEMPLATE.md) | [Русский](../.github/PULL_REQUEST_TEMPLATE.ru.md) | [English](../.github/PULL_REQUEST_TEMPLATE.en.md) | MachineDraft | MachineDraft |
-| [ACCESSIBILITY.md](../ACCESSIBILITY.md) | [Русский](../ACCESSIBILITY.ru.md) | [English](../ACCESSIBILITY.en.md) | SourceAligned | MachineDraft |
-| [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | [Русский](../CODE_OF_CONDUCT.ru.md) | [English](../CODE_OF_CONDUCT.en.md) | SourceAligned | MachineDraft |
-| [CONTRIBUTING.md](../CONTRIBUTING.md) | [Русский](../CONTRIBUTING.ru.md) | [English](../CONTRIBUTING.en.md) | SourceAligned | MachineDraft |
-| [README.md](../README.md) | [Русский](../README.ru.md) | [English](../README.en.md) | SourceAligned | EditorialPass |
-| [SECURITY.md](../SECURITY.md) | [Русский](../SECURITY.ru.md) | [English](../SECURITY.en.md) | SourceAligned | EditorialPass |
-| [docs/README.md](README.md) | [Русский](README.ru.md) | [English](README.en.md) | SourceAligned | EditorialPass |
-| [docs/advanced_blocks.md](advanced_blocks.md) | [Русский](advanced_blocks.ru.md) | [English](advanced_blocks.en.md) | EditorialPass | EditorialPass |
-| [docs/advanced_hardware_test_matrix.md](advanced_hardware_test_matrix.md) | [Русский](advanced_hardware_test_matrix.ru.md) | [English](advanced_hardware_test_matrix.en.md) | EditorialPass | EditorialPass |
-| [docs/architecture.md](architecture.md) | [Русский](architecture.ru.md) | [English](architecture.en.md) | SourceAligned | MachineDraft |
-| [docs/cioprg_lossless_parser.md](cioprg_lossless_parser.md) | [Русский](cioprg_lossless_parser.ru.md) | [English](cioprg_lossless_parser.en.md) | EditorialPass | EditorialPass |
-| [docs/cioprg_lst_spec.md](cioprg_lst_spec.md) | [Русский](cioprg_lst_spec.ru.md) | [English](cioprg_lst_spec.en.md) | EditorialPass | EditorialPass |
-| [docs/controller_fixture_intake.md](controller_fixture_intake.md) | [Русский](controller_fixture_intake.ru.md) | [English](controller_fixture_intake.en.md) | SourceAligned | MachineDraft |
-| [docs/csp_path_hardening.md](csp_path_hardening.md) | [Русский](csp_path_hardening.ru.md) | [English](csp_path_hardening.en.md) | SourceAligned | MachineDraft |
-| [docs/development_workflow.md](development_workflow.md) | [Русский](development_workflow.ru.md) | [English](development_workflow.en.md) | SourceAligned | MachineDraft |
-| [docs/documentation_audit_2026-11-17.md](documentation_audit_2026-11-17.md) | [Русский](documentation_audit_2026-11-17.ru.md) | [English](documentation_audit_2026-11-17.en.md) | SourceAligned | MachineDraft |
-| [docs/documentation_inventory_2026-11-18.md](documentation_inventory_2026-11-18.md) | [Русский](documentation_inventory_2026-11-18.ru.md) | [English](documentation_inventory_2026-11-18.en.md) | SourceAligned | MachineDraft |
-| [docs/engineering_decisions.md](engineering_decisions.md) | [Русский](engineering_decisions.ru.md) | [English](engineering_decisions.en.md) | SourceAligned | EditorialPass |
-| [docs/filesystem_security_pr29.md](filesystem_security_pr29.md) | [Русский](filesystem_security_pr29.ru.md) | [English](filesystem_security_pr29.en.md) | SourceAligned | MachineDraft |
-| [docs/graph_editor.md](graph_editor.md) | [Русский](graph_editor.ru.md) | [English](graph_editor.en.md) | EditorialPass | EditorialPass |
-| [docs/guarded_io_review.md](guarded_io_review.md) | [Русский](guarded_io_review.ru.md) | [English](guarded_io_review.en.md) | SourceAligned | MachineDraft |
-| [docs/hse_protocol.md](hse_protocol.md) | [Русский](hse_protocol.ru.md) | [English](hse_protocol.en.md) | SourceAligned | MachineDraft |
-| [docs/implementation_plan.md](implementation_plan.md) | [Русский](implementation_plan.ru.md) | [English](implementation_plan.en.md) | SourceAligned | MachineDraft |
-| [docs/implementation_plan_v2_archive.md](implementation_plan_v2_archive.md) | [Русский](implementation_plan_v2_archive.ru.md) | [English](implementation_plan_v2_archive.en.md) | SourceAligned | MachineDraft |
-| [docs/inline_address_editing.md](inline_address_editing.md) | [Русский](inline_address_editing.ru.md) | [English](inline_address_editing.en.md) | EditorialPass | EditorialPass |
-| [docs/ioname_annotations.md](ioname_annotations.md) | [Русский](ioname_annotations.ru.md) | [English](ioname_annotations.en.md) | EditorialPass | EditorialPass |
-| [docs/json_persistence_safety.md](json_persistence_safety.md) | [Русский](json_persistence_safety.ru.md) | [English](json_persistence_safety.en.md) | SourceAligned | EditorialPass |
-| [docs/ladder_spec.md](ladder_spec.md) | [Русский](ladder_spec.ru.md) | [English](ladder_spec.en.md) | MachineDraft | MachineDraft |
-| [docs/licensing.md](licensing.md) | [Русский](licensing.ru.md) | [English](licensing.en.md) | SourceAligned | MachineDraft |
-| [docs/memory_map.md](memory_map.md) | [Русский](memory_map.ru.md) | [English](memory_map.en.md) | MachineDraft | MachineDraft |
-| [docs/oem_5_opcode_analysis.md](oem_5_opcode_analysis.md) | [Русский](oem_5_opcode_analysis.ru.md) | [English](oem_5_opcode_analysis.en.md) | SourceAligned | EditorialPass |
-| [docs/post_end_data.md](post_end_data.md) | [Русский](post_end_data.ru.md) | [English](post_end_data.en.md) | EditorialPass | EditorialPass |
-| [docs/project_status.md](project_status.md) | [Русский](project_status.ru.md) | [English](project_status.en.md) | SourceAligned | MachineDraft |
-| [docs/references.md](references.md) | [Русский](references.ru.md) | [English](references.en.md) | MachineDraft | MachineDraft |
-| [docs/repository_audit_2026-11-21.md](repository_audit_2026-11-21.md) | [Русский](repository_audit_2026-11-21.ru.md) | [English](repository_audit_2026-11-21.en.md) | SourceAligned | MachineDraft |
-| [docs/releases/v0.5.0-rc.1-hardware.md](releases/v0.5.0-rc.1-hardware.md) | [Русский](releases/v0.5.0-rc.1-hardware.ru.md) | [English](releases/v0.5.0-rc.1-hardware.en.md) | MachineDraft | MachineDraft |
-| [docs/releases/v0.5.0-rc.2-cioprg.md](releases/v0.5.0-rc.2-cioprg.md) | [Русский](releases/v0.5.0-rc.2-cioprg.ru.md) | [English](releases/v0.5.0-rc.2-cioprg.en.md) | MachineDraft | MachineDraft |
-| [docs/releases/v0.5.0-rc.3-workspace.md](releases/v0.5.0-rc.3-workspace.md) | [Русский](releases/v0.5.0-rc.3-workspace.ru.md) | [English](releases/v0.5.0-rc.3-workspace.en.md) | MachineDraft | MachineDraft |
-| [docs/releases/v0.5.0-rc.4-annotations.md](releases/v0.5.0-rc.4-annotations.md) | [Русский](releases/v0.5.0-rc.4-annotations.ru.md) | [English](releases/v0.5.0-rc.4-annotations.en.md) | MachineDraft | MachineDraft |
-| [docs/releases/v0.5.0-rc.5-layout.md](releases/v0.5.0-rc.5-layout.md) | [Русский](releases/v0.5.0-rc.5-layout.ru.md) | [English](releases/v0.5.0-rc.5-layout.en.md) | MachineDraft | MachineDraft |
-| [docs/releases/v0.5.0-rc.6-postend.md](releases/v0.5.0-rc.6-postend.md) | [Русский](releases/v0.5.0-rc.6-postend.ru.md) | [English](releases/v0.5.0-rc.6-postend.en.md) | MachineDraft | MachineDraft |
-| [docs/releases/v0.5.0-rc.7-typed.md](releases/v0.5.0-rc.7-typed.md) | [Русский](releases/v0.5.0-rc.7-typed.ru.md) | [English](releases/v0.5.0-rc.7-typed.en.md) | MachineDraft | MachineDraft |
-| [docs/releases/v0.5.0-rc.8-evidence.md](releases/v0.5.0-rc.8-evidence.md) | [Русский](releases/v0.5.0-rc.8-evidence.ru.md) | [English](releases/v0.5.0-rc.8-evidence.en.md) | MachineDraft | MachineDraft |
-| [docs/releases/v0.5.0-rc.9-oem-reference.md](releases/v0.5.0-rc.9-oem-reference.md) | [Русский](releases/v0.5.0-rc.9-oem-reference.ru.md) | [English](releases/v0.5.0-rc.9-oem-reference.en.md) | MachineDraft | MachineDraft |
-| [docs/roadmap.md](roadmap.md) | [Русский](roadmap.ru.md) | [English](roadmap.en.md) | SourceAligned | EditorialPass |
-| [docs/roadmap_v2_archive.md](roadmap_v2_archive.md) | [Русский](roadmap_v2_archive.ru.md) | [English](roadmap_v2_archive.en.md) | SourceAligned | MachineDraft |
-| [docs/semantic_ast.md](semantic_ast.md) | [Русский](semantic_ast.ru.md) | [English](semantic_ast.en.md) | EditorialPass | EditorialPass |
-| [docs/semantic_verification_matrix.md](semantic_verification_matrix.md) | [Русский](semantic_verification_matrix.ru.md) | [English](semantic_verification_matrix.en.md) | SourceAligned | EditorialPass |
-| [docs/source_registry.md](source_registry.md) | [Русский](source_registry.ru.md) | [English](source_registry.en.md) | EditorialPass | EditorialPass |
-| [docs/typed_memory_model.md](typed_memory_model.md) | [Русский](typed_memory_model.ru.md) | [English](typed_memory_model.en.md) | EditorialPass | EditorialPass |
-| [docs/typed_opcode_grammar.md](typed_opcode_grammar.md) | [Русский](typed_opcode_grammar.ru.md) | [English](typed_opcode_grammar.en.md) | EditorialPass | EditorialPass |
-| [docs/ui_multi_rung_state.md](ui_multi_rung_state.md) | [Русский](ui_multi_rung_state.ru.md) | [English](ui_multi_rung_state.en.md) | EditorialPass | EditorialPass |
-| [docs/verification_gates.md](verification_gates.md) | [Русский](verification_gates.ru.md) | [English](verification_gates.en.md) | SourceAligned | EditorialPass |
-| [docs/windows_acceptance_pr28.md](windows_acceptance_pr28.md) | [Русский](windows_acceptance_pr28.ru.md) | [English](windows_acceptance_pr28.en.md) | SourceAligned | MachineDraft |
-| [docs/windows_offline_preview_pr48.md](windows_offline_preview_pr48.md) | [Русский](windows_offline_preview_pr48.ru.md) | [English](windows_offline_preview_pr48.en.md) | MachineDraft | MachineDraft |
-
-## Editorial review register / Реестр редакторской проверки
-
-| Review phase / Группа | RU quality | EN quality | Scope of review / Что проверено |
-| --- | --- | --- | --- |
-| Originally Russian sources / Исходно русскоязычные документы (28) | **SourceAligned (28)** | Mixed, counted separately below | Original Russian semantic sections preserved; localized relative links; includes original JSON safety and OEM matrices |
-| PR #32 — README, index, SECURITY, D1–D9, roadmap and verification gates | Already within RU SourceAligned | **EditorialPass (6)** | Safety, evidence, release chronology and licensing boundaries |
-| PR #33 — CIOPRG, memory, TMR/CNT/GSTR/GOUT, native parsing, opcode syntax | **EditorialPass (6)** | **EditorialPass (8)** | Byte fidelity, numeric ranges, source examples, test/evidence states |
-| PR #34 — source registry, post-END, semantic AST, IONAME | **EditorialPass (4)** | **EditorialPass (4)** | Manufacturer evidence, source spans, no fabricated rung, no automatic IONAME mapping |
-| PR #35 — [Graph Editor](graph_editor.md), [Multi-rung UI](ui_multi_rung_state.md), [Inline editing](inline_address_editing.md), [JSON safety](json_persistence_safety.md) | **EditorialPass (3)**; JSON safety already SourceAligned | **EditorialPass (4)** | Only JSON is editable; tri-state is OFFLINE; WebView2 UserSmoke separate; staged JSON is not a backup+target atomic transaction |
-| Remaining / Остальные | **MachineDraft (14)** | **MachineDraft (35)** | Full bilingual semantic editing still required |
-
-**Totals / Итого:** **57 originals / 114 companions**; **30 RU SourceAligned + 13 RU EditorialPass + 22 EN EditorialPass = 65 reviewed**, **49 MachineDraft** (14 RU + 35 EN). Table groups overlap on the **same source documents**, but **each localized language file is counted only once**.
-
-**Review levels / Уровни проверки:** `MachineDraft` → `SourceAligned` → `EditorialPass` → `EngineeringVerified` → `OEMBenchVerified`. An `EditorialPass` checks translation/source fidelity; **it does not certify a controller, confirm WebView2 execution, eliminate TOCTOU or authorize a native writer**. / Смысловая сверка перевода **не** является аппаратным допуском.
+| Canonical source / Основной документ | English | EN quality |
+| --- | --- | --- |
+| [CHANGELOG.md](../CHANGELOG.md) | [English](../CHANGELOG.en.md) | MachineDraft |
+| [docs/development/documentation-standard.md](development/documentation-standard.md) | [English](development/documentation-standard.en.md) | MachineDraft |
+| [.github/PULL_REQUEST_TEMPLATE.md](../.github/PULL_REQUEST_TEMPLATE.md) | [English](../.github/PULL_REQUEST_TEMPLATE.en.md) | MachineDraft |
+| [ACCESSIBILITY.md](../ACCESSIBILITY.md) | [English](../ACCESSIBILITY.en.md) | MachineDraft |
+| [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | [English](../CODE_OF_CONDUCT.en.md) | MachineDraft |
+| [CONTRIBUTING.md](../CONTRIBUTING.md) | [English](../CONTRIBUTING.en.md) | MachineDraft |
+| [README.md](../README.md) | [English](../README.en.md) | EditorialPass |
+| [SECURITY.md](../SECURITY.md) | [English](../SECURITY.en.md) | EditorialPass |
+| [docs/README.md](README.md) | [English](README.en.md) | EditorialPass |
+| [docs/advanced_blocks.md](advanced_blocks.md) | [English](advanced_blocks.en.md) | EditorialPass |
+| [docs/advanced_hardware_test_matrix.md](advanced_hardware_test_matrix.md) | [English](advanced_hardware_test_matrix.en.md) | EditorialPass |
+| [docs/architecture.md](architecture.md) | [English](architecture.en.md) | MachineDraft |
+| [docs/cioprg_lossless_parser.md](cioprg_lossless_parser.md) | [English](cioprg_lossless_parser.en.md) | EditorialPass |
+| [docs/cioprg_lst_spec.md](cioprg_lst_spec.md) | [English](cioprg_lst_spec.en.md) | EditorialPass |
+| [docs/controller_fixture_intake.md](controller_fixture_intake.md) | [English](controller_fixture_intake.en.md) | MachineDraft |
+| [docs/csp_path_hardening.md](csp_path_hardening.md) | [English](csp_path_hardening.en.md) | MachineDraft |
+| [docs/development_workflow.md](development_workflow.md) | [English](development_workflow.en.md) | MachineDraft |
+| [docs/documentation_audit_2026-11-17.md](documentation_audit_2026-11-17.md) | [English](documentation_audit_2026-11-17.en.md) | MachineDraft |
+| [docs/documentation_inventory_2026-11-18.md](documentation_inventory_2026-11-18.md) | [English](documentation_inventory_2026-11-18.en.md) | MachineDraft |
+| [docs/engineering_decisions.md](engineering_decisions.md) | [English](engineering_decisions.en.md) | EditorialPass |
+| [docs/filesystem_security_pr29.md](filesystem_security_pr29.md) | [English](filesystem_security_pr29.en.md) | MachineDraft |
+| [docs/graph_editor.md](graph_editor.md) | [English](graph_editor.en.md) | EditorialPass |
+| [docs/guarded_io_review.md](guarded_io_review.md) | [English](guarded_io_review.en.md) | MachineDraft |
+| [docs/hse_protocol.md](hse_protocol.md) | [English](hse_protocol.en.md) | MachineDraft |
+| [docs/implementation_plan.md](implementation_plan.md) | [English](implementation_plan.en.md) | MachineDraft |
+| [docs/implementation_plan_v2_archive.md](implementation_plan_v2_archive.md) | [English](implementation_plan_v2_archive.en.md) | MachineDraft |
+| [docs/inline_address_editing.md](inline_address_editing.md) | [English](inline_address_editing.en.md) | EditorialPass |
+| [docs/ioname_annotations.md](ioname_annotations.md) | [English](ioname_annotations.en.md) | EditorialPass |
+| [docs/json_persistence_safety.md](json_persistence_safety.md) | [English](json_persistence_safety.en.md) | EditorialPass |
+| [docs/ladder_spec.md](ladder_spec.md) | [English](ladder_spec.en.md) | MachineDraft |
+| [docs/licensing.md](licensing.md) | [English](licensing.en.md) | MachineDraft |
+| [docs/memory_map.md](memory_map.md) | [English](memory_map.en.md) | MachineDraft |
+| [docs/oem_5_opcode_analysis.md](oem_5_opcode_analysis.md) | [English](oem_5_opcode_analysis.en.md) | EditorialPass |
+| [docs/post_end_data.md](post_end_data.md) | [English](post_end_data.en.md) | EditorialPass |
+| [docs/project_status.md](project_status.md) | [English](project_status.en.md) | MachineDraft |
+| [docs/references.md](references.md) | [English](references.en.md) | MachineDraft |
+| [docs/repository_audit_2026-11-21.md](repository_audit_2026-11-21.md) | [English](repository_audit_2026-11-21.en.md) | MachineDraft |
+| [docs/releases/v0.5.0-rc.1-hardware.md](releases/v0.5.0-rc.1-hardware.md) | [English](releases/v0.5.0-rc.1-hardware.en.md) | MachineDraft |
+| [docs/releases/v0.5.0-rc.2-cioprg.md](releases/v0.5.0-rc.2-cioprg.md) | [English](releases/v0.5.0-rc.2-cioprg.en.md) | MachineDraft |
+| [docs/releases/v0.5.0-rc.3-workspace.md](releases/v0.5.0-rc.3-workspace.md) | [English](releases/v0.5.0-rc.3-workspace.en.md) | MachineDraft |
+| [docs/releases/v0.5.0-rc.4-annotations.md](releases/v0.5.0-rc.4-annotations.md) | [English](releases/v0.5.0-rc.4-annotations.en.md) | MachineDraft |
+| [docs/releases/v0.5.0-rc.5-layout.md](releases/v0.5.0-rc.5-layout.md) | [English](releases/v0.5.0-rc.5-layout.en.md) | MachineDraft |
+| [docs/releases/v0.5.0-rc.6-postend.md](releases/v0.5.0-rc.6-postend.md) | [English](releases/v0.5.0-rc.6-postend.en.md) | MachineDraft |
+| [docs/releases/v0.5.0-rc.7-typed.md](releases/v0.5.0-rc.7-typed.md) | [English](releases/v0.5.0-rc.7-typed.en.md) | MachineDraft |
+| [docs/releases/v0.5.0-rc.8-evidence.md](releases/v0.5.0-rc.8-evidence.md) | [English](releases/v0.5.0-rc.8-evidence.en.md) | MachineDraft |
+| [docs/releases/v0.5.0-rc.9-oem-reference.md](releases/v0.5.0-rc.9-oem-reference.md) | [English](releases/v0.5.0-rc.9-oem-reference.en.md) | MachineDraft |
+| [docs/roadmap.md](roadmap.md) | [English](roadmap.en.md) | EditorialPass |
+| [docs/roadmap_v2_archive.md](roadmap_v2_archive.md) | [English](roadmap_v2_archive.en.md) | MachineDraft |
+| [docs/semantic_ast.md](semantic_ast.md) | [English](semantic_ast.en.md) | EditorialPass |
+| [docs/semantic_verification_matrix.md](semantic_verification_matrix.md) | [English](semantic_verification_matrix.en.md) | EditorialPass |
+| [docs/source_registry.md](source_registry.md) | [English](source_registry.en.md) | EditorialPass |
+| [docs/typed_memory_model.md](typed_memory_model.md) | [English](typed_memory_model.en.md) | EditorialPass |
+| [docs/typed_opcode_grammar.md](typed_opcode_grammar.md) | [English](typed_opcode_grammar.en.md) | EditorialPass |
+| [docs/ui_multi_rung_state.md](ui_multi_rung_state.md) | [English](ui_multi_rung_state.en.md) | EditorialPass |
+| [docs/verification_gates.md](verification_gates.md) | [English](verification_gates.en.md) | EditorialPass |
+| [docs/windows_acceptance_pr28.md](windows_acceptance_pr28.md) | [English](windows_acceptance_pr28.en.md) | MachineDraft |
+| [docs/windows_offline_preview_pr48.md](windows_offline_preview_pr48.md) | [English](windows_offline_preview_pr48.en.md) | MachineDraft |
 
 ## Terminology contract / Терминологический контракт
 

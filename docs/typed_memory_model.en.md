@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against typed_memory_model.md -->
-> **Language / Язык:** [English](typed_memory_model.en.md) · [Русский](typed_memory_model.ru.md) · [Original](typed_memory_model.md)
+> **Language / Язык:** [English](typed_memory_model.en.md) · [Original](typed_memory_model.md)
 >
 > **Scope:** Source-aligned engineering explanation, **not** an independent OEM firmware audit. Source `CIOPRG.LST`/`IONAME.DAT` remain read-only. HSES/FTP, native writer and deployment are **BLOCKED**; OEMBench is **NOT RUN**.
 

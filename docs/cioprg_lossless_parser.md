@@ -1,85 +1,88 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](cioprg_lossless_parser.ru.md) · [English](cioprg_lossless_parser.en.md) · [Original / Исходный текст](cioprg_lossless_parser.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](cioprg_lossless_parser.md) · [English](cioprg_lossless_parser.en.md)
+> Русская редакция: ранее EditorialPass; [исходная ревизия](https://github.com/uzbatsu-beep/MLAD/blob/2548fd4d5bc3c502f918f12bfb86dec3e848c586/docs/cioprg_lossless_parser.md).
 <!-- MLAD-I18N:NAV:END -->
+
+> **Граница:** побайтовое чтение не является проверенным компилятором. Исходный `CIOPRG.LST`/`IONAME.DAT` только для чтения; HSES/FTP/native writer/deployment **BLOCKED**, OEMBench **NOT RUN**.
 
 > **Актуальная граница достоверности (21.11.2026):** `main` `9fcd11d61856c8a559d9acf3c77bd662ad814dfe` и Windows pre-release `v0.5.0-rc.10-unified-offline`. Сверяйте данную техническую спецификацию с [актуальным аудитом Git](repository_audit_2026-11-21.md); прежние статусы PR и parser относятся к своим датам. Native write и `HSES`/`FTP` — `BLOCKED`; `UserSmoke=NOT RUN`, `OEMBench=NOT RUN`. Не следует из документа OEM подтверждения работы на контроллере.
 
-# CIOPRG.LST lossless parser — PR #2 implementation contract
+# Lossless-парсер CIOPRG.LST — контракт реализации PR #2
 
-> **Статус и применимость:** этот документ описывает соответствующее функциональное подмножество и доказательства, собранные до/по PR #21; он **не** означает, что весь проект остановился на PR #21. Актуальный `main` после [PR #29](https://github.com/uzbatsu-beep/MLAD/pull/29) и независимые уровни CI/UserSmoke/OEM: [project_status.md](project_status.md). Не выводить разрешение на native writer, HSES или исполнение скана из описанной здесь спецификации.
+> **Статус и применимость:** документ описывает подмножество, реализованное и проверенное до/по PR #21, **не** утверждает прекращения разработки на этом этапе. Текущее состояние `main` после [PR #29](https://github.com/uzbatsu-beep/MLAD/pull/29) и раздельные уровни CI/UserSmoke/OEM — [project_status.md](project_status.md). Он не разрешает native writer, HSES или реальный scan.
 
-**Status после merged PR #21 (18.11.2026):** read-only inspection parser, vendor-compatible full-file recompiler **NOT implemented**. Controller models: DX100, DX200, YRC1000.
+**Статус после merged PR #21 (18.11.2026):** read-only парсер инспектирования работает; **полного OEM-совместимого перекомпилятора файлов НЕТ**. Семейства: DX100, DX200, YRC1000.
 
-## Goals achieved
+## Реализованные цели
 
-The Rust parser `src-tauri/src/compiler/lossless.rs` operates on **raw bytes**. It does not use UTF-8 decoding as a condition of successful import. It preserves every byte, including BOM, non-UTF-8 character sequences, whitespace and CRLF/LF/CR endings. `copy_original()` is a byte-for-byte copy; the edited/exported/recompiled path does not exist.
+Rust-парсер `src-tauri/src/compiler/lossless.rs` обрабатывает **исходные байты**; успешный импорт не требует UTF-8-декодирования. Он побайтово сохраняет BOM, не-UTF-8 последовательности, пробельные символы и варианты окончаний строк CRLF/LF/CR. `copy_original()` возвращает исходные байты без изменений; пути записи изменённого экспорта или повторной компиляции **не существует**.
 
-The parser calculates a **SHA-256 fingerprint of the immutable raw byte snapshot** for provenance; it is displayed in the inspector and changes if any original byte changes.
+Парсер рассчитывает **SHA-256 исходного неизменяемого набора байтов** для прослеживаемости; хеш отображается в Inspector и изменится при изменении любого байта источника.
 
-The parser maintains a complete sequence of lines with:
+Для всех строк сохраняются:
 
-- 1-based line numbers;
-- byte spans for the entire line and its content without EOL;
-- original EOL type;
-- a typed *overlay* for a limited set of instructions, including original operand spellings and byte spans;
-- separate diagnostics for unsupported mnemonics and invalid operands;
-- an inspection summary with bounded UI preview and diagnostics.
+- номера строк с единицы;
+- байтовые диапазоны всей строки и её содержимого без EOL;
+- исходный тип EOL;
+- типизированное *наложение* для ограниченного набора команд, включая точную запись операндов и их байтовые spans;
+- самостоятельные диагностики неизвестных мнемоник и некорректных операндов;
+- сводка инспекции с ограниченным UI-просмотром и диагностикой.
 
-The `cmd_inspect_cioprg` Tauri command accepts a local `.LST` path and **explicit controller profile**, reads at most 16 MiB and returns a preview and diagnostics. It has **no write, edit, compile, HSES or FTP action**. The UI provides a read-only inspector under “Просмотр CIOPRG.LST”. The original `cmd_load_project` continues to reject `.LST` files: it returns the old editor-only JSON model, which cannot represent all source constructs.
+Команда Tauri `cmd_inspect_cioprg` получает путь к локальному `.LST` и **явно выбранный профиль контроллера**, читает **не более 16 MiB**, возвращает предварительный просмотр и предупреждения. В ней **нет** записи, редактирования, компиляции, HSES или FTP. UI предоставляет read-only Inspector «Просмотр CIOPRG.LST». Прежняя `cmd_load_project` продолжает отклонять `.LST`: старый JSON-редактор не может выразить все нативные конструкции.
 
-## Lexical recognition only
+## Только лексическое распознавание
 
-| Input | Interpretation | Notes |
+| Вход | Классификация | Примечание |
 |---|---|---|
-| Empty line | Empty | all original bytes retained |
-| `*` or `;` at start | Comment | `;` treated as legacy commentary; semantics unverified |
-| `//...` or `/...` | Directive | exact section semantics unverified |
-| `//$M` + 8 rows | Known header marker + row overlays | each row expected 10 integer text fields; never normalize values |
-| `STR`, `STR-NOT`, `AND`, `AND-NOT`, `OR`, `OR-NOT`, `OUT` | Typed bit-operand instruction | expects canonical `#XXXXX` with family-specific address validation |
-| `AND-STR`, `OR-STR` | Recognized structural opcode | zero operands; **сам lexer не строит execution graph; отдельный `semantic.rs` обрабатывает подтверждённое булево подмножество** |
-| `TMR`, `CNT` | Typed destination/source overlay | destination `Mxxx`, source `Mxxx` or unsigned decimal; **lexer не доказывает stateful семантику; `advanced.rs` содержит только локальные test-модели** |
-| `GSTR`, `GOUT` | Typed byte-group operand | консервативная проверка пар и адресов в `advanced_source.rs`; полное vendor-поведение всё ещё требует fixtures |
-| Everything else | Unsupported / opaque | warn, retain bytes and spans; never delete |
+| Пустая строка | Empty | Все байты сохраняются |
+| `*` или `;` в начале | Comment | `;` считается устаревшим признаком комментария, семантика не подтверждена |
+| `//...` или `/...` | Directive | Семантика разделов не подтверждена |
+| `//$M` + 8 строк | Известный маркер заголовка + наложения строк | В каждой ожидаются 10 целочисленных текстовых полей; значения не нормализовать |
+| `STR`, `STR-NOT`, `AND`, `AND-NOT`, `OR`, `OR-NOT`, `OUT` | Типизированная битовая команда | Канонический `#XXXXX`, диапазон зависит от семейства |
+| `AND-STR`, `OR-STR` | Известная структурная команда | Без операндов; **лексер не строит граф исполнения**, отдельный `semantic.rs` обрабатывает доказанное булево подмножество |
+| `TMR`, `CNT` | Наложение типов источника/назначения | Назначение `Mxxx`, источник `Mxxx` или unsigned decimal; **лексер не доказывает stateful-семантику**, `advanced.rs` содержит только локальные тестовые модели |
+| `GSTR`, `GOUT` | Типизированный байтовый групповой операнд | Консервативная проверка пар/адресов в `advanced_source.rs`; полное OEM-поведение требует fixtures |
+| Все остальные формы | Unsupported / opaque | Предупреждение, исходные байты и spans сохраняются |
 
-The `//$M` header corresponds to eight groups of ten values from M550..M559 down to M480..M489, with application-specific meanings. Parsing a row into ten numbers **does not** authorize modifying that row.
+Заголовок `//$M` соответствует восьми десяткам значений от M550..M559 до M480..M489 с приложенчески зависимым смыслом. Разбор строки в 10 чисел **не разрешает** её изменение.
 
-## Safety boundary
+## Ограничения безопасности
 
-**The parser must not imply editable System/User ownership.** A string `//USER` (or a comment containing USER) is *not* accepted as proof of an authorized User Ladder region. `InspectionReport.system_user_boundaries_verified` remains `false` for every input.
+**Нельзя считать, что парсер установил границы редактирования System/User.** Строка `//USER` или комментарий со словом USER **не является** доказательством разрешённой области User Ladder. `InspectionReport.system_user_boundaries_verified` всегда равен `false`.
 
-**No edited file exports.** `edited_export_allowed` is `false` for all reports regardless of diagnostic count. This remains so even for a syntactically simple file, as file-level grammar and protected areas are not yet verified.
+**Изменённый файл не экспортируется.** `edited_export_allowed` равен `false` в любом отчёте, даже без ошибок: полный формат файла и защищённые области не подтверждены.
 
-**Do not interpret a clean parser report as successful controller validation.** The subset recognizes some instructions but doesn't prove correct relay ownership, branch graph semantics, file section ordering or controller firmware compatibility. The old non-lossless `parser.rs` remains for historical JSON tests only and is not used to inspect CIO files.
+**Успешный отчёт парсера — не успешная OEM-валидация.** Распознанный набор не доказывает права на реле, правильность ветвлений, порядок разделов и совместимость с firmware. Старый `parser.rs`, не сохраняющий все байты, нужен лишь для исторических JSON-тестов, **не** для просмотра CIO-файлов.
 
-## Tests
+## Тесты
 
-Unit tests under `src-tauri/src/compiler/lossless/tests.rs` verify:
+Unit-тесты `src-tauri/src/compiler/lossless/tests.rs` проверяют:
 
-1. Exact round-trip for LF, CRLF, CR, final line without terminator.
-2. BOM, arbitrary non-UTF-8 and opaque binary preservation.
-3. Known mnemonics, `#00010` leading zeroes, source byte spans.
-4. `//$M` eight-row header, invalid/truncated headers.
-5. Controller-dependent address classification and invalid bit indexes.
-6. Unknown instructions, directives and comments are never silently discarded.
-7. Preview truncation and never-editable status.
-8. Deterministic byte fuzzing for 256 different arbitrary inputs.\n9. SHA-256 known-answer verification and change detection.
+1. Побайтовую неизменность для LF, CRLF, CR и последней строки без окончания.
+2. Сохранение BOM, произвольных не-UTF-8 и непрозрачных двоичных данных.
+3. Известные мнемоники, ведущие нули `#00010`, байтовые spans.
+4. Восемь строк `//$M` и неполные/ошибочные заголовки.
+5. Классификацию адресов по семействам и запрещённые индексы битов.
+6. Отсутствие скрытого отбрасывания неизвестных инструкций, директив и комментариев.
+7. Ограниченный предварительный просмотр и неизменно запрещённое редактирование.
+8. Детерминированный fuzz-тест байтов для 256 различных произвольных входов.
+9. Проверку известного SHA-256 и обнаружение изменений.
 
-### Remaining acceptance criteria
+### Оставшиеся критерии приёмки
 
-The complete **verified** parser requires authorized original `CIOPRG.LST` exports from each of DX100, DX200, YRC1000, with model/firmware/application and file hash recorded. Actual data may be sensitive; use private fixtures or anonymized representative segments with explicit permission.
+Для **полной подтверждённой** грамматики нужны разрешённые к анализу оригинальные `CIOPRG.LST` для DX100, DX200 и YRC1000 с точными моделью/firmware/application и хешами. Реальные файлы могут быть конфиденциальны: используйте приватные fixtures либо санкционированные обезличенные фрагменты.
 
-Acceptance before any edited export: establish System/User section boundaries and header grammar from actual exports, cover the complete instruction schema and branch execution AST, compare with Ladder Editor 32 on real fixture sets, prove byte-preservation for untouched protected sections, and independently review the file transfer procedure. **This PR is not sufficient for safe controller programming.**
+До рассмотрения изменённого экспорта нужно установить System/User границы и заголовки по реальным файлам, покрыть полную схему инструкций и AST исполнения ветвей, сравнить с Ladder Editor 32 на наборе реальных разрешённых образцов, доказать неизменность защищённых разделов и провести независимый review процедуры передачи файла. **PR #2 недостаточен для безопасного программирования робота.**
 
-Manufacturer evidence:
+Источники производителя:
 - [Yaskawa Concurrent I/O Overview](https://knowledge.motoman.com/hc/en-us/articles/1500012236161-Concurrent-I-O-Overview)
 - [Yaskawa //$M header specification](https://knowledge.motoman.com/hc/en-us/articles/27636724261138-Specification-of-M-header-in-CIOPRG-LST)
 - [Yaskawa editing options and safeguards](https://knowledge.motoman.com/hc/en-us/articles/4408446257175-Options-for-Editing-the-Concurrent-I-O-Ladder)
 - [PR #1 source registry](source_registry.md)
 
-
 ## Связь с новой архитектурой
 
-- Следующий уровень `semantic.rs` строит булевые выражения, распознаёт часть `PART/END` и предупреждает о stateful блоках. Он **не** заменяет `copy_original()`.
-- `advanced_source.rs` может показать **узкие** типовые последовательности TMR/CNT/GSTR/GOUT; неизвестная топология не превращается в валидную native цепь.
-- `GraphWorkspace` и `AdvancedBlocksPanel` — независимые JSON-редакторы; двойной щелчок из PR #8 **никогда не делает оригинальный LST редактируемым**.
-- Golden fixture и OEM round-trip: [controller_fixture_intake.md](controller_fixture_intake.md); системные ограничения: [cioprg_lst_spec.md](cioprg_lst_spec.md).
+- Следующий уровень `semantic.rs` строит булевые выражения, частично распознаёт `PART/END` и предупреждает о stateful-блоках. Он **не заменяет** `copy_original()`.
+- `advanced_source.rs` показывает только **узкие** известные последовательности TMR/CNT/GSTR/GOUT; неизвестная топология не объявляется валидной native-цепью.
+- `GraphWorkspace` и `AdvancedBlocksPanel` — отдельные JSON-редакторы; double-click PR #8 **никогда** не включает редактирование оригинального LST.
+- Golden fixtures/OEM round-trip: [controller_fixture_intake.md](controller_fixture_intake.md); границы нативного формата: [cioprg_lst_spec.md](cioprg_lst_spec.md).

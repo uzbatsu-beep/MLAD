@@ -1,5 +1,5 @@
 <!-- machine-generated draft; editorial review required. -->
-> **English** · [Русский](documentation-standard.ru.md) · [English](documentation-standard.en.md) · [Original / Оригинал](documentation-standard.md)
+> **English** · [English](documentation-standard.en.md) · [Original / Оригинал](documentation-standard.md)
 
 # Documentation standard and Engineering Excellence
 
@@ -38,7 +38,7 @@ Do not stack new current banners on obsolete status. Rewrite live documents, ret
 
 ## 3. RU/EN and automated checks
 
-Original authoritative; RU source-aligned, EN companion with explicit status. Preserve commands, links, identifiers and negative statements. Check local links, heading parity, code fences, review inventory. Register new sources in [translation coverage](../translation_coverage.md); editorial status is not OEM verification. Docs-only CI is not runtime PASS.
+The sole authoritative document is `*.md` (preferably Russian); `*.en.md` is the English translation with explicit status. Do not create separate Russian copies. Preserve historical mixed-language sources until editorial review; machine translation must not replace the original. Preserve commands, links, identifiers and negative statements. Check local links, heading parity, code fences, review inventory. Register new sources in [translation coverage](../translation_coverage.md); editorial status is not OEM verification. Docs-only CI is not runtime PASS.
 
 ## 4. Engineering Excellence
 

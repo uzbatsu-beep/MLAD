@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](documentation_inventory_2026-11-18.ru.md) · [English](documentation_inventory_2026-11-18.en.md) · [Original / Исходный текст](documentation_inventory_2026-11-18.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](documentation_inventory_2026-11-18.md) · [English](documentation_inventory_2026-11-18.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 # MLAD — аудит всего каталога Markdown после PR #29

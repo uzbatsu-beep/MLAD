@@ -1,43 +1,46 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](post_end_data.ru.md) · [English](post_end_data.en.md) · [Original / Исходный текст](post_end_data.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](post_end_data.md) · [English](post_end_data.en.md)
+> Русская редакция: ранее EditorialPass; [исходная ревизия](https://github.com/uzbatsu-beep/MLAD/blob/2548fd4d5bc3c502f918f12bfb86dec3e848c586/docs/post_end_data.md).
 <!-- MLAD-I18N:NAV:END -->
+
+> **Доказательность:** наблюдения по приватным выгрузкам, **не** универсальная грамматика Yaskawa и **не** право записи. `CIOPRG.LST`/`IONAME.DAT` — только чтение; HSES/FTP/native writer/deployment — **BLOCKED**, `OEMBench=NOT RUN`.
 
 > **Актуальная достоверность семантики (21.11.2026):** `main` `9fcd11d61856c8a559d9acf3c77bd662ad814dfe`, Windows pre-release `v0.5.0-rc.10-unified-offline`. Текущий состав парсера и роли операндов описывает [аудит Git](repository_audit_2026-11-21.md). Источники **не** подтверждают реальный scan/flags или права записи: `UserSmoke=NOT RUN`, `OEMBench=NOT RUN`; native writer, `HSES`/`FTP` и deployment — `BLOCKED`.
 
-# MLAD — read-only post-END data classification and diagnostics
+# MLAD — классификация и диагностика данных после END (только чтение)
 
-**Scope на 18.11.2026:** PR #18 **merged**, [Windows rc.6 опубликован](https://github.com/uzbatsu-beep/MLAD/releases/tag/v0.5.0-rc.6-postend); поддержка входит в текущий `main`. Описан наблюдаемый post-END формат, **не** полная OEM грамматика/редактор. [Текущий статус](project_status.md).
+**Область действия на 18.11.2026:** PR #18 **объединён**, [Windows rc.6 опубликован](https://github.com/uzbatsu-beep/MLAD/releases/tag/v0.5.0-rc.6-postend); функциональность присутствует в `main`. Описана структура, **наблюдавшаяся** после END, а **не** полная OEM-грамматика и не нативный редактор. См. [текущее состояние](project_status.md).
 
-## Observed exports, not assumed OEM specification
+## Наблюдаемые выгрузки, а не предполагаемая OEM-спецификация
 
-In private controller backups, a syntactically valid standalone `END` is followed by human-readable alarm/message data. Some observed section markers are `//ALARM1`, `//ALARM2`, `//MESSAGE1` and `//MESSAGE2`.
+В приватных резервных копиях контроллеров за синтаксически корректной отдельной строкой `END` следуют человекочитаемые сообщения об авариях и событиях. Среди замеченных маркеров разделов: `//ALARM1`, `//ALARM2`, `//MESSAGE1`, `//MESSAGE2`.
 
-This observation does **not** establish a universal grammar, firmware compatibility, write access, or an executable semantics contract. No genuine controller exports have been committed as public test fixtures.
+Наличие этих фрагментов **не доказывает** универсального формата, совместимости с другими прошивками, права записи или исполняемой семантики. Настоящие исходники роботов **не публикуются** в репозитории как тестовые fixtures.
 
-## Parsing rules
+## Правила разбора
 
-1. The complete source is first scanned **byte-for-byte** with offsets and exact CRLF/LF/CR terminators.
-2. Before a syntactically valid `END`, the existing partial instruction parser remains unchanged, including detection of unsupported mnemonics.
-3. After `END`, lines are no longer treated as executable Ladder:
-   - **PostEndSection**: case-sensitive `//ALARM` or `//MESSAGE` followed by 1–8 ASCII decimal digits; keep the original marker text.
-   - **PostEndData**: uninterpreted bytes inside an observed section (and blank lines).
-   - **PostEndOpaque**: text outside an observed section, unknown directives, or bytes containing NUL. Retain the exact bytes, emit one representative warning `PostEndUnknownStructure` (rather than one per data record).
-4. All source lines remain pageable, searchable, and byte-identical. These classifications are **display overlays only**.
-5. The semantic analyzer skips recognized post-END section/data lines, but an unknown post-END region generates a limited `AfterEnd` warning and keeps `subset_analysis_complete=false`. It never fabricates extra rungs.
-6. A malformed `END operand` does not start a data region. Missing or ambiguous END is not silently repaired.
+1. Сначала выполняется **побайтовое** сканирование всего источника со смещениями и точным сохранением окончаний строк CRLF/LF/CR.
+2. До синтаксически корректного `END` сохраняется поведение существующего частичного парсера инструкций, включая выявление неподдерживаемых мнемоник.
+3. После `END` строки **не трактуются как исполняемый Ladder**:
+   - **PostEndSection:** регистрозависимые `//ALARM` либо `//MESSAGE` с последующими **1–8 ASCII-десятичными цифрами**; первоначальная запись маркера сохраняется.
+   - **PostEndData:** интерпретация байтов внутри наблюдаемого раздела **не выполняется**; сюда же относятся пустые строки.
+   - **PostEndOpaque:** текст вне распознанного раздела, неизвестные директивы или байты с NUL. Точные байты сохраняются; выдаётся **одно представительное предупреждение** `PostEndUnknownStructure`, а не предупреждение по каждой записи.
+4. Все строки остаются доступны для постраничного просмотра и поиска, сохраняя **полную побайтовую идентичность**. Категории — **только визуальные наложения**.
+5. Семантический анализатор пропускает известные строки разделов и данных после END. Неизвестная область после END вызывает ограниченное предупреждение `AfterEnd` и оставляет `subset_analysis_complete=false`; дополнительные цепи Ladder **не выдумываются**.
+6. Ошибочная строка `END operand` **не** открывает область данных. Отсутствующий или неоднозначный END автоматически **не исправляется**.
 
-## UI and acceptance
+## Интерфейс и критерии приёмки
 
-The status strip shows first valid END line, the number of post-END lines, recognized marker count and unverified lines. The source pane uses separate categories, and the diagnostic panel groups by severity and code; opening a group reveals **every returned** individual source-line warning. The current backend still limits diagnostic response counts and the UI must state this explicitly.
+Строка статуса сообщает номер **первой корректной** строки END, число следующих строк, количество распознанных маркеров и неподтверждённых строк. Исходный текст отображается с отдельными категориями; диагностики группируются по серьёзности и коду. При раскрытии группы доступны **все возвращённые backend** отдельные ссылки на строки. Backend продолжает **ограничивать общее число** возвращаемых диагностик, и UI обязан явно предупреждать об ограничении.
 
-- Synthetic Rust fixtures test mixed line endings, embedded non-UTF8 bytes, unknown/malformed markers, malformed END, and metadata rows whose text resembles Ladder instructions.
-- TypeScript tests check that diagnostic grouping never drops line references, including 525 repeated warnings.
-- **Safety invariant:** native CIOPRG/IONAME edits, FTP/HSES, controller upload and OEM-equivalence claims remain prohibited.
+- Синтетические Rust fixtures проверяют смешанные окончания строк, встроенные не-UTF8 байты, неизвестные/неправильные маркеры, ошибочный END и строки данных, похожие на команды Ladder.
+- TypeScript-тесты проверяют, что группировка не теряет ссылки на строки, включая сценарий с **525 повторяющимися предупреждениями**.
+- **Инвариант безопасности:** изменение native CIOPRG/IONAME, FTP/HSES, загрузка в контроллер и заявления об OEM-эквивалентности остаются запрещены.
 
-## Known limits
+## Известные ограничения
 
-This change prevents a documented class of false positives; it does not fix other unsupported opcodes (`MOV`, `ADD`, `SUB`, `SHL`, etc.), establish firmware-specific memory mapping, grant System/User modification rights or guarantee diagnostic completeness. Each supported controller family still requires private source/correctness comparison with OEM Ladder Editor.
+Изменение устраняет **определённый класс ложных срабатываний**, но не обеспечивает поддержку других нераспознанных команд (`MOV`, `ADD`, `SUB`, `SHL` и др.), не доказывает адресную карту конкретной прошивки, не предоставляет права изменения System/User и не гарантирует полноты диагностики. Для каждого семейства требуется приватное сравнение с реальной выгрузкой и OEM Ladder Editor.
 
-## Next verification cycle (roadmap v3)
+## Следующий цикл верификации (roadmap v3)
 
-[Proposed PR #31 synthetic parser corpus](implementation_plan.md) must include `PART/END` combinations and synthetic `//ALARM`/`//MESSAGE` tail records with exact source spans and no fake Ladder interpretation. Findings from private exports **do not establish universal OEM grammar**. Main after PR #29 uses unchanged read-only parser boundaries; no native export or robot deployment is authorized. [Status](project_status.md).
+[Предлагаемый PR #31 с синтетическим корпусом парсера](implementation_plan.md) должен покрыть сочетания `PART/END`, синтетические записи хвоста `//ALARM`/`//MESSAGE`, точные spans и отсутствие ложных Ladder-команд. Наблюдения в приватных файлах **не являются универсальной OEM-грамматикой**. После PR #29 `main` продолжает использовать read-only границы парсера; native writer и deployment **не разрешены**. См. [статус](project_status.md).

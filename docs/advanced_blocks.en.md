@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against advanced_blocks.md -->
-> **Language / Язык:** [English](advanced_blocks.en.md) · [Русский](advanced_blocks.ru.md) · [Original](advanced_blocks.md)
+> **Language / Язык:** [English](advanced_blocks.en.md) · [Original](advanced_blocks.md)
 >
 > **Safety/evidence:** Documentation-derived offline models, not observed robot behavior. Native `CIOPRG.LST`/`IONAME.DAT` are read-only. HSES/FTP, native writer and deployment remain **BLOCKED**; OEMBench **NOT RUN**.
 
@@ -138,3 +138,5 @@ A full **unexecuted test-case/acceptance matrix** for DX100/DX200/YRC1000 is pro
 - The Native Workspace `CIOPRG.LST` Inspector never receives an `onEditField` callback, even when the same SVG component is capable of displaying editable draft blocks.
 
 See [inline address editing](inline_address_editing.en.md) and [multi-rung state](ui_multi_rung_state.en.md).
+
+An overlapping group destination and a separate `OUT` assignment are diagnosed as a conflict.

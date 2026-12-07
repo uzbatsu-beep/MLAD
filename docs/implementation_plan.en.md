@@ -1,5 +1,5 @@
 <!-- Generated en companion; machine-generated draft; editorial review required. -->
-> **English** · [Русский](implementation_plan.ru.md) · [English](implementation_plan.en.md) · [Original / Оригинал](implementation_plan.md)
+> **English** · [English](implementation_plan.en.md) · [Original / Оригинал](implementation_plan.md)
 > **Translation review:** AI-assisted; compare with Russian source and OEM evidence.
 
 # MLAD — implementation plan v5

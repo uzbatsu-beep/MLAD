@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail-closed structure checks for all generated RU/EN Markdown companions."""
+"""Fail-closed structure checks for all maintained English Markdown companions."""
 from __future__ import annotations
 import re, sys
 from i18n_translate import ROOT, sources, localized, strip_nav
@@ -22,9 +22,16 @@ def code_fences(content):
     return output
 def main():
     failures=[];originals=sources()
+    for path in [*ROOT.glob("*.ru.md"), *(ROOT/"docs").rglob("*.ru.md"), *(ROOT/".github").rglob("*.ru.md")]:
+        if "_i18n_staging" not in path.parts:
+            failures.append(f"{path}: redundant Russian companion is forbidden")
+    expected={ROOT/localized(path,"en") for path in originals}
+    for path in [*ROOT.glob("*.en.md"), *(ROOT/"docs").rglob("*.en.md"), *(ROOT/".github").rglob("*.en.md")]:
+        if path not in expected:
+            failures.append(f"{path}: orphan English companion")
     for path in originals:
         src=strip_nav((ROOT/path).read_text(encoding="utf-8"))
-        for lang in ("ru","en"):
+        for lang in ("en",):
             target=ROOT/localized(path,lang)
             if not target.is_file():
                 failures.append(f"{path}: missing {lang} file");continue
@@ -52,12 +59,14 @@ def main():
                 f"[Исходный текст]({path.name})",
             )):
                 failures.append(f"{path}: original navigation missing in {lang}")
-        if "MLAD-I18N:NAV:START" not in (ROOT/path).read_text(encoding="utf-8"):
+        raw=(ROOT/path).read_text(encoding="utf-8")
+        nav=raw.split("MLAD-I18N:NAV:END",1)[0]
+        if "MLAD-I18N:NAV:START" not in nav or f"]({localized(path,'en').name})" not in nav:
             failures.append(f"{path}: original language switcher missing")
     if not (ROOT/"docs/translation_coverage.md").is_file():
         failures.append("translation coverage register absent")
     if failures:
         for err in failures[:100]:print("I18N ERROR:",err,file=sys.stderr)
         raise SystemExit(f"Translation verification FAILED ({len(failures)} problems)")
-    print(f"Translation verification OK: {len(originals)} sources + {len(originals)*2} translated docs")
+    print(f"Translation verification OK: {len(originals)} sources + {len(originals)} translated docs")
 if __name__=="__main__":main()

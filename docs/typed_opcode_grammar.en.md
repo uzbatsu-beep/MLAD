@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against typed_opcode_grammar.md -->
-> **Language / Язык:** [English](typed_opcode_grammar.en.md) · [Русский](typed_opcode_grammar.ru.md) · [Original](typed_opcode_grammar.md)
+> **Language / Язык:** [English](typed_opcode_grammar.en.md) · [Original](typed_opcode_grammar.md)
 >
 > **Evidence:** Syntax-only `TypedCandidate` forms; not verified runtime behavior. `CIOPRG.LST`/`IONAME.DAT` read-only; HSES/FTP/native writer/deployment **BLOCKED**; OEMBench **NOT RUN**.
 

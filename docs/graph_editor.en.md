@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against graph_editor.md -->
-> **Language / Язык:** [English](graph_editor.en.md) · [Русский](graph_editor.ru.md) · [Original](graph_editor.md)
+> **Language / Язык:** [English](graph_editor.en.md) · [Original](graph_editor.md)
 >
 > **Safety and scope:** Graph Workspace edits **JSON drafts only**; `CIOPRG.LST` and `IONAME.DAT` are read-only. HSES/FTP, live I/O, native writer and deployment remain **BLOCKED**. Manual Windows UserSmoke and OEMBench remain **NOT RUN** unless independently documented. This is an editorial translation of the project's stated behavior, not OEM certification.
 
@@ -118,3 +118,5 @@ PR #3's `SemanticPreview` now also returns the first **4,096 indexed expression 
 ## 9. JSON persistence after PR #29
 
 Graph/Advanced/legacy JSON saves use staged file writes and backups, detect conflicts using **bytes + File ID**, reject multiply hard-linked files and verify staged-file SHA-256. Windows ADS/UNC/device-style paths are prohibited. These safeguards apply to the **separate JSON backend writer**; they do **not** make a graph draft into a native robot file. In the [filesystem threat review](filesystem_security_pr29.en.md), the final check→rename race, ACL concerns, atomic backup+target transaction and power-loss recovery remain **OPEN**. A portable sidecar was described in the implementation plan as a **provisional PR #33 proposal**, not an implemented feature; actual PR #33 was subsequently used for documentation translation. See [implementation_plan.md](implementation_plan.en.md).
+
+Saving only JSON drafts may create a `*.bak` backup on overwrite. `Undo/Redo` is available in the offline editor.

@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against docs/verification_gates.md -->
-> **Language / Язык:** [English](verification_gates.en.md) · [Русский](verification_gates.ru.md) · [Original](verification_gates.md)
+> **Language / Язык:** [English](verification_gates.en.md) · [Original](verification_gates.md)
 >
 > **Scope:** This is a test-evidence and acceptance contract, not a robot commissioning procedure. Do not equate CI, GUI smoke testing, OEM bench validation and authorization.
 

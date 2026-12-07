@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](SECURITY.ru.md) · [English](SECURITY.en.md) · [Original / Исходный текст](SECURITY.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](SECURITY.md) · [English](SECURITY.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 # Политика безопасности MLAD (Security Policy)

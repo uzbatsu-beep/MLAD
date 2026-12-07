@@ -1,49 +1,52 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](typed_opcode_grammar.ru.md) · [English](typed_opcode_grammar.en.md) · [Original / Исходный текст](typed_opcode_grammar.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](typed_opcode_grammar.md) · [English](typed_opcode_grammar.en.md)
+> Русская редакция: ранее EditorialPass; [исходная ревизия](https://github.com/uzbatsu-beep/MLAD/blob/2548fd4d5bc3c502f918f12bfb86dec3e848c586/docs/typed_opcode_grammar.md).
 <!-- MLAD-I18N:NAV:END -->
+
+> **Доказательность:** описаны **только типизированные кандидаты синтаксиса**, не исполняемая программа. Native `CIOPRG.LST`/`IONAME.DAT` остаются read-only; HSES/FTP/native writer/deployment **BLOCKED**; OEMBench **NOT RUN**.
 
 > **Актуальная ограниченная интерпретация (21.11.2026):** `main` `9fcd11d61856c8a559d9acf3c77bd662ad814dfe`, Windows pre-release `v0.5.0-rc.10-unified-offline`. [Аудит Git/MD](repository_audit_2026-11-21.md) фиксирует базу релиза, но не подтверждает реальные права памяти или scan. `UserSmoke=NOT RUN`, `OEMBench=NOT RUN`; native writer, `HSES`/`FTP`, deployment — `BLOCKED`.
 
-# MLAD — Typed Candidate forms for native CIOPRG.LST (PR #19)
+# MLAD — типизированные формы-кандидаты native CIOPRG.LST (PR #19)
 
-> **Статус и применимость:** этот документ описывает соответствующее функциональное подмножество и доказательства, собранные до/по PR #21; он **не** означает, что весь проект остановился на PR #21. Актуальный `main` после [PR #29](https://github.com/uzbatsu-beep/MLAD/pull/29) и независимые уровни CI/UserSmoke/OEM: [project_status.md](project_status.md). Не выводить разрешение на native writer, HSES или исполнение скана из описанной здесь спецификации.
+> **Статус и применимость:** документ описывает ограниченное подмножество и доказательства, собранные до/по PR #21; это **не** последний этап проекта. Текущее состояние `main` после [PR #29](https://github.com/uzbatsu-beep/MLAD/pull/29) и уровни CI/UserSmoke/OEM — [project_status.md](project_status.md). Документ не разрешает native writer, HSES или исполнение скана.
 
-**Status (18.11.2026):** PR #19 merged; partial read-only instruction grammar; **not** a verified controller compiler, executor or writer.
+**Статус на 18.11.2026:** PR #19 объединён, грамматика инструкций частична и предназначена только для чтения; это **не** подтверждённый компилятор, исполнитель или writer контроллера.
 
-## Primary sources and evidence status
+## Первоисточники и уровень подтверждения
 
-1. Official [Yaskawa YRC1000 Concurrent I/O instructions R12 (2026-11-11)](https://knowledge.motoman.com/hc/en-us/articles/40670912825362-YRC1000-OPTIONS-INSTRUCTIONS-FOR-CONCURRENT-I-O-R12): index to instruction descriptions, §12.2.17 ADD, §12.2.18 SUB, §12.2.24 MOV, §12.2.29 SHL, §12.2.30 SHR.
-2. Official [YRC1000 Ladder Editor operator manual HW1483388](https://www.motoman.com/getmedia/7DCAB851-59B3-4698-97FB-AE39E45FD106/179482-1CD): §1.3.3 lists Calc ADD/SUB, Logic MOV and Shift SHL/SHR; this does **not** itself establish source-file grammar.
-3. DX200 Concurrent I/O manual RE-CKI-A465 §12.1–12.2: operand tables are described in the repository [source registry](source_registry.md), and should be independently cross-checked on OEM exports. No assertion of cross-firmware runtime equivalence is made.
-4. Five genuine robot exports were reviewed privately for **only the inventory of operand categories**; their filenames, addresses, raw instructions, unique fingerprint values and private metadata are not added to the public project. They match the subset of shapes chosen below, but controller firmware and independent OEM syntax-check outcomes remain unknown.
+1. Официальный [Yaskawa YRC1000 Concurrent I/O R12 (11.11.2026)](https://knowledge.motoman.com/hc/en-us/articles/40670912825362-YRC1000-OPTIONS-INSTRUCTIONS-FOR-CONCURRENT-I-O-R12): оглавление/описания §12.2.17 ADD, §12.2.18 SUB, §12.2.24 MOV, §12.2.29 SHL и §12.2.30 SHR.
+2. Официальное [руководство YRC1000 Ladder Editor HW1483388](https://www.motoman.com/getmedia/7DCAB851-59B3-4698-97FB-AE39E45FD106/179482-1CD): §1.3.3 перечисляет Calc ADD/SUB, Logic MOV и Shift SHL/SHR. **Сам факт наличия в меню не доказывает синтаксис полного исходного файла.**
+3. DX200 Concurrent I/O RE-CKI-A465 §12.1–12.2: таблицы операндов включены в [source registry](source_registry.md), но требуют отдельной сверки на OEM-выгрузках. Эквивалентность поведения разных firmware здесь **не утверждается**.
+4. Пять настоящих экспортов роботов изучались приватно **только для инвентаризации типов операндов**. Имена, адреса, исходные команды, fingerprint и метаданные не публикуются. Они соответствуют выбранному ниже подмножеству форм, но firmware и результат независимого OEM syntax check неизвестны.
 
-### Operand shapes (syntactic candidate only)
+### Формы операндов (только синтаксические кандидаты)
 
-| Mnemonic | Form | Source roles | Destination | Read-only lexical restrictions |
+| Мнемоника | Форма | Источники | Назначение | Лексические ограничения read-only |
 | --- | --- | --- | --- | --- |
-| `MOV` | `MOV S,D` | `M000..M999`, `0..65535`, `#XXXX0` byte, `W#XXXX0` word | `M000..M599`, byte/word | No byte-word coercion; all spans exact |
-| `ADD` / `SUB` | `OP S1,S2,D` | two `M000..M999` or `0..65535` | `M000..M599` | 16-bit numeric format only |
-| `SHL` / `SHR` | `OP S,n,D` | `S` as MOV; `n` decimal `0..16` | `D` as MOV | `n` cannot be `Mxxx` in this subset |
+| `MOV` | `MOV S,D` | `M000..M999`, `0..65535`, байт `#XXXX0`, слово `W#XXXX0` | `M000..M599`, байт/слово | Не подменять байт словом; сохранять точные source spans |
+| `ADD` / `SUB` | `OP S1,S2,D` | два значения `M000..M999` либо `0..65535` | `M000..M599` | Только числовые формы 16-bit |
+| `SHL` / `SHR` | `OP S,n,D` | `S` как для MOV; `n` — десятичная константа `0..16` | `D` как для MOV | В этом подмножестве `n` **не** может быть `Mxxx` |
 
-`#XXXX0` and `W#XXXX0` are **not** bit relays. The existing controller-aware `parse_group` verifies byte/word lexical shape and configured address class boundaries; this is *not* a proof that hardware exists or that the destination can be written in a given application.
+`#XXXX0` и `W#XXXX0` — **не отдельные битовые реле**. Контроллерозависимый `parse_group` проверяет лексическую форму байта/слова и допустимость адресного класса в выбранном профиле. Это **не** доказательство наличия физического I/O и не разрешение на запись в конкретном приложении.
 
-### How typed candidates work
+### Механизм TypedCandidate
 
-- The lossless reader retains original bytes, original line endings, byte spans, leading zeros and checksum. It constructs a `LineKind::TypedCandidate` with typed `AstOperand` records (no regeneration).
-- `syntax_valid=true` means only that the limited **operand shape** matches the table. The JSON always sets `semantics_verified=false`. For DX100, `controller_form_verified=false` and the shape is presented as unverified for that family.
-- Every candidate is an **explicit barrier** to the boolean/dataflow analyzer (`TypedOpcodeSemanticsPending`). It must never create a fake coil, dependency, flag value, simulator value, or compiled CIO file.
-- `unsupported_lines` remains separate from `typed_candidate_count`, `typed_valid_forms`, `typed_invalid_forms`, `typed_mnemonic_counts`, and confirmed `recognized_instructions`.
-- The frontend shows aggregate per-opcode counts, and when a source line is selected, typed operands and status of its *shape*.
-- Malformed counts, excessive operands, unverified tokens and illegal destination ranges receive diagnostics while retaining raw source. Native data after `END` are never typed.
+- Lossless-читатель сохраняет исходные байты, окончания строк, spans, ведущие нули и checksum. Он создаёт `LineKind::TypedCandidate` с типизированными `AstOperand` **без регенерации** native-файла.
+- `syntax_valid=true` означает **только** соответствие ограниченной форме операндов. В JSON всегда `semantics_verified=false`. Для DX100 `controller_form_verified=false`, поэтому форма для этого семейства отображается как неподтверждённая.
+- Каждый TypedCandidate — **явный барьер** булевого/dataflow-анализатора (`TypedOpcodeSemanticsPending`). Он **не** должен порождать выдуманную катушку, зависимость, значение флага, состояние симулятора или скомпилированный CIO-файл.
+- `unsupported_lines` ведётся отдельно от `typed_candidate_count`, `typed_valid_forms`, `typed_invalid_forms`, `typed_mnemonic_counts` и подтверждённых `recognized_instructions`.
+- Frontend выводит суммарное количество команд по opcode и, при выборе строки, типы операндов и статус **только её синтаксической формы**.
+- Некорректное число или тип операндов, неизвестные токены и запрещённые диапазоны назначения вызывают диагностику с сохранением raw-source. Данные после `END` типизированными командами **не** считаются.
 
-### Remaining verification gates
+### Оставшиеся проверки
 
-1. Compare privately against real exported CIO files from different controller families and firmware. Preserve confidentiality; no real files in public fixtures.
-2. Obtain independent OEM syntax-check confirmation for DX100, DX200 and YRC1000 and exact operational semantics of each family.
-3. Check scan conditions, arithmetic flags, duplicate destination policies and interactions with TMR/CNT, GSTR/GOUT, interlocks and system ladder.
-4. Only after independent validation can executable semantic nodes or diagram representations be discussed. Even then, native writing/upload remains a separate restricted milestone.
+1. Сверить формы с настоящими экспортами разных controller family/firmware, соблюдая конфиденциальность. Никаких реальных файлов в публичных fixtures.
+2. Получить независимую OEM-проверку синтаксиса для DX100, DX200 и YRC1000 и фактической семантики каждого поколения.
+3. Проверить условия исполнения, арифметические флаги, правила повторного назначения и взаимодействие с TMR/CNT, GSTR/GOUT, блокировками и System Ladder.
+4. Только после независимого подтверждения обсуждать исполняемые узлы семантики/диаграмм. Native write/upload остаются **отдельным запрещённым этапом**.
 
-**Safety:** original CIOPRG.LST and IONAME.DAT immutable, edited native export disabled, HSES/FTP/robot upload disabled, System/User boundaries unverified.
+**Безопасность:** исходные CIOPRG.LST и IONAME.DAT неизменяемы; экспорт изменённого native отключён; HSES/FTP/upload в робот отключены; границы System/User не подтверждены.
 
 ## PR #45 (20.11.2026) — расширенная типизация по YRC1000 Concurrent I/O R12
 

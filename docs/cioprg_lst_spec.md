@@ -1,59 +1,63 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](cioprg_lst_spec.ru.md) · [English](cioprg_lst_spec.en.md) · [Original / Исходный текст](cioprg_lst_spec.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](cioprg_lst_spec.md) · [English](cioprg_lst_spec.en.md)
+> Русская редакция: ранее EditorialPass; [исходная ревизия](https://github.com/uzbatsu-beep/MLAD/blob/2548fd4d5bc3c502f918f12bfb86dec3e848c586/docs/cioprg_lst_spec.md).
 <!-- MLAD-I18N:NAV:END -->
+
+> **Доказательность:** переведено и сверено с исходной частичной спецификацией MLAD, а **не** верифицировано на контроллере. `CIOPRG.LST`/`IONAME.DAT` только для чтения, native writer/HSES/FTP/deployment **BLOCKED**, OEMBench **NOT RUN**.
 
 > **Актуальная граница достоверности (21.11.2026):** `main` `9fcd11d61856c8a559d9acf3c77bd662ad814dfe` и Windows pre-release `v0.5.0-rc.10-unified-offline`. Сверяйте данную техническую спецификацию с [актуальным аудитом Git](repository_audit_2026-11-21.md); прежние статусы PR и parser относятся к своим датам. Native write и `HSES`/`FTP` — `BLOCKED`; `UserSmoke=NOT RUN`, `OEMBench=NOT RUN`. Не следует из документа OEM подтверждения работы на контроллере.
 
-# CIOPRG.LST specification baseline (DX100 / DX200 / YRC1000)
+# Базовая спецификация CIOPRG.LST (DX100 / DX200 / YRC1000)
 
-> **Статус и применимость:** этот документ описывает соответствующее функциональное подмножество и доказательства, собранные до/по PR #21; он **не** означает, что весь проект остановился на PR #21. Актуальный `main` после [PR #29](https://github.com/uzbatsu-beep/MLAD/pull/29) и независимые уровни CI/UserSmoke/OEM: [project_status.md](project_status.md). Не выводить разрешение на native writer, HSES или исполнение скана из описанной здесь спецификации.
+> **Статус и применимость:** документ описывает функциональное подмножество и доказательства, собранные до PR #21, **не** последний этап разработки всего проекта. Актуальное состояние `main` после [PR #29](https://github.com/uzbatsu-beep/MLAD/pull/29) и независимые уровни CI/UserSmoke/OEM — в [project_status.md](project_status.md). Документ **не** разрешает native writer, HSES или исполнение скана.
 
-**Status (18.11.2026, after merged PR #21):** документируемая **частичная** спецификация; реализованы read-only lossless/semantic/advanced source inspection. **NOT** a complete verified file grammar, native writer or certified controller compiler.
-**Scope:** the offline CIO program file and mnemonic syntax; **not** INFORM `.JBI`, HSES packets or YRC1000micro.
-**Safety:** inspect/view of user-supplied `.LST` is available in a bounded read-only workflow; modified regeneration and controller deployment remain **disabled** until real-controller fixtures, protected boundaries, instruction semantics and vendor round-trip verification are established.
+**Статус (18.11.2026, после слияния PR #21):** документирована **частичная** спецификация; реализован неизменяющий исходник read-only просмотр (lossless/semantic/advanced). Это **НЕ** полная подтверждённая грамматика файлов, нативный writer или сертифицированный компилятор контроллера.
+**Область:** автономный CIO-файл программы и синтаксис мнемоник; **не** INFORM `.JBI`, пакеты HSES или YRC1000micro.
+**Безопасность:** просмотр пользовательского `.LST` выполняется в ограниченном режиме только чтения. Генерация изменённого файла и загрузка в контроллер **запрещены**, пока не подтверждены реальные выгрузки, защищённые области, семантика инструкций и round-trip штатным инструментом производителя.
 
-## 1. Evidence levels
+## 1. Уровни доказательности
 
-- **CONFIRMED:** explicit in the referenced vendor documents.
-- **PARTIAL:** a documented form exists but its file-level delimiters/variant rules have not been verified against full exported CIO files.
-- **UNKNOWN:** retain raw data; do not invent syntax or silently normalize.
+- **CONFIRMED:** прямо подтверждено указанным документом производителя.
+- **PARTIAL:** документированная форма существует, но разделители, варианты и правила на уровне полного экспортированного CIO-файла не подтверждены.
+- **UNKNOWN:** сохранять необработанные данные без предположений о синтаксисе и без неявной нормализации.
 
-Official source registry and exact documents: [source registry](source_registry.md).
+Реестр OEM-источников: [source registry](source_registry.md).
 
-## 2. File identity, ownership and safety
+## 2. Идентичность файла, принадлежность и безопасность
 
-**CONFIRMED:** Concurrent I/O executes separately from robot INFORM motion jobs. Its export is named **`CIOPRG.LST`**, saved from `EX.MEMORY → SAVE → I/O DATA → C.IO PRGM`. The file represents a program containing **System Ladder** (controller/application-specific, only Yaskawa-authorized modification) and **User Ladder** (editable with proper permission). Never copy a whole system ladder between robots merely because their models match. [Yaskawa Concurrent I/O Overview](https://knowledge.motoman.com/hc/en-us/articles/1500012236161-Concurrent-I-O-Overview)
+**CONFIRMED:** Concurrent I/O выполняется отдельно от программ движения робота INFORM. Экспорт называется **`CIOPRG.LST`** и сохраняется по пути меню `EX.MEMORY → SAVE → I/O DATA → C.IO PRGM`. Программа содержит **System Ladder** (зависит от контроллера и приложения, изменение только с допуском Yaskawa) и **User Ladder** (редактируется при наличии надлежащих прав). Нельзя переносить System Ladder целиком между роботами только на основании совпадения моделей. [Yaskawa Concurrent I/O Overview](https://knowledge.motoman.com/hc/en-us/articles/1500012236161-Concurrent-I-O-Overview).
 
-**HISTORICAL / BLOCKED:** In early code, a legacy exporter attempted `/JOB`, `//POS`, `//INST` and `IOCPT STRSTART` and used an FTP name `CIOLAD.LST`. Those templates are **not native CIOPRG.LST**. The current Tauri `cmd_deploy_to_robot` always refuses requests; `CIOPRG.LST` edited export is not exposed. No such historical template may be labelled controller-ready.
+**HISTORICAL / BLOCKED:** ранний экспортёр формировал шаблоны `/JOB`, `//POS`, `//INST`, `IOCPT STRSTART` и использовал FTP-имя `CIOLAD.LST`. **Это не нативный CIOPRG.LST.** Текущая Tauri-команда `cmd_deploy_to_robot` всегда отклоняет запрос; изменённый экспорт `CIOPRG.LST` не доступен. Исторический шаблон нельзя выдавать за пригодный для контроллера.
 
-**UNKNOWN:** complete text-level system/user section separators, exact mandatory header order, encoding variations, comments, checksums, application metadata, END placement and per-generation headers. All must be established from real exports plus vendor operator/compiler evidence. In particular, do **not** assume that `/JOB` is valid here.
+**UNKNOWN:** полные текстовые разделители System/User, обязательный порядок заголовков, варианты кодировки, комментарии, контрольные суммы, метаданные приложения, положение END и отличия между поколениями. Для проверки нужны реальные разрешённые выгрузки и доказательства от OEM-редактора/компилятора. **Нельзя** предполагать наличие `/JOB` в данном формате.
 
-### Preservation contract (mandatory for implementation)
+### Контракт сохранения исходника (обязателен для реализации)
 
-1. Import a `CIOPRG.LST` **as bytes** and record the source SHA-256, length, encoding decision and line-endings. Do not change the byte stream during viewing.
-2. Keep an ordered, lossless list of `RawLine { raw_bytes, line_ending, span, classification }` and immutable file-level sections. Preserve unknown headers, comments, whitespace, leading zeroes, ordering and unrecognized mnemonic/operand forms.
-3. A best-effort AST is an **overlay**, not a substitute for original bytes. Report unsupported constructs with line/byte offsets, never drop them.
-4. Viewing and diagnostics may continue with unknown constructs. **Recompiling or exporting an edited file must fail closed** unless every modified semantic region is supported and the original protected regions are byte-identical.
-5. Never rewrite System Ladder, protected metadata, register initialization, or undocumented sections. Patch only an explicitly identified User Ladder region. If ownership boundaries cannot be positively identified, export **must be disabled**.
-6. An untouched document's round-trip `import → export` must be byte-identical; an edited document must have a documented diff confined to permitted regions.
-7. All output requires a selected controller family, version/configuration, validated semantics, clean diagnostics, explicit operator confirmation and offline backup. No network write is authorized by this spec.
+1. Импортировать `CIOPRG.LST` **как байты**, фиксировать SHA-256, длину, решение о кодировке и окончания строк. Просмотр не должен изменять поток байтов.
+2. Вести упорядоченный список `RawLine { raw_bytes, line_ending, span, classification }` и неизменяемые разделы файла. Сохранять неизвестные заголовки, комментарии, пробелы, ведущие нули, порядок, неизвестные мнемоники и операнды.
+3. AST, построенный по возможности, — **наложение** на исходные байты, а не их замена. Неподдерживаемые конструкции сообщаются с точными смещениями байтов/строк и никогда не исчезают.
+4. Просмотр и диагностика допустимы при неизвестном синтаксисе. **Повторная компиляция или экспорт изменённого файла должны завершаться отказом**, если изменённая семантика не поддерживается и защищённые исходные области не совпадают побайтово.
+5. Нельзя переписывать System Ladder, защищённые метаданные, инициализацию регистров и недокументированные разделы. Потенциальное изменение допускается лишь в однозначно установленной области User Ladder; при неизвестных границах принадлежности экспорт **отключён**.
+6. Цикл `import → export` неизменённого документа должен быть побайтово тождественным; для изменённого документа нужен задокументированный diff строго в разрешённых областях.
+7. Любой вывод требует выбранного семейства контроллера, версии и конфигурации, проверенной семантики, отсутствия ошибок, явного подтверждения оператора и автономной резервной копии. **Эта спецификация не даёт права сетевой записи.**
 
-## 3. Confirmed example mnemonic syntax
+## 3. Подтверждённые примеры мнемонического синтаксиса
 
-**CONFIRMED:** Yaskawa concurrent-I/O manuals describe relay bit addresses as **`#XXXXX`**, exactly five decimal digits, last digit 0–7. Thus `#70010` is valid, `#70018` is not. One channel holds eight relays, and channel number is `address / 10`. `0xxxx` must preserve leading zeroes. Bare addresses stored by the legacy MLAD JSON editor are **a compatibility input only**, not an asserted canonical CIOPRG text syntax.
+**CONFIRMED:** руководства Yaskawa описывают битовое реле как **`#XXXXX`**: ровно пять десятичных цифр, последняя 0–7. `#70010` корректен, `#70018` — нет. В канале восемь реле; номер канала вычисляется как `address / 10`. Адреса `0xxxx` должны сохранять ведущие нули. Адрес без `#`, используемый старым JSON-редактором MLAD, — **только совместимый входной формат**, не подтверждённый канонический текст CIOPRG.
 
-**CONFIRMED** instructions include:
-- `STR #70010`, `STR-NOT #70010`: start chain, normal/inverted.
-- `AND #70010`, `AND-NOT #70010`, `OR #70010`, `OR-NOT #70010`: boolean composition.
-- `AND-STR`, `OR-STR`: group/branch operations; **not** just a flat sequence of contacts.
-- `OUT #70010`: coil output (duplicate OUT destination is an error).
-- `TMR M010,25`, `CNT M256,M466`: register/current-value and preset syntax examples. **Do not** model the first argument as a 1..256 timer/counter index. Instruction reference tables must be used to validate writable destinations and source types.
-- `GSTR #70010`, `GOUT #70100`: grouped/byte relay operands.
-- `MOV`, `BMOV`, `CMP`, arithmetic, shift, BCD, pulse instructions are documented; this is **not** a complete instruction semantics implementation.
+К подтверждённым инструкциям относятся:
 
-The controller manuals list instruction-specific types: relay bit `#XXXXX`, relay byte `#XXXX0`, relay word `W#XXXX0`, 16-bit M registers `M000`–`M999`, and decimal immediates. Operand position and permission depend on mnemonic. For examples see DX200 `RE-CKI-A465` §12.1–12.2 and YRC1000 `HW1483388` §1.3.3.
+- `STR #70010`, `STR-NOT #70010`: начало логической цепи, прямой/инверсный контакт.
+- `AND #70010`, `AND-NOT #70010`, `OR #70010`, `OR-NOT #70010`: булево сочетание.
+- `AND-STR`, `OR-STR`: операции над группами/ветвями, **не** простая плоская последовательность контактов.
+- `OUT #70010`: выходная катушка; повторное назначение `OUT` на один адрес — ошибка.
+- `TMR M010,25`, `CNT M256,M466`: примеры регистров текущего значения и уставки. **Нельзя** считать первый аргумент номером таймера/счётчика 1..256. Разрешения на запись и источники определяются таблицей конкретной инструкции.
+- `GSTR #70010`, `GOUT #70100`: групповые/байтовые операнды реле.
+- `MOV`, `BMOV`, `CMP`, арифметические, сдвиговые, BCD и импульсные инструкции документированы, но **полная семантика этих инструкций не реализована**.
 
-### Lexical subset (PARTIAL, for recognizers **only**)
+Руководства перечисляют разные виды операндов: бит реле `#XXXXX`, байт `#XXXX0`, слово `W#XXXX0`, 16-битные M-регистры `M000`–`M999` и десятичные константы. Позиция и допустимость записи зависят от мнемоники. Примеры: DX200 `RE-CKI-A465` §12.1–12.2 и YRC1000 `HW1483388` §1.3.3.
+
+### Лексическое подмножество (PARTIAL, **только** для распознавателей)
 
 ```ebnf
 relay_bit      = "#", digit, digit, digit, digit, bit_digit ;
@@ -67,15 +71,15 @@ bit_statement  = bit_mnemonic, whitespace, relay_bit ;
 group_operator = "AND-STR" | "OR-STR" ;
 ```
 
-This grammar is **only a recognizer for known individual instructions**; it is intentionally not represented as the grammar for the entire file. Byte/word operands are **contextual**, e.g. `#70010` may denote a bit or byte according to the instruction. `W#70010` must never be coerced into an ordinary bit.
+Это **распознаватель отдельных известных инструкций**, а не грамматика всего файла. Значение байта/слова зависит от контекста: например, `#70010` может обозначать бит или байт в зависимости от инструкции. `W#70010` нельзя интерпретировать как обычное битовое реле.
 
-No assumption is made about whether a newline alone separates every instruction, about inline comments, or about system/user section markers. Preserve what was actually exported.
+Не подтверждено, что каждую инструкцию всегда отделяет только перевод строки, как устроены встроенные комментарии или точные маркеры System/User. Необходимо сохранять реально экспортированную форму.
 
-## 4. The documented `//$M` header
+## 4. Документированный заголовок `//$M`
 
-**CONFIRMED (Yaskawa article, 2025-06-30):** an exported `CIOPRG.LST` may contain a section named `//$M` with **eight lines of ten comma-separated values**, relating to **M550 down to M480** in descending groups of ten:
+**CONFIRMED (статья Yaskawa от 30.06.2025):** экспорт `CIOPRG.LST` может содержать раздел `//$M` с **восемью строками по десять значений через запятую**, соответствующими M-регистрам от **M550 до M480** в нисходящих группах по десять:
 
-| Header row | Corresponding registers |
+| Строка заголовка | Регистры |
 |---|---|
 | 1 | M550–M559 |
 | 2 | M540–M549 |
@@ -86,13 +90,13 @@ No assumption is made about whether a newline alone separates every instruction,
 | 7 | M490–M499 |
 | 8 | M480–M489 |
 
-**Do not** silently replace its values, re-index or interpret the application-specific meanings universally. The values differ for welding/painting and potentially other applications.
+**Нельзя** безусловно перезаписывать значения, менять индексы или считать их назначение универсальным. Значения могут различаться в приложениях сварки, окраски и других технологиях.
 
-This section is *not* interchangeable with the separate Ladder Editor dialog for system-register header parameters `M920–M999` documented by `HW1483388` §1.3.6.1. Both require faithful preservation until exact file-level mapping is validated.
+Этот раздел нельзя отождествлять с отдельным диалогом Ladder Editor для системных параметров заголовка `M920–M999`, описанным в `HW1483388` §1.3.6.1. Оба требуют побайтового сохранения, пока не подтверждено точное соответствие разделов файла.
 
-Source: [Yaskawa: Specification of ‘$M’ header in CIOPRG.LST](https://knowledge.motoman.com/hc/en-us/articles/27636724261138-Specification-of-M-header-in-CIOPRG-LST).
+Источник: [Yaskawa: Specification of ‘$M’ header in CIOPRG.LST](https://knowledge.motoman.com/hc/en-us/articles/27636724261138-Specification-of-M-header-in-CIOPRG-LST).
 
-## 5. Internal representation / compilation design
+## 5. Внутреннее представление / проект компиляции
 
 ```text
 ControllerProfile(DX100 | DX200 | YRC1000, firmware, application, I/O options)
@@ -104,71 +108,71 @@ ControllerProfile(DX100 | DX200 | YRC1000, firmware, application, I/O options)
       └─ Diagnostics (severity, controller, evidence, line, column)
 ```
 
-Two-stage parsing is required: lossless lexer (may recognize but **never delete** unknown syntax), then a controller-aware semantic analyzer. A plain `Vec<Rung> { instructions: Vec<Instruction> }` cannot losslessly represent all branches, instructions and metadata.
+Предусмотрены два этапа: lossless-лексер (может распознать, но **никогда не удаляет** неизвестное) и семантический анализатор по выбранному семейству. Простого `Vec<Rung> { instructions: Vec<Instruction> }` недостаточно для сохранения всех ветвей, инструкций и метаданных.
 
-**Compilation gates:**
+**Контрольные условия компиляции:**
 
-- G0: controller & exported-file provenance known.
-- G1: every relevant mnemonic/operand recognized and source spans tracked.
-- G2: protected/unknown sections unchanged; User Ladder boundaries verified.
-- G3: typed memory ranges and instruction-specific read/write/type constraints pass.
-- G4: logical branch tree and execution order validated, duplicate coils checked.
-- G5: build golden fixtures pass, independent Ladder Editor confirms intended results.
-- G6: only then may a separately designed, explicit offline output be enabled; robot deployment remains a later PR with independent safety review.
+- G0: известно семейство и происхождение экспортированного файла.
+- G1: распознаны необходимые мнемоники/операнды, сохранены исходные spans.
+- G2: защищённые/неизвестные разделы не изменены; границы User Ladder проверены.
+- G3: выполнены ограничения диапазонов и специфичных для инструкций типов/чтения/записи.
+- G4: дерево ветвей и порядок исполнения подтверждены; повторные катушки проверены.
+- G5: golden fixtures проходят проверки; независимый Ladder Editor подтверждает ожидаемый результат.
+- G6: только после этого может рассматриваться отдельно спроектированный явно разрешённый автономный вывод; deployment в робот относится к более позднему PR с самостоятельной проверкой безопасности.
 
-## 6. Validation matrix / required test fixtures
+## 6. Матрица валидации / необходимые тестовые фикстуры
 
-| Test | Expected outcome |
+| Испытание | Ожидаемый результат |
 |---|---|
-| Imported untouched file (DX100/DX200/YRC1000) | Byte-for-byte identity, including CRLF and unknown sections |
-| Unknown instruction `VENDOR_X` | Report unsupported; preserve original bytes; no edited export |
-| Missing/ambiguous system–user boundary | Read-only; fail closed on write |
-| `STR #70010`; `OUT #70020` | Recognize two relay bit operands |
-| `STR #70018` | Invalid bit index |
-| `STR #00010` | Preserve leading zeros |
-| `CNT M256,M466` | Two register operands, not timer ID + integer |
-| `TMR M010,25` | Register destination + 16-bit numeric setpoint (verify per family) |
-| `AND-STR` / `OR-STR` | Branch graph, not discarded by lexer |
-| `//$M` with nonzero values | Preserve eight rows and raw bytes |
-| Same output repeated in two rungs | Duplicate coil diagnostic |
-| User edit plus unknown System Ladder content | System Ladder remains byte-identical |
-| Same relay on different generations | Family-specific classification (see memory model) |
+| Импорт неизменённого файла DX100/DX200/YRC1000 | Идентичные байты, включая CRLF и неизвестные разделы |
+| Неизвестная инструкция `VENDOR_X` | Отчёт о неподдерживаемом коде, исходные байты сохранены, изменённого экспорта нет |
+| Неизвестная/двусмысленная граница System/User | Только чтение; отказ от записи |
+| `STR #70010`; `OUT #70020` | Распознаны два битовых операнда |
+| `STR #70018` | Ошибка индекса бита |
+| `STR #00010` | Ведущие нули сохраняются |
+| `CNT M256,M466` | Два регистра, не «ID таймера + число» |
+| `TMR M010,25` | Регистр назначения и 16-битная числовая уставка; подтвердить семейство |
+| `AND-STR` / `OR-STR` | Дерево ветвей, не отброшенное лексером |
+| Ненулевой раздел `//$M` | Все восемь строк и байты сохранены |
+| Одинаковый OUT в двух цепях | Диагностика повторной катушки |
+| Изменение User при неизвестном System Ladder | System Ladder побайтово неизменён |
+| Одно реле на разных поколениях | Классификация согласно семейству (см. memory model) |
 
-**Data needed for a *fully verified* file grammar**: anonymized controller-exported `CIOPRG.LST` for each of DX100, DX200 and YRC1000, with original controller model, firmware, application type and Ladder Editor syntax-check outcome. Do not invent examples of complete headers or assert controller-ready compilation until these fixtures exist.
+**Для полностью верифицированной грамматики файла нужны:** разрешённые к анализу обезличенные выгрузки `CIOPRG.LST` для DX100, DX200, YRC1000 с моделью, firmware, приложением и результатом синтаксической проверки Ladder Editor. Нельзя придумывать полные заголовки или обещать готовую компиляцию до появления доказательств.
 
 ## 7. Реализованное подмножество после PR #8
 
-| Компонент | Текущий уровень | Статус |
+| Компонент | Реализованное подмножество | Статус |
 |---|---|---|
-| `src-tauri/src/compiler/lossless.rs` | Байт-в-байт сохранение, исходный SHA-256, spans и типизированный лексический overlay | **Работает в режиме просмотра**; неизвестный синтаксис сохраняется без редактирования |
-| `src-tauri/src/compiler/semantic.rs` | Булевые ветви STR/AND/OR, NOT, AND-STR/OR-STR, OUT; диагностика и граф | Частичный AST; stateful инструкции являются барьерами |
-| `src-tauri/src/compiler/advanced_source.rs` | Распознавание только простых образцовых TMR/CNT и пар GSTR/GOUT | Read-only инвентаризация, **не** реконструкция всей логики |
-| `src-tauri/src/compiler/graph_draft.rs` | `*.graph.json` и проверка адресов по контроллеру | Отдельный JSON; не native-файл |
-| `src-tauri/src/compiler/advanced.rs` | `*.advanced.json`, timer/counter/group модели и диагностика | Локальные модели, не hardware scan |
-| `src/components/SvgOperandInput.tsx` | Double-click/F2 ввод операнда на **JSON** схемах | Не относится к Inspector `CIOPRG.LST` |
-| `src-tauri/src/main.rs` | Просмотр `.LST`, редактирование JSON; команды HSES/FTP возвращают отказ | **Контроллер не изменяется** |
+| `src-tauri/src/compiler/lossless.rs` | Побайтовое сохранение, SHA-256, spans, типизированное лексическое наложение | **Работает только при просмотре**; неизвестное сохраняется |
+| `src-tauri/src/compiler/semantic.rs` | STR/AND/OR, NOT, AND-STR/OR-STR, OUT, диагностика и граф | Частичный AST; stateful инструкции ограничивают анализ |
+| `src-tauri/src/compiler/advanced_source.rs` | Простые TMR/CNT и пары GSTR/GOUT | Read-only инвентаризация, **не** полная логика |
+| `src-tauri/src/compiler/graph_draft.rs` | `*.graph.json` и проверки адреса по контроллеру | Отдельный JSON, не native-файл |
+| `src-tauri/src/compiler/advanced.rs` | `*.advanced.json`, локальные модели таймера/счётчика/групп и диагностика | Не hardware scan |
+| `src/components/SvgOperandInput.tsx` | Double-click/F2 ввод операнда в **JSON**-схеме | Не для Inspector `CIOPRG.LST` |
+| `src-tauri/src/main.rs` | Просмотр `.LST`, редактирование JSON, отказ HSES/FTP | **Контроллер не изменяется** |
 
-Просмотр оригинального `CIOPRG.LST` **не** означает возможность загрузить его содержимое в изменяемую графическую модель: это разные сущности с разной полнотой представления.
+Открытие исходного `CIOPRG.LST` **не** означает, что его можно без потерь превратить в редактируемый граф: это разные модели с разной полнотой.
 
 ## 8. Непроверенное и технический долг
 
-- До сих пор нет подтверждённого **полного** нативного файла, всех разделителей и System/User ownership для каждого firmware/application. `PART` является только меткой анализа, не доказательством возможности правки System Ladder.
-- `src-tauri/src/compiler/parser.rs` — **legacy parser** для старой JSON-модели. Он не должен заменять `lossless.rs` и не должен использоваться для нового native импорта.
-- В PR #13 файл `src-tauri/src/network/mod.rs` **удалён** и неподтверждённый сетевой runtime не подключён к Tauri; HSES/FTP/deploy остаются deny-only. В `src-tauri/Cargo.toml` всё ещё есть зависимость `suppaftp` для отдельного dependency review, но она **не** является доказательством наличия доступного robot upload. См. [HSES](hse_protocol.md), [Security](../SECURITY.md).
-- По выбору DX100/DX200/YRC1000 **в новых вкладках UI профиль уже доступен**, однако это не привязка к конкретной firmware/опциям/топологии роботизированной ячейки. Старый JSON-интерфейс и его совместимый валидатор не предназначены для аппаратной проверки.
-- Комбинированная семантика stateful инструкций, порядок scan, M-регистры, полная валидация файлов и OEM acceptance остаются непроверенными на реальных контроллерах.
-- Закрытие пробелов — [приёмка оригиналов](controller_fixture_intake.md) и [roadmap](roadmap.md), а не расширение неподтверждённых шаблонов.
+- Нет полного подтверждённого нативного файла со всеми разделителями и границами System/User для каждого firmware/application. `PART` — метка анализа, **не** подтверждение права редактировать System Ladder.
+- `src-tauri/src/compiler/parser.rs` — **legacy parser** для прежней JSON-модели. Он не заменяет `lossless.rs` и не должен выполнять новый native-импорт.
+- В PR #13 удалён `src-tauri/src/network/mod.rs`; неподтверждённый сетевой runtime в Tauri не подключён. HSES/FTP/deploy остаются deny-only. В `src-tauri/Cargo.toml` остаётся зависимость `suppaftp`, требующая отдельного dependency review, но она **не** означает наличия разрешённого robot upload. См. [HSES](hse_protocol.md) и [Security](../SECURITY.md).
+- Выбор DX100/DX200/YRC1000 в новых вкладках UI уже реализован, но **не** определяет конкретную firmware, опции и топологию ячейки. Legacy JSON-валидатор не предназначен для аппаратной сертификации.
+- Комбинированная семантика stateful-инструкций, порядок scan, M-регистры, полная проверка файлов и OEM acceptance на реальных контроллерах остаются неподтверждёнными.
+- Закрытие пробелов требует [приёмки контроллерных исходников](controller_fixture_intake.md) и [roadmap](roadmap.md), а не выдуманных шаблонов.
 
-**Нативный экспорт, редактирование защищённых областей и подключение контроллера к работе по-прежнему запрещены.**
+**Нативный экспорт, изменение защищённых областей и соединение с промышленным контроллером остаются запрещёнными.**
 
-## Read-only post-END data classification (PR #18 merged)
+## Классификация данных после END только для чтения (PR #18 merged)
 
-The lossless parser now distinguishes syntactically valid \`END\` from subsequent **observed** \`//ALARMN\` and \`//MESSAGEN\` data markers. Subsequent text is preserved as non-executable, display-only \`PostEndSection\`, \`PostEndData\` or \`PostEndOpaque\` rather than inventing extra Ladder instructions. See [post-END classification and test limitations](post_end_data.md). This is a structural observation and **not** confirmation of a universal OEM grammar.
+Lossless-парсер различает корректный по синтаксису `END` и встречающиеся после него маркеры данных `//ALARMN` и `//MESSAGEN`. Последующий текст хранится как неисполняемые, только отображаемые `PostEndSection`, `PostEndData` или `PostEndOpaque`, **не** превращаясь в дополнительные Ladder-команды. См. [post-END classification and test limitations](post_end_data.md). Это наблюдение о структуре, **не** универсальная подтверждённая OEM-грамматика.
 
 ## PR #19 — типизированные кандидаты MOV/ADD/SUB/SHL/SHR
 
-Добавлен слой `TypedCandidate` отдельно от исполняемого `Instruction` и `UnsupportedInstruction`. Проверяются только лексические роли операндов и ограничения из документированных таблиц DX200/YRC1000 (не транслируются в полную семантику). Флаги, запись регистров, сканирование, реле и типы значения остаются неподтверждёнными. Для DX100 подтверждения форм данного этапа нет. [Таблица форм/источников/ограничений](typed_opcode_grammar.md).
+Слой `TypedCandidate` отделён от исполняемого `Instruction` и `UnsupportedInstruction`. Проверяются лексические роли операндов и ограничения документированных таблиц DX200/YRC1000; это **не** полная семантика. Флаги, запись регистров, сканирование и изменения реле на контроллере не подтверждены. Для DX100 формы этих пяти команд на данном этапе отдельно не подтверждены. [Таблица форм/источников/ограничений](typed_opcode_grammar.md).
 
 ## Следующий этап проверки native grammar (после PR #29)
 
-[Roadmap v3](roadmap.md) и [предлагаемый parser corpus PR #31](implementation_plan.md) требуют синтетических edge cases для `//$M`, `PART/END`, пост-END данных, unknown/opaque и точных spans. Приватные реальные источники допускаются только по [fixture intake](controller_fixture_intake.md) и не публикуются. Никакая из этих работ не разрешает native writer.
+[Roadmap v3](roadmap.md) и [предлагаемый parser corpus PR #31](implementation_plan.md) требуют синтетических пограничных случаев для `//$M`, `PART/END`, post-END, unknown/opaque и точных исходных spans. Настоящие приватные выгрузки допускаются только через [fixture intake](controller_fixture_intake.md) и не публикуются. Эти работы **не** открывают native writer.

@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](windows_offline_preview_pr48.ru.md) · [English](windows_offline_preview_pr48.en.md) · [Original / Оригинал](windows_offline_preview_pr48.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](windows_offline_preview_pr48.md) · [English](windows_offline_preview_pr48.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 # MLAD PR #48 — Windows Offline Preview и пользовательская приёмка

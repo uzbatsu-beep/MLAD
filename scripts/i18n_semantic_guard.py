@@ -13,41 +13,6 @@ from pathlib import Path
 
 from i18n_translate import ROOT, localized, sources, strip_nav
 
-# Russian originals copied without machine paraphrase; only local .md links
-# were pointed at corresponding .ru.md variants.
-SOURCE_ALIGNED_RU = {
-    "CHANGELOG.md",
-    "docs/development/documentation-standard.md",
-    "README.md",
-    "docs/README.md",
-    "SECURITY.md",
-    "CONTRIBUTING.md",
-    "CODE_OF_CONDUCT.md",
-    "ACCESSIBILITY.md",
-    "docs/roadmap.md",
-    "docs/implementation_plan.md",
-    "docs/project_status.md",
-    "docs/verification_gates.md",
-    "docs/engineering_decisions.md",
-    "docs/development_workflow.md",
-    "docs/architecture.md",
-    "docs/filesystem_security_pr29.md",
-    "docs/windows_acceptance_pr28.md",
-    "docs/licensing.md",
-    "docs/json_persistence_safety.md",
-    "docs/guarded_io_review.md",
-    "docs/csp_path_hardening.md",
-    "docs/hse_protocol.md",
-    "docs/documentation_audit_2026-11-17.md",
-    "docs/documentation_inventory_2026-11-18.md",
-    "docs/oem_5_opcode_analysis.md",
-    "docs/semantic_verification_matrix.md",
-    "docs/roadmap_v2_archive.md",
-    "docs/implementation_plan_v2_archive.md",
-    "docs/controller_fixture_intake.md",
-    "docs/repository_audit_2026-11-21.md",
-}
-
 EDITORIAL_RU = {
     "docs/cioprg_lst_spec.md",
     "docs/typed_memory_model.md",
@@ -132,26 +97,8 @@ DRAFT_MARKERS = (
 )
 
 
-def canonical_body(localized_text: str, original: str) -> str:
-    # Find the exact start of the source body. A document can begin with an
-    # archival warning BEFORE H1, while a language header may contain several
-    # explanatory blockquotes/blank lines before the source begins.
-    prefix = original[:min(72, len(original))]
-    index = localized_text.find(prefix)
-    if index < 0:
-        raise ValueError("source body prefix missing")
-    prose = localized_text[index:]
-    # Undo RU companion link routing, while preserving all other bytes.
-    return re.sub(
-        r"(\]\((?!https?:|//|#)[^)\s]+?)\.ru\.md(\))",
-        r"\1.md\2",
-        prose,
-    )
-
-
 def main() -> None:
     failures = []
-    count_ru = 0
     count_ru_editorial = 0
     count_en = 0
     drafts = 0
@@ -163,7 +110,7 @@ def main() -> None:
     for src in found:
         original = strip_nav((ROOT / src).read_text(encoding="utf-8"))
         for lang in ("ru", "en"):
-            target = localized(src, lang)
+            target = src if lang == "ru" else localized(src, lang)
             full_path = ROOT / target
             if not full_path.is_file():
                 failures.append(f"{target}: missing companion")
@@ -172,21 +119,13 @@ def main() -> None:
             for prohibition in CRITICAL_PROHIBITIONS.get((src.as_posix(), lang), ()):
                 if prohibition.casefold() not in text.casefold():
                     failures.append(f"{target}: critical safety negation missing {prohibition!r}")
-            if src.as_posix() in SOURCE_ALIGNED_RU and lang == "ru":
-                count_ru += 1
-                if "MLAD-I18N:EDITORIAL" not in text:
-                    failures.append(f"{target}: missing source-alignment provenance")
-                try:
-                    if canonical_body(text, original).rstrip("\n") != original.rstrip("\n"):
-                        failures.append(f"{target}: source-aligned Russian content diverged")
-                except ValueError as err:
-                    failures.append(f"{target}: {err}")
-            elif src.as_posix() in EDITORIAL_RU and lang == "ru":
-                count_ru_editorial += 1
-                if "MLAD-I18N:EDITORIAL" not in text:
-                    failures.append(f"{target}: missing Russian editorial provenance")
-                if any(tag not in text for tag in ("CIOPRG.LST", "BLOCKED", "NOT RUN")):
-                    failures.append(f"{target}: missing mandatory native/safety boundary")
+            if lang == "ru":
+                if src.as_posix() in EDITORIAL_RU:
+                    count_ru_editorial += 1
+                    if "ранее EditorialPass" not in text:
+                        failures.append(f"{target}: missing Russian editorial provenance")
+                    if any(tag not in text for tag in ("CIOPRG.LST", "BLOCKED", "NOT RUN")):
+                        failures.append(f"{target}: missing mandatory native/safety boundary")
                 for expected in CRITICAL_REVIEW_MARKERS.get(src.as_posix(), ()):
                     if expected not in text:
                         failures.append(f"{target}: missing critical source token {expected!r}")
@@ -216,18 +155,14 @@ def main() -> None:
         name = src.as_posix()
         row = next((line for line in coverage.splitlines()
                     if line.startswith(f"| [{name}](")), None)
-        ru_state = "SourceAligned" if name in SOURCE_ALIGNED_RU else (
-            "EditorialPass" if name in EDITORIAL_RU else "MachineDraft")
         en_state = "EditorialPass" if name in EDITORIAL_EN else "MachineDraft"
-        if row is None or not row.rstrip().endswith(
-            f"| {ru_state} | {en_state} |"
-        ):
+        if row is None or not row.rstrip().endswith(f"| {en_state} |"):
             failures.append(f"{name}: translation_coverage.md quality row is missing or stale")
 
-    if SOURCE_ALIGNED_RU - {p.as_posix() for p in found}:
-        failures.append("review register lists missing Russian sources")
-    if (count_ru, count_ru_editorial, count_en, drafts) != (30, 13, 22, 49):
-        failures.append(f"incorrect review totals: ru_source={count_ru}, ru_editorial={count_ru_editorial}, en={count_en}, drafts={drafts}")
+    if EDITORIAL_RU - {p.as_posix() for p in found} or EDITORIAL_EN - {p.as_posix() for p in found}:
+        failures.append("review register lists missing sources")
+    if (count_ru_editorial, count_en, drafts) != (13, 22, 35):
+        failures.append(f"incorrect review totals: ru_editorial={count_ru_editorial}, en={count_en}, drafts={drafts}")
 
     if failures:
         for problem in failures:
@@ -235,8 +170,8 @@ def main() -> None:
         raise SystemExit(f"I18N semantic guard FAILED ({len(failures)} issues)")
 
     print(
-        f"I18N semantic guard OK: {len(found)} source docs / {len(found)*2} companions; "
-        f"{count_ru} Russian source-aligned, {count_ru_editorial} Russian editorial, "
+        f"I18N semantic guard OK: {len(found)} source docs / {len(found)} English companions; "
+        f"{count_ru_editorial} promoted Russian editorial, "
         f"{count_en} English editorial, "
         f"{drafts} explicitly unreviewed machine drafts."
     )

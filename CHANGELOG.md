@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](CHANGELOG.ru.md) · [English](CHANGELOG.en.md) · [Original / Исходный текст](CHANGELOG.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](CHANGELOG.md) · [English](CHANGELOG.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 # MLAD — журнал изменений

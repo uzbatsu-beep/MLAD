@@ -1,5 +1,5 @@
 <!-- Generated English companion for docs/repository_audit_2026-11-21.md; review required. -->
-> **English** · [Русский](repository_audit_2026-11-21.ru.md) · [English](repository_audit_2026-11-21.en.md) · [Original / Оригинал](repository_audit_2026-11-21.md)
+> **English** · [English](repository_audit_2026-11-21.en.md) · [Original / Оригинал](repository_audit_2026-11-21.md)
 > **Translation review / Проверка:** machine-generated draft — verify engineering claims against the original and OEM manuals.
 
 # MLAD — Git and Markdown audit, 21 November 2026

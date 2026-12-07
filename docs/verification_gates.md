@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](verification_gates.ru.md) · [English](verification_gates.en.md) · [Original / Исходный текст](verification_gates.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](verification_gates.md) · [English](verification_gates.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 > **Подтверждённое состояние (21.11.2026):** `main` `9fcd11d61856c8a559d9acf3c77bd662ad814dfe` (CI SUCCESS), опубликован `v0.5.0-rc.10-unified-offline` из отдельного проверенного коммита. PR #40–#48 слиты, не являются ожидающими Draft. Sidecar v1, единый `*.mladproj.json`, ограниченный READ/WRITE/UNKNOWN и Windows Preview реализованы; `UserSmoke=NOT RUN`, `OEMBench=NOT RUN`. Native writer, `HSES`/`FTP` — `BLOCKED`. [Аудит Git](repository_audit_2026-11-21.md).

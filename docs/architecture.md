@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](architecture.ru.md) · [English](architecture.en.md) · [Original / Исходный текст](architecture.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](architecture.md) · [English](architecture.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 > **Действующий архитектурный/процессный контекст (21.11.2026):** `main` `9fcd11d61856c8a559d9acf3c77bd662ad814dfe`, Windows pre-release `v0.5.0-rc.10-unified-offline`. Native `CIOPRG.LST` и `IONAME.DAT` неизменяемы; `*.mlad.json` и `*.mladproj.json` — отдельные метаданные. `UserSmoke=NOT RUN`, `OEMBench=NOT RUN`; `HSES`/`FTP`/native writer/deploy `BLOCKED`. [Аудит Git](repository_audit_2026-11-21.md); прежние этапы ниже исторические.

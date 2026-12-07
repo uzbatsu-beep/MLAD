@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](documentation_audit_2026-11-17.ru.md) · [English](documentation_audit_2026-11-17.en.md) · [Original / Исходный текст](documentation_audit_2026-11-17.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](documentation_audit_2026-11-17.md) · [English](documentation_audit_2026-11-17.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 # Результаты аудита документации MLAD — 17 ноября 2026

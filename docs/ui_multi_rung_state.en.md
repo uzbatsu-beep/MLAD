@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against ui_multi_rung_state.md -->
-> **Language / Язык:** [English](ui_multi_rung_state.en.md) · [Русский](ui_multi_rung_state.ru.md) · [Original](ui_multi_rung_state.md)
+> **Language / Язык:** [English](ui_multi_rung_state.en.md) · [Original](ui_multi_rung_state.md)
 >
 > **Evidence:** Green/red/gray are manually controlled **OFFLINE** truth values, **not** energized wires, measured I/O, interlock or safety status. `CIOPRG.LST`/`IONAME.DAT` read-only; HSES/FTP/native writer/deployment **BLOCKED**; independent UserSmoke/OEMBench **NOT RUN**.
 

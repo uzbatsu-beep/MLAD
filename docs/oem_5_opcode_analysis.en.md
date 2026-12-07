@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:EDITORIAL:reviewed 2026-11-19 against oem_5_opcode_analysis.md -->
-> **Language / Язык:** [English](oem_5_opcode_analysis.en.md) · [Русский](oem_5_opcode_analysis.ru.md) · [Original](oem_5_opcode_analysis.md)
+> **Language / Язык:** [English](oem_5_opcode_analysis.en.md) · [Original](oem_5_opcode_analysis.md)
 >
 > **Evidence:** A translation of MLAD's documented reference analysis. `ManualDerived` is **not** controller-executed behavior. `CIOPRG.LST`/`IONAME.DAT` read-only; HSES/FTP/native writer/deployment **BLOCKED**; OEMBench **NOT RUN**.
 

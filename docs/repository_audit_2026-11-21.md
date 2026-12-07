@@ -1,5 +1,5 @@
 <!-- MLAD-I18N:NAV:START -->
-> 🌐 **Язык / Language:** [Русский](repository_audit_2026-11-21.ru.md) · [English](repository_audit_2026-11-21.en.md) · [Original / Оригинал](repository_audit_2026-11-21.md). **Machine translation / Машинный перевод: editorial review required / необходима редакторская проверка.**
+> **Язык / Language:** [Русский / Source](repository_audit_2026-11-21.md) · [English](repository_audit_2026-11-21.en.md)
 <!-- MLAD-I18N:NAV:END -->
 
 # MLAD — аудит Git и Markdown от 21.11.2026

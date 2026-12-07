@@ -1,5 +1,5 @@
 <!-- machine-generated draft; editorial review required. -->
-> **English** · [Русский](project_status.ru.md) · [English](project_status.en.md) · [Original / Оригинал](project_status.md)
+> **English** · [English](project_status.en.md) · [Original / Оригинал](project_status.md)
 
 # MLAD — Current project status
 
