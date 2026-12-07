@@ -264,9 +264,13 @@ After the 12/12 Windows acceptance, the owner found adjacent STR/OUT displayed s
 
 Functional package: discover three DAT files beside the opened SHA-bound CIOPRG, explicit attachment, strict read-only parsing of observed IOMNAME (/IOMMAME, //NAME, 1000 rows) and EXIONAME (8192 positions), virtual shared browser, search/empty filter, separate OEM names and comments on functional blocks. Opt-in YRC1000 IOMNAME candidate profile: line 3 → M000; 30/30 sampled positions are not full verification. No automatic IONAME/EXIONAME relay mapping. IOMNAME/EXIONAME are session-only; manifest/sidecar unchanged; existing IONAME manual associations remain local comments. Full Signal Index, portable independent manual bindings, other profile mappings and Cross Reference remain open. DEF-UN-01 CI PASS, repeat manual acceptance open. Native write/deployment BLOCKED.
 
-## Verified delivery checkpoint — 2026-12-05
+#### V5-07.C — Portable names and manual bindings (4 December 2026)
 
-Verified 5 December 2026: main `154b8cd7f94c9992f3aab1e17f37b4c593d80533`, PR #70 merged, [main CI PASS](https://github.com/uzbatsu-beep/MLAD/actions/runs/47377344502). PR #71 open (Draft), head `61bd62d6ddc3b06d689b1a44d0bbe523bdf8fdc5`, [CI PASS 5/5](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974); [Windows Preview](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974/artifacts/15860889182) available, manual acceptance NOT RUN. Latest published release is rc.10, which excludes these changes.
+Manifest v2 with optional signal_names; legacy v1 without extension remains readable without migration. Sibling IOMNAME/EXIONAME verified by SHA-256 on open/save. Manual binding stores DAT kind, SHA, physical line, slot and address; resolve names from current immutable source without overwriting local comments. [M] manual association, [P] candidate profile; no automatic IONAME/EXIONAME relay map claimed. Display on contacts, coils and blocks with independent OEM toggle. CI and Windows Acceptance required per DEV-01–DEV-06. V5-08 after acceptance. Native writer/HSES/FTP/deployment BLOCKED.
+
+## Verified delivery checkpoint — 2026-12-07
+
+Verified 7 December 2026: main `0c7ed26627e183fdb9ae8ab0fb8a501290282837`, PR #70–#71 merged, [main CI PASS](https://github.com/uzbatsu-beep/MLAD/actions/runs/47540457325). PR #71 merged, candidate head `61bd62d6ddc3b06d689b1a44d0bbe523bdf8fdc5`, [CI PASS 5/5](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974); [Windows Preview](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974/artifacts/15860889182) available, manual acceptance NOT RUN. Latest published release is rc.10, which excludes these changes.
 
 | ID | PR | Scope | Git |
 | --- | --- | --- | --- |
@@ -279,7 +283,7 @@ Verified 5 December 2026: main `154b8cd7f94c9992f3aab1e17f37b4c593d80533`, PR #7
 | DEF-UN-01 | #68 | OUT rendering recovery | merged |
 | V5-07.C | #69 | DAT/NAM integration | merged |
 | DEV-01–06 | #70 | Development order | merged |
-| V5-07.C | #71 | Portable DAT / manual bindings | Draft, CI PASS |
+| V5-07.C | #71 | Portable DAT / manual bindings | merged, CI PASS |
 | V5-08 | — | Signal Inspector & Cross Reference | Not started |
 
 V5-07.C acceptance remains open; V5-08 follows acceptance. Existing requirements remain unchanged.

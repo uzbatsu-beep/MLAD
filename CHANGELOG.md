@@ -20,7 +20,7 @@
 - PR #68: OUT rendering recovery.
 - PR #69: DAT/NAM integration.
 - PR #70: Development order.
-- PR #71 — кандидат, не слит; не входит в Unreleased runtime.
+- PR #71: переносимые DAT и независимые ручные привязки имён (merged).
 
 ## v0.5.0-rc.10-unified-offline — 2026-11-20
 

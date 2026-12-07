@@ -11,7 +11,7 @@
 | Поставка | Состояние |
 | --- | --- |
 | Windows x64 pre-release | v0.5.0-rc.10-unified-offline |
-| Разработка | PR #70 merged; PR #71 Draft, CI PASS; V5-08 не начат |
+| Разработка | PR #70–#71 merged, CI PASS; V5-08 не начат |
 | Лицензия | GPL-3.0-only |
 | Ручная приёмка | UserSmoke=NOT RUN; OEMBench=NOT RUN |
 

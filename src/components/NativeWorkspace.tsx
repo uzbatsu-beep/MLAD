@@ -14,7 +14,7 @@ import { invoke } from "@tauri-apps/api/core";
 import {groupDiagnostics} from "../ladder/diagnosticsModel.ts";
 import {InstructionHelp} from "./InstructionCard.tsx";
 import {SignalNamesPanel} from "./SignalNamesPanel.tsx";
-import {nameRecords,registerNames,type NameFile,type NameKind} from "../ladder/signalNames.ts";
+import {nameRecords,resolvedNames,bindingRecord,validBindingAddress,nameConfig,type NameFile,type NameKind,type NameBinding,type NameConfig,type NameRecord} from "../ladder/signalNames.ts";
 import "./native-workspace.css";
 
 type Encoding = "Utf8" | "Utf8Bom" | "OpaqueBytes";
@@ -222,7 +222,8 @@ type OfflineSidecar = {
 type OfflineSidecarRead = {sidecar:OfflineSidecar;revision:string};
 type OfflineSidecarSaved = {revision:string};
 type UnifiedProjectManifest = {
-  format:"MLAD_OFFLINE_PROJECT";schema_version:1;
+  format:"MLAD_OFFLINE_PROJECT";schema_version:1|2;
+  signal_names?:NameConfig|null;
   source:{relative_path:string;sha256:string;byte_length:number;
     line_count:number;controller:Controller};
   ioname:{relative_path:string;sha256:string;byte_length:number}|null;
@@ -233,7 +234,7 @@ type UnifiedProjectManifest = {
 };
 type UnifiedProjectOpened = {
   project:UnifiedProjectManifest;revision:string;source_path:string;
-  report:Report;ioname_path:string|null;ioname:IonameReport|null;
+  report:Report;ioname_path:string|null;ioname:IonameReport|null;name_files:NameFile[];
   sidecar_path:string|null;sidecar:OfflineSidecar|null;
   sidecar_revision:string|null;analysis_changed:boolean;
 };
@@ -330,6 +331,7 @@ export function NativeWorkspace() {
   const [ionameBusy,setIonameBusy]=useState(false);
   const [nameSession,setNameSession]=useState<{key:string;available:NameKind[];files:NameFile[];profile:boolean}>({key:"",available:[],files:[],profile:false});
   const [nameBusy,setNameBusy]=useState(false);
+  const [nameBindings,setNameBindings]=useState<NameBinding[]>([]);
   const [showOemNames,setShowOemNames]=useState(true);
   const [ionamePage,setIonamePage]=useState(0);
   const [annotations,setAnnotations]=useState<Annotations>(blankAnnotations);
@@ -395,7 +397,7 @@ export function NativeWorkspace() {
   const nameKeyRef=useRef(nameKey);nameKeyRef.current=nameKey;
   const activeNames=nameSession.key===nameKey?nameSession:null;
   const records=useMemo(()=>[...(ioname?nameRecords("IONAME.DAT",ioname.source_sha256,ioname.entries,report?.controller??"YRC1000",false):[]),...(activeNames?.files??[]).flatMap(file=>nameRecords(file.kind,file.source_sha256,file.entries,report?.controller??"YRC1000",activeNames?.profile??false))],[ioname,activeNames,report?.controller]);
-  const oemNames=useMemo(()=>registerNames(records),[records]);
+  const oemNames=useMemo(()=>resolvedNames(records,nameBindings),[records,nameBindings]);
   const currentViewer=viewer&&report&&viewer.identity.source_sha256===report.source_sha256&&viewer.identity.controller===report.controller?viewer:null;
   useEffect(()=>{
     let active=true;
@@ -570,7 +572,7 @@ export function NativeWorkspace() {
       const cached=loadLocalAnnotations(value.source_sha256);
       setAnnotations(cached);
       setSavedSidecarNotes({annotations:cached,bookmarks:[]});
-      setIoname(null);setLinkEntry(null);setNameSession({key:"",available:[],files:[],profile:false});
+      setIoname(null);setLinkEntry(null);setNameSession({key:"",available:[],files:[],profile:false});setNameBindings([]);
     }catch(error){if(epoch===nativeRequestEpoch.current)setIssue(String(error));}
     finally{if(epoch===nativeRequestEpoch.current)setBusy(false);}
   }
@@ -717,7 +719,7 @@ export function NativeWorkspace() {
       if(epoch!==nativeRequestEpoch.current)return;
       const source=loaded.report,meta=loaded.project;
       assertEngineeringContract(source);
-      if(meta.format!=="MLAD_OFFLINE_PROJECT"||meta.schema_version!==1 ||
+      if(meta.format!=="MLAD_OFFLINE_PROJECT"||(meta.schema_version!==1&&meta.schema_version!==2) ||
          meta.source.sha256!==source.source_sha256 ||
          meta.source.line_count!==source.line_count ||
          meta.source.byte_length!==source.byte_length ||
@@ -740,7 +742,7 @@ export function NativeWorkspace() {
       setTab("diagram");setJson("");setHits([]);setEditing(null);
       setSourceFilterResult(null);setSourceFilterBusy(false);setSearchBusy(false);
       setAccessResult(null);setAccessBusy(false);setAccessKind("");setAccessSymbol("");
-      setIonamePath(loaded.ioname_path??"");setIoname(loaded.ioname);setNameSession({key:"",available:[],files:[],profile:false});
+      setIonamePath(loaded.ioname_path??"");setIoname(loaded.ioname);setNameSession({key:JSON.stringify([loaded.source_path,source.source_sha256,source.controller]),available:loaded.name_files.map(f=>f.kind),files:loaded.name_files,profile:meta.signal_names?.profile??false});setNameBindings(meta.signal_names?.bindings??[]);
       setLinkEntry(null);setLinkAddress("");
       setSidecarPath(loaded.sidecar_path??loaded.source_path.replace(/\.lst$/i,".mlad.json"));
       setSidecarRevision(loaded.sidecar_revision);
@@ -762,7 +764,7 @@ export function NativeWorkspace() {
     }
   }
   async function saveUnifiedProject(){
-    if(!report||!openedSourcePath||projectBusy||busy||sidecarBusy||ionameBusy||!projectPath.trim())return;
+    if(!report||!openedSourcePath||projectBusy||busy||sidecarBusy||ionameBusy||nameBusy||!projectPath.trim())return;
     if(sidecarDirty||editing){
       setIssue("Сначала сохраните комментарии и закладки в *.mlad.json (sidecar).");
       return;
@@ -785,6 +787,7 @@ export function NativeWorkspace() {
         sidecarPath:sidecarRevision?sidecarPath.trim():null,
         expectedSidecarRevision:sidecarRevision,
         expectedManifestRevision:projectRevision,
+        signalNames:nameConfig(activeNames?.files??[],activeNames?.profile??false,nameBindings),
       });
       if(epoch!==nativeRequestEpoch.current)return;
       if(saved.project.format!=="MLAD_OFFLINE_PROJECT"||
@@ -950,18 +953,34 @@ export function NativeWorkspace() {
       if(nameKeyRef.current!==key)return;
       if(file.kind!==kind||file.native_write_allowed!==false||file.entries.length!==(kind==="IOMNAME.DAT"?1000:8192))throw Error("Неверный контракт DAT");
       setNameSession(old=>({key,available:old.key===key?old.available:[],files:[...(old.key===key?old.files.filter(f=>f.kind!==kind):[]),file],profile:kind==="IOMNAME.DAT"?false:old.key===key&&old.profile}));
+      setNameBindings(old=>old.filter(b=>b.kind!==kind||b.sha===file.source_sha256));if(projectRevision)setProjectDirty(true);
     }catch(error){if(nameKeyRef.current===key)setIssue(String(error));}finally{setNameBusy(false);}
   }
   async function importIoname(selectedPath:string=ionamePath){
     if(!selectedPath.trim()||ionameBusy||sidecarBusy||projectBusy||busy||nameBusy)return;
-    setIonameBusy(true);setIssue("");setIoname(null);setLinkEntry(null);
+    setIonameBusy(true);setIssue("");setLinkEntry(null);
     try{
       const value=await invoke<IonameReport>("cmd_inspect_ioname",{filePath:selectedPath.trim()});
       setIonamePath(selectedPath);
-      setIoname(value);setTab("ioname");
+      setIoname(value);setTab("ioname");setNameBindings(old=>old.filter(b=>b.kind!=="IONAME.DAT"||b.sha===value.source_sha256));
       if(projectRevision)setProjectDirty(true);
       if(!value.header_valid)setIssue("IONAME.DAT: заголовок/секции не подтверждены; показаны только безопасно распознанные позиции.");
     }catch(error){setIssue(String(error));}finally{setIonameBusy(false);}
+  }
+  function bindName(record:NameRecord,address:string){
+    const addr=address.trim().toUpperCase();
+    if(!validBindingAddress(addr)||!record.position.label.trim()||!records.some(r=>r.kind===record.kind&&r.sha===record.sha&&r.position.line===record.position.line&&r.position.slot===record.position.slot)){setIssue("Недопустимая привязка DAT");return;}
+    if(record.kind==="IONAME.DAT"&&!ioname?.header_valid){setIssue("Структура IONAME не подтверждена");return;}
+    if(nameBindings.length>=1000&&!nameBindings.some(b=>b.address===addr)){setIssue("Лимит 1000 привязок");return;}
+    setNameBindings(old=>[...old.filter(b=>b.address!==addr),{address:addr,kind:record.kind,sha:record.sha,line:record.position.line,slot:record.position.slot}]);
+    if(projectRevision)setProjectDirty(true);
+  }
+  function removeNameBinding(address:string){setNameBindings(old=>old.filter(b=>b.address!==address));if(projectRevision)setProjectDirty(true);}
+  function detachNameFile(kind:NameKind){
+    if(nameBusy||ionameBusy||projectBusy||busy)return;
+    if(kind==="IONAME.DAT"){setIoname(null);setIonamePath("");setLinkEntry(null);}
+    else setNameSession(old=>({...old,files:old.files.filter(f=>f.kind!==kind),profile:kind==="IOMNAME.DAT"?false:old.profile}));
+    setNameBindings(old=>old.filter(b=>b.kind!==kind));if(projectRevision)setProjectDirty(true);
   }
   function bindIonameLabel(){
     if(!linkEntry||!ioname||!report||sidecarBusy)return;
@@ -970,9 +989,8 @@ export function NativeWorkspace() {
     if(!/^#[0-9]{5}$/.test(addr)&&!/^M[0-9]{3}$/.test(addr)){
       setIssue("Для ручной привязки укажите #XXXXX или Mxxx. Никакой автоматической адресации нет.");return;
     }
-    const key=ionameKey(linkEntry);
-    const label=annotations.ioname[key]??linkEntry.label;
-    persistAnnotations({...annotations,addresses:{...annotations.addresses,[addr]:label}});
+    if(!ioname.header_valid||!linkEntry.label.trim()||!validBindingAddress(addr)){setIssue("Нужны корректный адрес и непустая позиция DAT");return;}
+    bindName({kind:"IONAME.DAT",sha:ioname.source_sha256,position:linkEntry,evidence:"Unmapped"},addr);
     setLinkEntry(null);setLinkAddress("");
   }
 
@@ -1376,7 +1394,7 @@ export function NativeWorkspace() {
               snapshot={currentViewer} mode={viewerMode} zoom={zoom} sourceZoom={sourceZoom}
               selectedLine={selectedLine} navigationSeq={navigationSeq} onSelect={selectViewerLine} onDetail={line=>void showLine(line,true)}
               onFindCoil={address=>{setOperandQuery(address);setCoilOnly(true);setSearchScope("all");setSubmittedQuery(address);setNavigationMessage("");const hits=findOperandHits(currentViewer,address,true,"all");if(hits.length)navigateViewer(hits[0].line);}}
-              comments={annotations.addresses} rungComments={annotations.rungs} showComments={showComments} oemNames={showOemNames?oemNames:undefined}
+              comments={annotations.addresses} rungComments={annotations.rungs} showComments={showComments} oemNames={showOemNames&&oemNames.size?oemNames:undefined}
               onCommitComment={(address,value)=>{
                 if(sidecarBusy||projectBusy||value.length>200){setIssue("Нельзя сохранить комментарий во время операции с проектом");return false;}
                 persistAnnotations({...annotations,addresses:{...annotations.addresses,[address]:value.trim()}});return true;
@@ -1413,7 +1431,7 @@ export function NativeWorkspace() {
             {!currentViewer&&report.advanced.blocks_truncated&&<p>Предпросмотр блоков ограничен.</p>}
           </div>}
           {tab==="ioname"&&<div style={{flex:1,overflow:"auto",padding:15}}>
-            <SignalNamesPanel key={nameKey} records={records} available={activeNames?.available??[]} busy={nameBusy||ionameBusy||busy||projectBusy} profile={activeNames?.profile??false} canProfile={report.controller==="YRC1000"&&!!activeNames?.files.some(f=>f.kind==="IOMNAME.DAT")} onProfile={profile=>setNameSession(old=>old.key===nameKey?{...old,profile}:old)} onDiscover={()=>void discoverNames()} onLoad={kind=>void loadNameCompanion(kind)}/>
+            <SignalNamesPanel key={nameKey} records={records} available={activeNames?.available??[]} busy={nameBusy||ionameBusy||busy||projectBusy} profile={activeNames?.profile??false} canProfile={report.controller==="YRC1000"&&!!activeNames?.files.some(f=>f.kind==="IOMNAME.DAT")} bindings={nameBindings.filter(b=>!!bindingRecord(records,b))} onBind={bindName} onRemove={removeNameBinding} onDetach={detachNameFile} onProfile={profile=>{setNameSession(old=>old.key===nameKey?{...old,profile}:old);if(projectRevision)setProjectDirty(true);}} onDiscover={()=>void discoverNames()} onLoad={kind=>void loadNameCompanion(kind)}/>
             <h3 style={{margin:"0 0 8px"}}>IONAME.DAT · локальные комментарии</h3>
             <p style={{fontSize:12,color:"var(--mlad-warning)"}}>
               IONAME хранит имена I/O по секциям и порядковым позициям. Соответствие
@@ -1459,7 +1477,7 @@ export function NativeWorkspace() {
                 </div>;
               })}
               {linkEntry&&<div style={{...panel,marginTop:10}}>
-                <strong>Ручная привязка позиции {linkEntry.section} {linkEntry.ordinal}</strong>
+                <strong>Ручная привязка OEM-имени {linkEntry.section} {linkEntry.ordinal}</strong>
                 <p style={{fontSize:12,color:"var(--mlad-warning)"}}>
                   Укажите точный адрес из CIOPRG.LST вручную; порядок в IONAME
                   НЕ подтверждает соответствие Relay-адресам.
@@ -1467,7 +1485,7 @@ export function NativeWorkspace() {
                 <input aria-label="Адрес CIO для ручной привязки" value={linkAddress}
                   onChange={e=>setLinkAddress(e.target.value)} placeholder="#20010 или M021"
                   style={field}/>
-                <button type="button" style={{...btn,marginLeft:8}} onClick={bindIonameLabel}>Привязать локально</button>
+                <button type="button" style={{...btn,marginLeft:8}} onClick={bindIonameLabel}>Привязать имя отдельно от комментария</button>
                 <button type="button" style={{...btn,marginLeft:8}} onClick={()=>setLinkEntry(null)}>Отмена</button>
               </div>}
             </>}

@@ -19,7 +19,7 @@ Release entries refer to a specific tag, not current main. Detailed historical r
 - PR #68: OUT rendering recovery.
 - PR #69: DAT/NAM integration.
 - PR #70: Development order.
-- PR #71 is a candidate, not merged; excluded from Unreleased runtime.
+- PR #71: portable DAT attachments and independent manual name bindings (merged).
 
 ## v0.5.0-rc.10-unified-offline — 2026-11-20
 

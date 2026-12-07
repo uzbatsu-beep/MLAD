@@ -6,7 +6,7 @@
 
 Approved by the owner on 26 November 2026: all 11 directions, strategy C (balanced), shared signal model, functional previews, specialized layouts, independent offline 1.0. This approves direction, not PR merge.
 
-Verified 5 December 2026: main `154b8cd7f94c9992f3aab1e17f37b4c593d80533`, PR #70 merged, [main CI PASS](https://github.com/uzbatsu-beep/MLAD/actions/runs/47377344502). PR #71 open (Draft), head `61bd62d6ddc3b06d689b1a44d0bbe523bdf8fdc5`, [CI PASS 5/5](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974); [Windows Preview](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974/artifacts/15860889182) available, manual acceptance NOT RUN. Latest published release is rc.10, which excludes these changes.
+Verified 7 December 2026: main `0c7ed26627e183fdb9ae8ab0fb8a501290282837`, PR #70–#71 merged, [main CI PASS](https://github.com/uzbatsu-beep/MLAD/actions/runs/47540457325). PR #71 merged, candidate head `61bd62d6ddc3b06d689b1a44d0bbe523bdf8fdc5`, [CI PASS 5/5](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974); [Windows Preview](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974/artifacts/15860889182) available, manual acceptance NOT RUN. Latest published release is rc.10, which excludes these changes.
 
 ## 1. Product and boundaries
 
@@ -205,9 +205,9 @@ Continue functional Viewer v3 refinement after PR #64 merge. V5-07.A: exact R/L 
 
 Owner approved one functional PR with no new dependencies. Typed terminal graphics reuse LadderCircuit and layoutCircuit: STR/STR-NOT, AND/OR and negation, AND-STR/OR-STR following the current semantic analyzer stack model. SVG function block instead of OUT, named operands, neutral state, annotations and source navigation. Source-ordered N index, legacy R retains OUT numbering, L is physical line. Only contiguous unclaimed balanced prefixes (up to 63 instructions); ambiguous cases retain card/source, no fabricated EN, reused condition or fake OUT. Existing TMR/CNT/GSTR/GOUT graphics retained. Complete OEM semantics, multi-terminal topology, Cross Reference and Windows UserSmoke remain open; native read-only, HSES/FTP/native writer/deployment BLOCKED. Acceptance: MOV/SUB/SHL, serial NO/NC, nested AND-STR/OR-STR, PART/END, unknown lines, N/R/L, split/zoom, annotations and legacy OUT/advanced.
 
-## Verified delivery checkpoint — 2026-12-05
+## Verified delivery checkpoint — 2026-12-07
 
-Verified 5 December 2026: main `154b8cd7f94c9992f3aab1e17f37b4c593d80533`, PR #70 merged, [main CI PASS](https://github.com/uzbatsu-beep/MLAD/actions/runs/47377344502). PR #71 open (Draft), head `61bd62d6ddc3b06d689b1a44d0bbe523bdf8fdc5`, [CI PASS 5/5](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974); [Windows Preview](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974/artifacts/15860889182) available, manual acceptance NOT RUN. Latest published release is rc.10, which excludes these changes.
+Verified 7 December 2026: main `0c7ed26627e183fdb9ae8ab0fb8a501290282837`, PR #70–#71 merged, [main CI PASS](https://github.com/uzbatsu-beep/MLAD/actions/runs/47540457325). PR #71 merged, candidate head `61bd62d6ddc3b06d689b1a44d0bbe523bdf8fdc5`, [CI PASS 5/5](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974); [Windows Preview](https://github.com/uzbatsu-beep/MLAD/actions/runs/47378060974/artifacts/15860889182) available, manual acceptance NOT RUN. Latest published release is rc.10, which excludes these changes.
 
 | ID | PR | Scope | Git |
 | --- | --- | --- | --- |
@@ -220,7 +220,7 @@ Verified 5 December 2026: main `154b8cd7f94c9992f3aab1e17f37b4c593d80533`, PR #7
 | DEF-UN-01 | #68 | OUT rendering recovery | merged |
 | V5-07.C | #69 | DAT/NAM integration | merged |
 | DEV-01–06 | #70 | Development order | merged |
-| V5-07.C | #71 | Portable DAT / manual bindings | Draft, CI PASS |
+| V5-07.C | #71 | Portable DAT / manual bindings | merged, CI PASS |
 | V5-08 | — | Signal Inspector & Cross Reference | Not started |
 
 V5-07.C acceptance remains open; V5-08 follows acceptance. Existing requirements remain unchanged.

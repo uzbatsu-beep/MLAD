@@ -10,7 +10,7 @@
 | Distribution | Status |
 | --- | --- |
 | Windows x64 pre-release | v0.5.0-rc.10-unified-offline |
-| Development | PR #70 merged; PR #71 Draft, CI PASS; V5-08 not started |
+| Development | PR #70–#71 merged, CI PASS; V5-08 not started |
 | License | GPL-3.0-only |
 | Manual acceptance | UserSmoke=NOT RUN; OEMBench=NOT RUN |
 
